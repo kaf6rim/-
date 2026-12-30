@@ -115,9 +115,8 @@ namespace Fogvale
         {
             var kind=r.Kind;
             if(kind<ProjectKind.Dig||kind>ProjectKind.Tunnel) throw new ArgumentException("未知工程");
-            if((uint)r.Grade>=TrialRules.Strength.Length)throw new ArgumentException("无效强度");
+            double factor=TrialRules.Strength(r.Grade);
             var m=battle?TrialRules.Material(r.Material):Legacy(r.Material);
-            double factor=battle?TrialRules.Strength[(int)r.Grade]:r.Grade==Grade.Light?.75:r.Grade==Grade.Reinforced?1.6:1;
             bool deck=kind==ProjectKind.Ramp;
             if(r.Width<2||r.Width>12) throw new ArgumentException("工程宽度为 2–12 格");
             if(deck&&(r.Thickness<1||r.Thickness>3)) throw new ArgumentException("厚度为 1–3 格");

@@ -66,7 +66,7 @@ namespace Fogvale
                 }
             }
             if(q.Fill>TrialRules.MaxFill)return No("土方超过 "+TrialRules.MaxFill+" 格");
-            q.Cost=(int)Ceiling(s.Cost*TrialRules.Strength[(int)grade])+q.Extra;
+            q.Cost=(int)Ceiling(s.Cost*TrialRules.Strength(grade))+q.Extra;
             foreach(var job in works.Jobs)if(!job.Terminal)foreach(var op in job.Plan.Actions)
                 if(Abs(op.Point.X-x)<=r&&Abs(op.Point.Z-z)<=r)return No("与在建工程冲突");
             var lot=q.Lot=new Barrier(x,z,2*r+1,2*r+1,high,kind==Facility.MachineGun?2:9);

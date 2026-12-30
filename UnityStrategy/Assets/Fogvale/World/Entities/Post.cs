@@ -33,7 +33,7 @@ namespace Fogvale
         public bool Building,Established;
         public bool Live=>Hp>0&&!Building;
         public bool Busy=>Remaining>0;
-        public int MaxHp=>(int)Ceiling(Spec.Health*TrialRules.HealthBonus(Kind,Level)*TrialRules.Strength[(int)Grade]);
+        public int MaxHp=>(int)Ceiling(Spec.Health*TrialRules.HealthBonus(Kind,Level)*TrialRules.Strength(Grade));
         public Post(int side,int id,Compound site){Side=side;Id=id;Site=site;Established=true;Hp=MaxHp;
             if(Kind==Facility.Shield)Charge=TrialRules.ShieldMax(1);}
     }

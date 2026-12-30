@@ -108,7 +108,7 @@ public sealed class DesignTables
         {
             var b = R.Buildings[kind];
             Row(b.Name, kind, b.Level, b.Limit, b.Half*2+1,
-                Band(grade => (int)Math.Ceiling(b.Cost*R.Strength[(int)grade])), b.Seconds, R.Sight(b,1));
+                Band(grade => (int)Math.Ceiling(b.Cost*R.Strength(grade))), b.Seconds, R.Sight(b,1));
         }
         Section("各级设施属性与升级");
         Line("升级矿石和升级秒为从前一级升到本级的增量，一级造价见上表。除指挥基地外，设施升级不能超过现有指挥基地等级。HP 为各档强度下的最大生命值。盾值只计防空罩可吸收的伤害。");
@@ -141,7 +141,7 @@ public sealed class DesignTables
             var m = R.Material(stock);
             foreach (var grade in Grades)
             {
-                double factor = R.Strength[(int)grade], work = m.work*factor;
+                double factor = R.Strength(grade), work = m.work*factor;
                 Row(stock, grade, factor, R.PlacedCost(m.cost,grade), work, Noise.RoundJS(m.hp*factor), work/Roster.worker.Rate);
             }
         }

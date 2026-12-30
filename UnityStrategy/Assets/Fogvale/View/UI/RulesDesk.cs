@@ -235,7 +235,7 @@ namespace Fogvale
             y+=38;canvas.Text(left,y,70,32,"设防",HudCanvas.soft,14,true);
             for(int i=0;i<defencePalette.Length;i++){
                 var kind=defencePalette[i];var spec=TrialRules.Buildings[kind];
-                if(canvas.ButtonAt(left+73+167*i,y,159,31,$"{spec.Name}   {Math.Ceiling(spec.Cost*TrialRules.Strength[(int)strength])}   L{spec.Level}",squads.placing==kind)){
+                if(canvas.ButtonAt(left+73+167*i,y,159,31,$"{spec.Name}   {Math.Ceiling(spec.Cost*TrialRules.Strength(strength))}   L{spec.Level}",squads.placing==kind)){
                     worksUI.LeaveMode();squads.placing=kind;
                 }
             }

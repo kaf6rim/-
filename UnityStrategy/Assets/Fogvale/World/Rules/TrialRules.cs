@@ -57,13 +57,16 @@ namespace Fogvale
             _=>throw new ArgumentException("无效材料")
         };
         public static int PlacedCost(int cost,Grade grade)=>grade==Grade.Light?
-            Max(1,(int)Floor(cost*Strength[0])):(int)Ceiling(cost*Strength[(int)grade]);
+            Max(1,(int)Floor(cost*Strength(grade))):(int)Ceiling(cost*Strength(grade));
         public const int StartOre=1080,MaxLevel=5,QueueLimit=14,ReserveCapacity=480,BoostCost=35;
         public const double StructureDamageMultiplier=.33,RetreatSpeed=1.35,DropTime=2.5,
             CraterThreshold=65,CraterFactor=.48,ShieldDelay=12,Recovery=18,AmmoPeriod=12,BoostSeconds=32,VisionInterval=.35,Survival=.5;
         public static readonly int[] Income={170,213,250,280,300},Cap={1280,1580,1880,2170,2450},Population={26,42,60,78,96};
         public const int EmergencyIncome=68,MobileShield=440,FieldRadius=12,DomeRadius=14,DomeHealth=650;
-        public static readonly double[] Strength={.75,1,1.6};
+        public static double Strength(Grade grade)=>grade switch {
+            Grade.Light=>.75,Grade.Normal=>1,Grade.Reinforced=>1.6,
+            _=>throw new ArgumentException("无效强度")
+        };
         public static readonly double[,] Hit={{1,.68,.36,.09,1},{1,1,1,1.35,1},{1,.9,.7,.45,0}};
         public static double DamageFactor(Fire fire,Armor armor){
             int row=fire switch {

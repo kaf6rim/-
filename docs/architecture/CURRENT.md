@@ -190,7 +190,7 @@ flowchart LR
 | [Terrain/WorldGeometry.cs](../../UnityStrategy/Assets/Fogvale/World/Terrain/WorldGeometry.cs) | Fogvale.Terrain | Terrain | Core/Materials · Core/Structure · Terrain/VoxelWorld |
 | [WorkSession.cs](../../UnityStrategy/Assets/Fogvale/World/WorkSession.cs) | Fogvale.World | Simulation | Construction/Construction · Construction/Engineering · Construction/WorkPorts · Core/Orders · Core/Place · Core/Structure · Economy/Force · Engagement · Events/ActionJournal · Perception/Recon |
 
-## 类型图 · 720 条边
+## 类型图 · 719 条边
 
 同名分部类合为一个类型。下方保留职责与文件的详细边表，用于区分同一类型在不同职责间的调用。
 
@@ -238,7 +238,7 @@ flowchart LR
 | Cue | — |
 | Doctrine | — |
 | Engagement | ActionJournal · Army · Block · BuildingWorks · CampPlan · Compound · Construction · Contact · Facility · Fire · FireControl · Force · Foundation · Grade · IBuildingHost · ICombatField · ICombatLog · IFactionOrders · IObservation · IOrderFacts · IOrderIssuer · IWorkInterrupt · Logistics · OrderContext · Passage · Place · Post · Production · Project · Recon · Round · TrialRules · Troop · Unit · UnitSpec · VisionOrders · VoxelWorld · Weapon · WorkInterrupt · WorkSession |
-| Engineering | (Block tile, int cost, int work, int hp, int span) · (int row, Piece value) · Block · Column · Grade · GridPoint · Noise · Operation · Part · Piece · ProjectKind · ProjectPlan · ProjectRequest · Shape · Site · Stock · TrialRules · VoxelWorld · WaterSimulation |
+| Engineering | (Block tile, int cost, int work, int hp, int span) · (int row, Piece value) · Block · Column · GridPoint · Noise · Operation · Part · Piece · ProjectKind · ProjectPlan · ProjectRequest · Shape · Site · Stock · TrialRules · VoxelWorld · WaterSimulation |
 | EntityId | EntityKind |
 | EntityKind | — |
 | Face | — |
@@ -346,7 +346,7 @@ flowchart LR
 
 </details>
 
-<details><summary>按领域/类型@文件查看全部 993 条有向边</summary>
+<details><summary>按领域/类型@文件查看全部 992 条有向边</summary>
 
 ~~~text
 AI/(Place at, Facility kind)@AI/TrialCommander -> —
@@ -364,7 +364,7 @@ Combat/Round@Combat/FireControl -> Core/Place@Core/Place, Entities/Contact@Entit
 Construction/(Unit u, Place goal)@Construction/Foundations -> —
 Construction/BuildingWorks@Construction/Foundations -> Construction/(Unit u, Place goal)@Construction/Foundations, Construction/Construction@Construction/Construction, Construction/Foundation@Construction/Foundations, Construction/IBuildingHost@Construction/Foundations, Construction/Operation@Construction/Engineering, Construction/Project@Construction/Construction, Construction/ProjectPlan@Construction/Engineering, Core/Barrier@Core/Place, Core/Block@Core/Materials, Core/Facility@Core/Orders, Core/Grade@Core/Structure, Core/GridPoint@Core/Structure, Core/OrderContext@Core/Orders, Core/Piece@Core/Structure, Core/Place@Core/Place, Core/ProjectKind@Core/Structure, Core/Stock@Core/Structure, Core/WorkId@Core/Orders, Economy/Force@Economy/Force, Entities/Activity@Entities/Unit, Entities/Compound@Entities/Post, Entities/Post@Entities/Post, Entities/Unit@Entities/Unit, Events/ActionJournal@Events/ActionJournal, Events/IOrderIssuer@Events/ActionJournal, Navigation/Passage@Navigation/Passage, Rules/(Block tile, int cost, int work, int hp, int span)@Rules/TrialRules, Rules/FacilitySpec@Rules/TrialRules, Rules/Roster@Rules/Roster.g, Rules/TrialRules@Rules/TrialRules, Rules/UnitSpec@Rules/UnitSpec, Terrain/CampPlan@Terrain/CampPlan, Terrain/Column@Terrain/VoxelWorld, Terrain/VoxelWorld@Terrain/CampPlan, Terrain/VoxelWorld@Terrain/VoxelWorld, Terrain/VoxelWorld@Terrain/WorldGeometry
 Construction/Construction@Construction/Construction -> Construction/Engineering@Construction/Engineering, Construction/ICrewOrders@Construction/WorkPorts, Construction/IWorkLog@Construction/WorkPorts, Construction/IWorkSession@Construction/WorkPorts, Construction/IWorkforce@Construction/Construction, Construction/Operation@Construction/Engineering, Construction/Project@Construction/Construction, Construction/ProjectPlan@Construction/Engineering, Construction/ProjectRequest@Construction/Engineering, Construction/ProjectState@Construction/Construction, Construction/Site@Construction/Engineering, Core/GridPoint@Core/Structure, Core/OrderContext@Core/Orders, Core/Piece@Core/Structure, Core/Place@Core/Place, Core/ProjectKind@Core/Structure, Core/WorkId@Core/Orders, Entities/Unit@Entities/Unit, Rules/UnitSpec@Rules/UnitSpec, Terrain/VoxelWorld@Terrain/VoxelWorld, Terrain/VoxelWorld@Terrain/WorldGeometry, Terrain/WaterSimulation@Terrain/WaterSimulation
-Construction/Engineering@Construction/Engineering -> Construction/Operation@Construction/Engineering, Construction/ProjectPlan@Construction/Engineering, Construction/ProjectRequest@Construction/Engineering, Construction/Site@Construction/Engineering, Core/Block@Core/Materials, Core/Grade@Core/Structure, Core/GridPoint@Core/Structure, Core/Part@Core/Structure, Core/Piece@Core/Structure, Core/ProjectKind@Core/Structure, Core/Shape@Core/Structure, Core/Stock@Core/Structure, Rules/(Block tile, int cost, int work, int hp, int span)@Rules/TrialRules, Rules/TrialRules@Rules/TrialRules, Terrain/(int row, Piece value)@Terrain/VoxelWorld, Terrain/Column@Terrain/VoxelWorld, Terrain/Noise@Terrain/Noise, Terrain/VoxelWorld@Terrain/VoxelWorld, Terrain/VoxelWorld@Terrain/WorldGeometry, Terrain/WaterSimulation@Terrain/WaterSimulation
+Construction/Engineering@Construction/Engineering -> Construction/Operation@Construction/Engineering, Construction/ProjectPlan@Construction/Engineering, Construction/ProjectRequest@Construction/Engineering, Construction/Site@Construction/Engineering, Core/Block@Core/Materials, Core/GridPoint@Core/Structure, Core/Part@Core/Structure, Core/Piece@Core/Structure, Core/ProjectKind@Core/Structure, Core/Shape@Core/Structure, Core/Stock@Core/Structure, Rules/(Block tile, int cost, int work, int hp, int span)@Rules/TrialRules, Rules/TrialRules@Rules/TrialRules, Terrain/(int row, Piece value)@Terrain/VoxelWorld, Terrain/Column@Terrain/VoxelWorld, Terrain/Noise@Terrain/Noise, Terrain/VoxelWorld@Terrain/VoxelWorld, Terrain/VoxelWorld@Terrain/WorldGeometry, Terrain/WaterSimulation@Terrain/WaterSimulation
 Construction/Foundation@Construction/Foundations -> Core/Barrier@Core/Place, Core/GridPoint@Core/Structure, Core/Place@Core/Place, Entities/Unit@Entities/Unit, Rules/TrialRules@Rules/TrialRules
 Construction/IBuildingHost@Construction/Foundations -> Core/OrderContext@Core/Orders, Core/Place@Core/Place, Entities/Compound@Entities/Post, Entities/Post@Entities/Post, Entities/Unit@Entities/Unit, Events/IOrderIssuer@Events/ActionJournal
 Construction/ICrewOrders@Construction/WorkPorts -> Construction/Project@Construction/Construction, Construction/ProjectPlan@Construction/Engineering, Construction/ProjectRequest@Construction/Engineering, Core/OrderContext@Core/Orders

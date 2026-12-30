@@ -7,6 +7,13 @@ $editorHome=Resolve-FogvaleEditor $root $Editor
 $map=@{terrain='Generation';navigation='Movement';combat='Combat';construction='Construction';economy='Economy';ai='AI';presentation='Meshing';ui='Client';tools='Tools'}
 if(!$map.ContainsKey($Domain)){throw "Unknown domain"}
 $Domain=$Domain.ToLowerInvariant()
+$branch=git -C $root branch --show-current
+if($LASTEXITCODE){throw 'Cannot identify working tree'}
+if($branch -match '^local/.+-agent$'){
+    python -B "$root/tools/parallel/scope.py" --domain $Domain
+    if($LASTEXITCODE){throw 'Branch or changed paths outside this domain'}
+    & "$PSScriptRoot/api/verify.ps1" -Editor $editorHome
+}
 $dest=Join-Path $root "reports/parallel/$Domain-$(Get-Date -Format yyyyMMdd-HHmmss-fff)-$PID"
 if($Domain -eq 'tools'){
     foreach($suite in 'governance/assembly_test','parallel/scope_test'){

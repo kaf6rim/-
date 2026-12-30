@@ -1203,6 +1203,7 @@ Fogvale.Rules	public static double Fogvale.TrialRules.DamageFactor(Fogvale.Fire 
 Fogvale.Rules	public static double Fogvale.TrialRules.GunPower(int level)
 Fogvale.Rules	public static double Fogvale.TrialRules.GunRate(int level)
 Fogvale.Rules	public static double Fogvale.TrialRules.HealthBonus(Fogvale.Facility type, int level)
+Fogvale.Rules	public static double Fogvale.TrialRules.Strength(Fogvale.Grade grade)
 Fogvale.Rules	public static double Fogvale.TrialRules.UpgradeTime(Fogvale.FacilitySpec s, int level)
 Fogvale.Rules	public static int Fogvale.TrialRules.PlacedCost(int cost, Fogvale.Grade grade)
 Fogvale.Rules	public static int Fogvale.TrialRules.ShieldMax(int level)
@@ -1222,7 +1223,6 @@ Fogvale.Rules	public static readonly Fogvale.UnitSpec Fogvale.Roster.worker
 Fogvale.Rules	public static readonly Fogvale.UnitSpec[] Fogvale.Roster.All
 Fogvale.Rules	public static readonly System.Collections.Generic.IReadOnlyDictionary<Fogvale.Facility, Fogvale.FacilitySpec> Fogvale.TrialRules.Buildings
 Fogvale.Rules	public static readonly double[,] Fogvale.TrialRules.Hit
-Fogvale.Rules	public static readonly double[] Fogvale.TrialRules.Strength
 Fogvale.Rules	public static readonly double[] Fogvale.TrialRules.UnlockPrice
 Fogvale.Rules	public static readonly int[] Fogvale.TrialRules.Cap
 Fogvale.Rules	public static readonly int[] Fogvale.TrialRules.FrontIncome

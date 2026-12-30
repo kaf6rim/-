@@ -72,7 +72,7 @@ public sealed class Crisis:ActionJournal
                 Mark(action,$"{p.Kind} #{p.Id} L{p.Level} ore={p.Cost} fill={p.FillSteps.Count} duration={p.Duration:F2}");
                 if(action=="rebuild"){
                     rebuilds++;
-                    int expected=(int)Math.Ceiling(p.Spec.Cost*TrialRules.Strength[(int)p.Grade])+p.FillSteps.Count*TrialRules.FoundationOre;
+                    int expected=(int)Math.Ceiling(p.Spec.Cost*TrialRules.Strength(p.Grade))+p.FillSteps.Count*TrialRules.FoundationOre;
                     Require(p.Cost==expected,"rebuild price differs from foundation volume and selected grade");
                     Require(Math.Abs(p.Duration-p.Spec.Seconds-p.FillSteps.Count*TrialRules.FoundationSeconds)<1e-6,"rebuild duration");
                 }

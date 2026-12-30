@@ -91,7 +91,7 @@ namespace Fogvale
             }
         }
     }
-    public sealed partial class Engagement
+    public sealed partial class Engagement : IFactionOrders
     {
         readonly Army army;
         readonly VoxelWorld w;
@@ -104,6 +104,7 @@ namespace Fogvale
         internal Engagement(Army a){
             army=a;w=a.World;
             Teams=new Force[w.Camps?.Sites.Length??2];Intel=new Recon[Teams.Length];
+            feedback=new string[Teams.Length];
             for(int i=0;i<Teams.Length;i++)Teams[i]=new Force();
         }
         internal void Enlist(Unit u,int side){
@@ -128,6 +129,21 @@ namespace Fogvale
             Journal?.Emit("switch",Active,"to",1-Active);
             Active=1-Active;army.SelectedCrew.Clear();Message="";
         }
+        // Only the legacy player-facing wrappers publish to the HUD.
+        readonly string[] feedback;
+        internal bool CanIssue(OrderContext actor)=>(uint)actor.Side<Teams.Length&&!Teams[actor.Side].Defeated&&Result==0;
+        bool Owns(OrderContext actor,Post p)=>p!=null&&p.Side==actor.Side&&Teams[actor.Side].Sites.Contains(p);
+        internal string FeedbackFor(int side)=>feedback[side]??"";
+        internal OrderContext Player=>new OrderContext(Active);
+        internal OrderContext PlayerCrew=>new OrderContext(Active,army.SelectedCrew);
+        bool Publish(bool ok){
+            Message=CanIssue(Player)?FeedbackFor(Active):"对局已结束";
+            return ok;
+        }
+        bool Reply(OrderContext actor,bool ok,string reason){
+            feedback[actor.Side]=reason;
+            Journal?.End(actor.Side,ok,reason);return ok;
+        }
         bool Reject(string reason){Message=reason;Journal?.End(Active,false,reason);return false;}
         bool Accept(string text="已接令"){Message=text;Journal?.End(Active,true,text);return true;}
         public int Used(int side){
@@ -142,37 +158,41 @@ namespace Fogvale
             foreach(var u in army.Units)if(u.Side==side&&u.Hp>0&&u.Spec.Rate>0)return false;
             return f.Get(Facility.Arsenal)==null||f.Population<=Used(side);
         }
-        public bool Train(Troop r){
-            if(Result==0&&r?.Spec.Key=="worker"&&NeedsRescue(Active)){
-                var h=Current.Get(Facility.Command);
-                Journal?.Begin(this,"train",post:h.Id,key:"worker");
-                if(Current.Ore<r.Cost)return Reject("应急工人矿石不足");
-                Current.Ore-=r.Cost;Current.Rescue=r.Seconds;
-                Journal?.Ore(this,Active,-r.Cost,"train",post:h.Id,key:"worker");
-                return Accept("指挥基地紧急补充一名工程兵");
+        public bool Train(Troop r)=>Publish(Train(Player,r));
+        public bool Train(OrderContext actor, Troop r){
+            if(!CanIssue(actor))return false;
+            if(r?.Spec.Key=="worker"&&NeedsRescue(actor.Side)){
+                var h=Teams[actor.Side].Get(Facility.Command);
+                Journal?.Begin(this,actor,"train",post:h.Id,key:"worker");
+                if(Teams[actor.Side].Ore<r.Cost)return Reply(actor,false,"应急工人矿石不足");
+                Teams[actor.Side].Ore-=r.Cost;Teams[actor.Side].Rescue=r.Seconds;
+                Journal?.Ore(this,actor.Side,-r.Cost,"train",post:h.Id,key:"worker");
+                return Reply(actor,true,"指挥基地紧急补充一名工程兵");
             }
-            if(Current.Rescue>0&&r?.Spec.Key=="worker"){
-                Journal?.Begin(this,"train",key:"worker");return Reject("总部正在训练应急工人");
+            if(Teams[actor.Side].Rescue>0&&r?.Spec.Key=="worker"){
+                Journal?.Begin(this,actor,"train",key:"worker");return Reply(actor,false,"总部正在训练应急工人");
             }
-            Journal?.Begin(this,"train",post:Current.Get(Facility.Arsenal)?.Id??0,key:r?.Spec.Key);
-            var f=Current;
-            if(Result!=0||r==null||f.Level(Facility.Arsenal)<r.Level)return Reject("兵工厂等级不足");
-            if(f.Queue.Count>=TrialRules.QueueLimit)return Reject("队列已满");
-            if(f.Population<Used(Active)+r.Pop)return Reject("兵营容量不足");
-            if(f.Ore<r.Cost)return Reject("矿石不足");
+            Journal?.Begin(this,actor,"train",post:Teams[actor.Side].Get(Facility.Arsenal)?.Id??0,key:r?.Spec.Key);
+            var f=Teams[actor.Side];
+            if(r==null||f.Level(Facility.Arsenal)<r.Level)return Reply(actor,false,"兵工厂等级不足");
+            if(f.Queue.Count>=TrialRules.QueueLimit)return Reply(actor,false,"队列已满");
+            if(f.Population<Used(actor.Side)+r.Pop)return Reply(actor,false,"兵营容量不足");
+            if(f.Ore<r.Cost)return Reply(actor,false,"矿石不足");
             f.Ore-=r.Cost;f.Queue.Add(r);
-            Journal?.Ore(this,Active,-r.Cost,"train",post:f.Get(Facility.Arsenal).Id,key:r.Spec.Key);
-            return Accept("排队训练 "+r.Spec.Name);
+            Journal?.Ore(this,actor.Side,-r.Cost,"train",post:f.Get(Facility.Arsenal).Id,key:r.Spec.Key);
+            return Reply(actor,true,"排队训练 "+r.Spec.Name);
         }
-        public bool CancelTraining(){
-            var f=Current;int i=f.Queue.Count-1;
-            Journal?.Begin(this,"cancelTraining",post:f.Get(Facility.Arsenal)?.Id??0,key:i<0?null:f.Queue[i].Spec.Key);
-            if(Result!=0||i<0)return Reject("无排队训练");
+        public bool CancelTraining()=>Publish(CancelTraining(Player));
+        public bool CancelTraining(OrderContext actor){
+            if(!CanIssue(actor))return false;
+            var f=Teams[actor.Side];int i=f.Queue.Count-1;
+            Journal?.Begin(this,actor,"cancelTraining",post:f.Get(Facility.Arsenal)?.Id??0,key:i<0?null:f.Queue[i].Spec.Key);
+            if(i<0)return Reply(actor,false,"无排队训练");
             f.Ore+=f.Queue[i].Cost;
-            Journal?.Ore(this,Active,f.Queue[i].Cost,"cancelTraining",post:f.Get(Facility.Arsenal)?.Id??0,key:f.Queue[i].Spec.Key);
+            Journal?.Ore(this,actor.Side,f.Queue[i].Cost,"cancelTraining",post:f.Get(Facility.Arsenal)?.Id??0,key:f.Queue[i].Spec.Key);
             f.Queue.RemoveAt(i);
             if(i==0)f.Training=0;
-            return Accept("已撤销队尾训练");
+            return Reply(actor,true,"已撤销队尾训练");
         }
         void Produce(int side,double dt){
             var f=Teams[side];
@@ -223,54 +243,60 @@ namespace Fogvale
                 "heading",trained.Heading,"training",f.Training);
             f.Training=0;f.Queue.RemoveAt(0);
         }
-        public bool Upgrade(Post p){
-            Journal?.Begin(this,"upgrade",post:p?.Id??0,at:p?.At,key:p?.Kind.ToString());
-            if(Result!=0||p==null||p.Side!=Active||!p.Live||p.Busy)return Reject("设施不可升级");
-            if(p.Level>=TrialRules.MaxLevel||p.Kind!=Facility.Command&&p.Level>=Current.Level(Facility.Command))
-                return Reject("达到等级上限");
+        public bool Upgrade(Post p)=>Publish(Upgrade(Player,p));
+        public bool Upgrade(OrderContext actor, Post p){
+            if(!CanIssue(actor))return false;
+            Journal?.Begin(this,actor,"upgrade",post:p?.Id??0,at:p?.At,key:p?.Kind.ToString());
+            if(!Owns(actor,p)||!p.Live||p.Busy)return Reply(actor,false,"设施不可升级");
+            if(p.Level>=TrialRules.MaxLevel||p.Kind!=Facility.Command&&p.Level>=Teams[actor.Side].Level(Facility.Command))
+                return Reply(actor,false,"达到等级上限");
             p.Cost=TrialRules.UpgradeCost(p.Spec,p.Level);
-            if(Current.Ore<p.Cost)return Reject("矿石不足");
-            Current.Ore-=p.Cost;p.Duration=p.Remaining=TrialRules.UpgradeTime(p.Spec,p.Level);
-            Journal?.Ore(this,Active,-p.Cost,"upgrade",post:p.Id,key:p.Kind.ToString());
-            Journal?.Site(p,"upgrade",Active);
-            return Accept("升级中");
+            if(Teams[actor.Side].Ore<p.Cost)return Reply(actor,false,"矿石不足");
+            Teams[actor.Side].Ore-=p.Cost;p.Duration=p.Remaining=TrialRules.UpgradeTime(p.Spec,p.Level);
+            Journal?.Ore(this,actor.Side,-p.Cost,"upgrade",post:p.Id,key:p.Kind.ToString());
+            Journal?.Site(p,"upgrade",actor.Side);
+            return Reply(actor,true,"升级中");
         }
-        public bool Build(Facility kind,int x,int z,Grade grade,Post ruin=null){
-            Journal?.Begin(this,ruin==null?"build":"rebuild",post:ruin?.Id??0,key:kind.ToString(),
-                goal:ruin?.At??(Visible(Active,x,z)?new Place(x,Sight.Surface[Sight.Index(x,z)],z):(Place?)null),grade:grade.ToString());
-            Journal?.Emit("footprint",Active,"order",Journal.CurrentOrder,"x",x,"z",z,"selected",string.Join(",",army.SelectedCrew));
-            var q=PreviewBuild(kind,x,z,grade,ruin);
-            if(q.Error!="")return Reject(q.Error);
-            if(Current.Ore<q.Cost)return Reject("矿石不足，含填筑需 "+q.Cost);
+        public bool Build(Facility kind,int x,int z,Grade grade,Post ruin=null)=>Publish(Build(PlayerCrew,kind,x,z,grade,ruin));
+        public bool Build(OrderContext actor, Facility kind,int x,int z,Grade grade,Post ruin=null){
+            if(!CanIssue(actor))return false;
+            Journal?.Begin(this,actor,ruin==null?"build":"rebuild",post:ruin?.Id??0,key:kind.ToString(),
+                goal:Owns(actor,ruin)?ruin.At:(Visible(actor.Side,x,z)?new Place(x,Intel[actor.Side].Surface[Intel[actor.Side].Index(x,z)],z):(Place?)null),grade:grade.ToString());
+            Journal?.Emit("footprint",actor.Side,"order",Journal.CurrentOrder,"x",x,"z",z,"selected",actor.CrewIds);
+            var q=PreviewBuild(actor,kind,x,z,grade,ruin);
+            if(q.Error!="")return Reply(actor,false,q.Error);
+            if(Teams[actor.Side].Ore<q.Cost)return Reply(actor,false,"矿石不足，含填筑需 "+q.Cost);
             var s=TrialRules.Buildings[kind];
             var lot=q.Lot;var crew=q.Crew;int cost=q.Cost;
             var site=new Compound(kind,lot,ruin?.Site.Turns??0,crew[0].goal,new Place(x,lot.Bottom,z));
-            var retired=Current.Sites.Find(a=>!a.Established&&a.Hp==0&&a.Kind==kind&&a.At.I==x&&a.At.J==z);
-            var p=ruin??retired??Register(Active,site);
+            var retired=Teams[actor.Side].Sites.Find(a=>!a.Established&&a.Hp==0&&a.Kind==kind&&a.At.I==x&&a.At.J==z);
+            var p=ruin??retired??Register(actor.Side,site);
             p.Established=ruin!=null;p.Site=site;p.Grade=grade;p.Building=true;p.Hp=1;
             p.FillSteps.Clear();p.FillSteps.AddRange(q.Steps);p.Filled=0;p.FillCost=q.Extra;p.FillSeconds=q.Work;
-            p.Duration=p.Remaining=s.Seconds+q.Work;p.Cost=cost;Current.Ore-=cost;
-            Journal?.Emit("foundation",Active,"post",p.Id,"order",Journal.CurrentOrder,"count",q.Fill,"ore",q.Extra,"work",q.Work);
+            p.Duration=p.Remaining=s.Seconds+q.Work;p.Cost=cost;Teams[actor.Side].Ore-=cost;
+            Journal?.Emit("foundation",actor.Side,"post",p.Id,"order",Journal.CurrentOrder,"count",q.Fill,"ore",q.Extra,"work",q.Work);
             if(Journal!=null){
                 string action=ruin==null?"build":"rebuild";
-                Journal.Ore(this,Active,-cost,action,post:p.Id,key:kind.ToString());
-                Journal.Site(p,action,Active);
+                Journal.Ore(this,actor.Side,-cost,action,post:p.Id,key:kind.ToString());
+                Journal.Site(p,action,actor.Side);
             }
             army.Map.Add(lot);
             int assigned=0;
             foreach(var pair in crew){
-                if(army.Move(pair.u,pair.goal)){
+                if(army.Move(actor,pair.u,pair.goal)){
                     pair.u.Job=WorkId.Building(p.Id);assigned++;
-                    Journal?.Emit("assign",Active,"unit",pair.u.Id,"post",p.Id,"job",0,"goal",pair.goal,"order",Journal.CurrentOrder);
+                    Journal?.Emit("assign",actor.Side,"unit",pair.u.Id,"post",p.Id,"job",0,"goal",pair.goal,"order",Journal.CurrentOrder);
                 }
             }
-            if(assigned==0){Finish(p,true,true);return Reject("工位已不可用");}
-            return Accept("已派工 "+assigned+" 人/车");
+            if(assigned==0){Finish(p,true,true);return Reply(actor,false,"工位已不可用");}
+            return Reply(actor,true,"已派工 "+assigned+" 人/车");
         }
-        public bool Cancel(Post p){
-            Journal?.Begin(this,"cancelSite",post:p?.Id??0,key:p?.Kind.ToString(),at:p?.At);
-            if(Result!=0||p==null||p.Side!=Active||!p.Busy)return Reject("无可取消的工序");
-            Finish(p,true,true);return Accept("已退未施工部分");
+        public bool Cancel(Post p)=>Publish(Cancel(Player,p));
+        public bool Cancel(OrderContext actor, Post p){
+            if(!CanIssue(actor))return false;
+            Journal?.Begin(this,actor,"cancelSite",post:p?.Id??0,key:p?.Kind.ToString(),at:p?.At);
+            if(!Owns(actor,p)||!p.Busy)return Reply(actor,false,"无可取消的工序");
+            Finish(p,true,true);return Reply(actor,true,"已退未施工部分");
         }
         void Finish(Post p,bool abort,bool refund){
             if(refund){

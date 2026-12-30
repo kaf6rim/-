@@ -31,7 +31,7 @@ namespace Fogvale
         }
     }
 
-    public sealed partial class Army : IWorkforce
+    public sealed partial class Army : IWorkforce, IMovementOrders
     {
         public readonly Passage Map;
         public readonly Construction Works;
@@ -99,18 +99,26 @@ namespace Fogvale
             Put(Roster.spotter,bx-12,bz-18);Put(Roster.bomber,bx+18,bz+24);
             if(!range)Scene=new Landscape(this,garden);
         }
-        public bool Stop(Unit u){
+        // Internal movement (pursuit, retreat, construction) is already owned by
+        // the issuing simulation action and must not be attributed to the player.
+        internal bool Owns(OrderContext actor,Unit u)=>u!=null&&u.Side==actor.Side&&
+            (uint)(u.Id-1)<Units.Count&&ReferenceEquals(Units[u.Id-1],u);
+        bool MayMove(OrderContext actor)=>Battle==null||Battle.CanIssue(actor);
+        internal bool StopInternal(Unit u)=>Stop(new OrderContext(u.Side),u);
+        public bool Stop(Unit u)=>Stop(Battle?.Player??default,u);
+        public bool Stop(OrderContext actor,Unit u){
+            if(!MayMove(actor)||!Owns(actor,u))return false;
             bool command=Journal?.External==true;
-            if(command)Journal.Begin(Battle,"stop",unit:u.Id,at:u.Position);
+            if(command)Journal.Begin(Battle,actor,"stop",unit:u.Id,at:u.Position);
             bool allowed=u.Ready&&u.Spec.Mobile&&!u.Job.Assigned;
             if(!allowed){
-                if(command)Journal.End(Battle.Active,false,"unitUnavailable");
+                if(command)Journal.End(actor.Side,false,"unitUnavailable");
                 return false;
             }
             u.ResetOrders();
             Halt(u,Journal?.Resolving==true?"automaticStop":"stop");
             if(u.Spec.Air)u.Target=Orbit(u,u.Position);
-            if(command)Journal.End(Battle.Active,true,"stop");
+            if(command)Journal.End(actor.Side,true,"stop");
             return true;
         }
         void Halt(Unit u,string reason="replaced"){
@@ -120,11 +128,14 @@ namespace Fogvale
             u.State=Activity.Idle;u.Reason="";u.Support=-1;u.Attempts=0;
         }
         long sequence;
-        public bool Move(Unit u,Place target){
+        internal bool MoveInternal(Unit u,Place target)=>Move(new OrderContext(u.Side),u,target);
+        public bool Move(Unit u,Place target)=>Move(Battle?.Player??default,u,target);
+        internal bool Move(OrderContext actor,Unit u,Place target){
+            if(!MayMove(actor)||!Owns(actor,u))return false;
             bool command=Journal?.External==true;
-            if(command)Journal.Begin(Battle,"move",unit:u.Id,at:u.Position,goal:target);
+            if(command)Journal.Begin(Battle,actor,"move",unit:u.Id,at:u.Position,goal:target);
             bool ok=Move(u,target,++sequence);
-            if(command)Journal.End(Battle.Active,ok,ok?"move":MoveError(u));
+            if(command)Journal.End(actor.Side,ok,ok?"move":MoveError(u));
             return ok;
         }
         static string MoveError(Unit u)=>!u.Ready?"notReady":!u.Spec.Mobile?"immobile":u.Job.Assigned?"onDuty":u.Reason;
@@ -143,13 +154,16 @@ namespace Fogvale
             }else Order(u,target);
             u.CommandId=ticket;ReportMove(u,target,ticket,true);return true;
         }
-        public int MoveGroup(IEnumerable<Unit> group,Place target){
+        public int MoveGroup(IEnumerable<Unit> group,Place target)=>MoveGroup(Battle?.Player??default,group,target);
+        public int MoveGroup(OrderContext actor,IEnumerable<Unit> group,Place target){
+            if(!MayMove(actor)||group==null)return 0;
             long ticket=++sequence;
-            Journal?.Begin(Battle,"group",goal:target);
+            Journal?.Begin(Battle,actor,"group",goal:target);
             var destinations=new List<(Place p,double r)>();
             int n=0,requested=0;
             foreach(var u in group){
                 requested++;
+                if(!Owns(actor,u))continue;
                 if(!u.Spec.Mobile||u.Job.Assigned){ReportMove(u,target,ticket,false);continue;}
                 if(u.Spec.Air){if(Move(u,target,ticket))n++;continue;}
                 bool Free(Place q){
@@ -159,7 +173,7 @@ namespace Fogvale
                 var end=Map.Nearest(target,u.Spec,12,Free);
                 if(Move(u,end??target,ticket)){destinations.Add((end??target,u.Spec.Radius));n++;}
             }
-            Journal?.End(Battle.Active,n>0,n==0?"noneAccepted":n==requested?"group":"partial",n);
+            Journal?.End(actor.Side,n>0,n==0?"noneAccepted":n==requested?"group":"partial",n);
             return n;
         }
         void Order(Unit u,Place target){

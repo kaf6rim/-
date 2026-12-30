@@ -19,8 +19,14 @@ namespace Fogvale
             foreach(var u in Units)if(!u.Spec.Mobile&&u.Position.Overlaps(x,z,u.Spec.Radius+.04))return true;
             return false;
         }
-        bool Eligible(Unit u)=>u.Ready&&(Battle==null||u.Side==Battle.Active)&&u.Spec.Rate>0&&!u.Job.Assigned&&(SelectedCrew.Count==0||SelectedCrew.Contains(u.Id));
-        public int Available(ProjectPlan plan)=>Units.FindAll(Eligible).Count;
+        OrderContext PlayerWorkers=>Battle?.PlayerCrew??new OrderContext(0,SelectedCrew);
+        static bool Eligible(OrderContext actor,Unit u)=>u.Ready&&u.Side==actor.Side&&u.Spec.Rate>0&&!u.Job.Assigned&&actor.Allows(u.Id);
+        public int Available(ProjectPlan plan)=>Available(PlayerWorkers,plan);
+        public int Available(OrderContext actor,ProjectPlan plan){
+            int count=0;
+            foreach(var u in Units)if(Eligible(actor,u))count++;
+            return count;
+        }
         static bool Outside(Place p,UnitSpec s,ProjectPlan plan){
             foreach(var op in plan.Actions)if(p.Overlaps(op.Point.X,op.Point.Z,s.Radius+.04))return false;
             return true;
@@ -44,24 +50,26 @@ namespace Fogvale
             if(result.Count>7)result.RemoveRange(7,result.Count-7);
             return result;
         }
-        public bool Reachable(ProjectPlan plan){
-            foreach(var u in Units)if(Eligible(u)&&Spots(u,plan,0).Count!=0)return true;
+        public bool Reachable(ProjectPlan plan)=>Reachable(PlayerWorkers,plan);
+        public bool Reachable(OrderContext actor,ProjectPlan plan){
+            foreach(var u in Units)if(Eligible(actor,u)&&Spots(u,plan,0).Count!=0)return true;
             return false;
         }
         public double EstimatedRate(ProjectPlan plan,int count){
             double rate=0;
-            foreach(var u in Candidates(plan))if(count-->0)rate+=u.Spec.Rate;
+            foreach(var u in Candidates(PlayerWorkers,plan))if(count-->0)rate+=u.Spec.Rate;
             return rate;
         }
-        List<Unit> Candidates(ProjectPlan plan){
+        List<Unit> Candidates(OrderContext actor,ProjectPlan plan){
             var a=plan.Actions[0].Point;var goal=new Place(a.X,a.Y,a.Z);
-            var list=Units.FindAll(Eligible);
+            var list=Units.FindAll(u=>Eligible(actor,u));
             list.Sort((u,v)=>u.Position.Distance(goal).CompareTo(v.Position.Distance(goal)));
             return list;
         }
-        public bool Reserve(int id,ProjectPlan plan,int count){
+        public bool Reserve(int id,ProjectPlan plan,int count)=>Reserve(PlayerWorkers,id,plan,count);
+        public bool Reserve(OrderContext actor,int id,ProjectPlan plan,int count){
             var crew=new List<(Unit unit,List<Place> spots)>();
-            foreach(var u in Candidates(plan)){
+            foreach(var u in Candidates(actor,plan)){
                 var spots=Spots(u,plan,0);
                 if(spots.Count>0)crew.Add((u,spots));
                 if(crew.Count==count)break;

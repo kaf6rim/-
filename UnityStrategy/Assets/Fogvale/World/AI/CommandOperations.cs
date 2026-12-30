@@ -15,33 +15,33 @@ namespace Fogvale
             public int Squad,Target,Hp;
             public bool Flank;
         }
-        readonly Dictionary<Unit,Mission> missions=new Dictionary<Unit,Mission>();
-        readonly HashSet<Unit> withdrawn=new HashSet<Unit>();
-        readonly Dictionary<Unit,double> retry=new Dictionary<Unit,double>();
-        readonly List<Unit> squad=new List<Unit>();
+        readonly Dictionary<FriendlyUnit,Mission> missions=new Dictionary<FriendlyUnit,Mission>();
+        readonly HashSet<FriendlyUnit> withdrawn=new HashSet<FriendlyUnit>();
+        readonly Dictionary<FriendlyUnit,double> retry=new Dictionary<FriendlyUnit,double>();
+        readonly List<FriendlyUnit> squad=new List<FriendlyUnit>();
         int searchIndex,squadId,failedApproaches,lastLane;
         double waitingSince=-1,lastAttackWave=-1000,nextEscort,nextPatrol,nextRally;
         Place? lastObjective;
         int losses;
         bool Assault(Role r)=>r==Role.Strike||r==Role.Reinforce;
-        bool OnCooldown(Unit u)=>retry.TryGetValue(u,out double t)&&t>now;
+        bool OnCooldown(FriendlyUnit u)=>retry.TryGetValue(u,out double t)&&t>now;
         bool IsAssigned(Role role,Place point,double radius){
             foreach(var m in missions.Values)if(m.Role==role&&point.Distance(m.Goal)<radius)return true;
             return false;
         }
-        void Track(Unit u,Role role,Place goal,Place leg,int number,bool flank){
+        void Track(FriendlyUnit u,Role role,Place goal,Place leg,int number,bool flank){
             missions[u]=new Mission{Role=role,Goal=goal,Leg=leg,Last=u.Position,Progress=now,
                 Started=now,Squad=number,Flank=flank};
-            army.Journal?.Emit("task",Side,"decision",Decisions,"unit",u.Id,"role",role.ToString(),
+            if(orders.Recording)orders.Emit("task","decision",Decisions,"unit",u.Id,"role",role.ToString(),
                 "squad",number,"goal",goal,"leg",leg,"ticket",u.CommandId,"flank",flank);
         }
         // Only the ordinary move command resolves a destination and path. A group
         // can be accepted in part, and a later failed search invalidates that leg.
-        int Dispatch(List<Unit> troops,Role role,Place goal,Place? first=null,int number=0){
+        int Dispatch(List<FriendlyUnit> troops,Role role,Place goal,Place? first=null,int number=0){
             if(troops.Count==0)return 0;
             var leg=first??goal;
             if(number==0)number=++squadId;
-            int moved=army.MoveGroup(troops,leg);
+            int moved=orders.MoveGroup(troops,leg);
             foreach(var u in troops){
                 if(moved==0||u.State==Activity.Blocked){
                     Failed(u,role,leg,"destination");
@@ -52,36 +52,36 @@ namespace Fogvale
             if(moved>0)Record(role.ToString().ToLowerInvariant()+" "+moved);
             return moved;
         }
-        bool Send(Unit u,Role role,Place goal,Place? first=null,int number=0){
+        bool Send(FriendlyUnit u,Role role,Place goal,Place? first=null,int number=0){
             detachment.Clear();detachment.Add(u);
             return Dispatch(detachment,role,goal,first,number)>0;
         }
-        void Failed(Unit u,Role role,Place at,string reason){
+        void Failed(FriendlyUnit u,Role role,Place at,string reason){
             Note(reason,at,u.Id);
-            if(u.Ready&&!u.Job.Assigned)army.Stop(u);
+            if(u.Ready&&!u.Job.Assigned)orders.Stop(u);
             missions.Remove(u);retry[u]=now+6+u.Id%5;
             if(role==Role.Scout||role==Role.Survey)Avoid(at,45);
             if(Assault(role)){failedApproaches++;nextWave=Min(nextWave,now+8);}
             Reroutes++;
         }
-        bool Engage(Unit u,Mission task){
-            var gun=u.Type.Gun;
+        bool Engage(FriendlyUnit u,Mission task){
+            var gun=u.Gun;
             if(gun==null||u.Retreating||u.Hp<=0)return false;
-            Contact? best=null;double low=double.MaxValue;
+            ObservedContact? best=null;double low=double.MaxValue;
             foreach(var t in targets){
                 if((gun.Targets&t.Class)==0)continue;
                 double d=u.Position.Distance(t.At);
                 if(d>gun.Range+4)continue;
                 if(t.Class==Targets.Aircraft)d-=gun.Range*3;
-                else if(t.P?.Kind==Facility.Command)d-=gun.Range*2;
-                else if(t.P?.Spec.Gun!=null||t.Class==Targets.Vehicles&&gun.Type==Fire.AP)d-=gun.Range;
-                else if(t.P?.Kind==Facility.Extractor)d-=gun.Range*.6;
+                else if(t.Facility==Facility.Command)d-=gun.Range*2;
+                else if(t.Facility.HasValue&&t.Gun!=null||t.Class==Targets.Vehicles&&gun.Type==Fire.AP)d-=gun.Range;
+                else if(t.Facility==Facility.Extractor)d-=gun.Range*.6;
                 if(d<low){best=t;low=d;}
             }
             if(!best.HasValue)return false;
             var chosen=best.Value;
-            int hp=chosen.U?.Hp??chosen.P.Hp;
-            if(task!=null&&task.Target==chosen.RefId&&u.Focus?.RefId==chosen.RefId){
+            int hp=chosen.Hp;
+            if(task!=null&&task.Target==chosen.RefId&&u.FocusId==chosen.RefId){
                 if(task.Hp!=hp||task.Last.Distance(u.Position)>5&&u.Position.Distance(chosen.At)>gun.Range){
                     task.Last=u.Position;task.Progress=now;task.Hp=hp;
                 }
@@ -90,43 +90,43 @@ namespace Fogvale
                 }
                 return true;
             }
-            if(!battle.Attack(u,chosen)){Note("attackRejected",chosen.At,u.Id);return false;}
+            if(!orders.Attack(u,chosen)){Note("attackRejected",chosen.At,u.Id);return false;}
             if(task==null){
                 Track(u,Role.Defence,chosen.At,chosen.At,++squadId,false);
                 task=missions[u];
             }
             task.Target=chosen.RefId;task.Progress=now;task.Hp=hp;
-            Attacks++;Record("attack "+(chosen.U?.Spec.Key??chosen.P.Kind.ToString()));
+            Attacks++;Record("attack "+chosen.Key);
             return true;
         }
-        bool Continue(Unit u,Mission task){
+        bool Continue(FriendlyUnit u,Mission task){
             if(u.State==Activity.Blocked||u.State==Activity.Stranded){
                 Failed(u,task.Role,task.Leg,u.Reason);return true;
             }
             if(task.Role==Role.Withdraw&&!u.Retreating)return false;
-            if(Assault(task.Role)&&u.Hp<u.Type.Health*.30&&!withdrawn.Contains(u)
-                &&u.Position.Distance(home)>55&&u.Position.Distance(task.Goal)>20&&battle.Retreat(u)){
+            if(Assault(task.Role)&&u.Hp<u.Health*.30&&!withdrawn.Contains(u)
+                &&u.Position.Distance(home)>55&&u.Position.Distance(task.Goal)>20&&orders.Retreat(u)){
                 withdrawn.Add(u);Retreats++;
                 Track(u,Role.Withdraw,home,home,task.Squad,false);
-                Record("retreat "+u.Spec.Key);return true;
+                Record("retreat "+u.Key);return true;
             }
             if(task.Role!=Role.Scout&&task.Role!=Role.Survey&&Engage(u,task))return true;
             if(task.Target!=0){
                 if(Assault(task.Role)&&now-task.Started<100)return Send(u,task.Role,task.Goal,null,task.Squad)||OnCooldown(u);
-                if(u.Focus.HasValue)army.Stop(u);
+                if(u.FocusId.HasValue)orders.Stop(u);
                 return false;
             }
             double age=now-task.Started;
-            bool there=u.Arrived||u.Position.Distance(task.Leg)<(u.Spec.Air?34:5);
+            bool there=u.Arrived||u.Position.Distance(task.Leg)<(u.Air?34:5);
             if(there&&task.Flank){
                 Send(u,task.Role,task.Goal,null,task.Squad);
                 return true;
             }
             if(u.Position.Distance(task.Last)>2){task.Last=u.Position;task.Progress=now;}
-            if(!there&&now-task.Progress>Max(20,army.World.Size/20)){
+            if(!there&&now-task.Progress>Max(20,team.Size/20)){
                 Failed(u,task.Role,task.Leg,"noMotion");return true;
             }
-            if(age>Max(105,army.World.Size/Max(1,u.Spec.Speed)*2+50)){
+            if(age>Max(105,team.Size/Max(1,u.Speed)*2+50)){
                 Failed(u,task.Role,task.Leg,"taskTimeout");return true;
             }
             if(task.Role==Role.Scout&&Seen(task.Goal)){
@@ -142,18 +142,18 @@ namespace Fogvale
         }
         bool RecruitObserver(Place target){
             if(IsAssigned(Role.Survey,target,15)||IsAssigned(Role.Scout,target,14))return true;
-            Unit best=null;double distance=double.MaxValue;
-            foreach(var u in army.Units){
-                if(u.Side!=Side||!u.Ready||u.Job.Assigned||u.Retreating||u.State==Activity.Stranded||OnCooldown(u))continue;
+            FriendlyUnit best=null;double distance=double.MaxValue;
+            foreach(var u in team.Units){
+                if(!u.Ready||u.Job.Assigned||u.Retreating||u.State==Activity.Stranded||OnCooldown(u))continue;
                 if(missions.TryGetValue(u,out var m)&&m.Role!=Role.Rally&&m.Role!=Role.Patrol)continue;
-                double d=u.Position.Distance(target)+(Scout(u)?0:u.Spec.Rate>0?5:22);
+                double d=u.Position.Distance(target)+(Scout(u)?0:u.Rate>0?5:22);
                 if(d<distance){distance=d;best=u;}
             }
             if(best==null)return false;
             var eye=Offset(target,home,9,0);
             return Send(best,Role.Survey,eye);
         }
-        bool Evacuate(Unit u){
+        bool Evacuate(FriendlyUnit u){
             if(!airAlarm||!Dangerous(u.Position,1))return false;
             // Send exposed, idle workers into surveyed cover on the far
             // side of the camp. Never move committed workers out of a job.
@@ -161,8 +161,8 @@ namespace Fogvale
             for(int i=0;i<18;i++){
                 double angle=i*2.39996;
                 var at=Point(home.X+Cos(angle)*35,home.Z+Sin(angle)*35);
-                var sight=battle.Sight;
-                if(sight.At(at.I,at.J)==0||sight.Water[sight.Index(at.I,at.J)]||Dangerous(at,4))continue;
+                var sight=team;
+                if(sight.At(at.I,at.J)==0||sight.Water(at.I,at.J)||Dangerous(at,4))continue;
                 double d=u.Position.Distance(at);
                 if(d<distance){best=at;distance=d;}
             }
@@ -170,8 +170,7 @@ namespace Fogvale
         }
         void Mobilize(){
             reserves.Clear();
-            foreach(var u in army.Units){
-                if(u.Side!=Side)continue;
+            foreach(var u in team.Units){
                 missions.TryGetValue(u,out var task);
                 if(u.Hp<=0){
                     if(task!=null&&Assault(task.Role))losses++;
@@ -180,21 +179,21 @@ namespace Fogvale
                 }
                 if(u.Sheltered){
                     missions.Remove(u);
-                    if(Have(Facility.Quarters)&&battle.DeployResident())Record("deploy");
+                    if(Have(Facility.Quarters)&&orders.DeployResident())Record("deploy");
                     continue;
                 }
                 if(!u.Ready||u.Job.Assigned){missions.Remove(u);continue;}
                 if(OnCooldown(u))continue;
                 if(task!=null){
                     // Air defence gets recalled only to an observed threat.
-                    bool recall=airAlarm&&(u.Spec.Key=="fighter"||u.Spec.Key=="aa")&&
+                    bool recall=airAlarm&&(u.Key=="fighter"||u.Key=="aa")&&
                         task.Role!=Role.Defence&&task.Role!=Role.Withdraw&&u.Position.Distance(threat)>36;
                     if(recall){Recalls++;Send(u,Role.Defence,threat);continue;}
                     if(Continue(u,task))continue;
                     missions.Remove(u);
                 }
                 if(u.State==Activity.Stranded||u.Retreating)continue;
-                if(u.Spec.Rate>0){Evacuate(u);continue;}
+                if(u.Rate>0){Evacuate(u);continue;}
                 if(Scout(u)){
                     var at=Explore(searchIndex++);
                     if(Send(u,Role.Scout,at)){
@@ -204,7 +203,7 @@ namespace Fogvale
                     continue;
                 }
                 if((alarm||u.Position.Distance(home)>40)&&Engage(u,null))continue;
-                if(u.Spec.Key=="aa"||u.Spec.Key=="aegis"||airAlarm&&u.Spec.Key=="fighter"){
+                if(u.Key=="aa"||u.Key=="aegis"||airAlarm&&u.Key=="fighter"){
                     Place post=airAlarm?threat:incomeSites.Count>1&&antiAir>1?incomeSites[1].At:home;
                     var point=Offset(post,home.Distance(post)<1?objective:home,9,6);
                     if(u.Position.Distance(point)>14&&Send(u,Role.Defence,point))DefenceOrders++;
@@ -219,7 +218,7 @@ namespace Fogvale
             if(alarm&&!airAlarm&&guards<3){
                 for(int i=reserves.Count-1;i>=0&&guards<3;i--){
                     var u=reserves[i];
-                    if(u.Type.Gun==null||u.Position.Distance(threat)<u.Type.Gun.Range*.6)continue;
+                    if(u.Gun==null||u.Position.Distance(threat)<u.Gun.Range*.6)continue;
                     if(Send(u,Role.Defence,threat)){guards++;DefenceOrders++;}
                     reserves.RemoveAt(i);
                 }
@@ -237,7 +236,7 @@ namespace Fogvale
         }
         void Guard(Place target,Role role){
             for(int i=0;i<reserves.Count;i++){
-                var u=reserves[i];if(u.Type.Gun==null||u.Spec.Air)continue;
+                var u=reserves[i];if(u.Gun==null||u.Air)continue;
                 if(Send(u,role,Offset(target,home,10,6)))DefenceOrders++;
                 reserves.RemoveAt(i);return;
             }
@@ -254,7 +253,7 @@ namespace Fogvale
         void Sortie(){
             int strength=0,count=0;
             foreach(var u in reserves){
-                strength+=u.Type.Pop;if(u.Type.Gun!=null)count++;
+                strength+=u.Pop;if(u.Gun!=null)count++;
             }
             if(count==0)return;
             if(waitingSince<0)waitingSince=now;
@@ -270,14 +269,14 @@ namespace Fogvale
                 if(nextRally<=now&&count>=3&&waiting<45&&!alarm){
                     nextRally=now+24;
                     squad.Clear();
-                    foreach(var u in reserves)if(!u.Spec.Air&&u.Position.Distance(home)<32)squad.Add(u);
+                    foreach(var u in reserves)if(!u.Air&&u.Position.Distance(home)<32)squad.Add(u);
                     Dispatch(squad,Role.Rally,Forward(19,6));
                 }
                 return;
             }
             squad.Clear();
             foreach(var u in reserves){
-                if(keep>0&&u.Type.Gun!=null&&!u.Spec.Air){keep--;continue;}
+                if(keep>0&&u.Gun!=null&&!u.Air){keep--;continue;}
                 squad.Add(u);
             }
             if(squad.Count==0)return;
@@ -296,7 +295,7 @@ namespace Fogvale
             if(squad.Count>=7&&length>75){
                 detachment.Clear();
                 for(int i=squad.Count-1;i>=0&&detachment.Count<Max(2,count/3);i--){
-                    if(squad[i].Type.Gun==null)continue;
+                    if(squad[i].Gun==null)continue;
                     detachment.Add(squad[i]);squad.RemoveAt(i);
                 }
                 moved+=Dispatch(detachment,role,goal,lane>=0?right:left);

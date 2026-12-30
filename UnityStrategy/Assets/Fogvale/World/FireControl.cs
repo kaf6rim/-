@@ -51,23 +51,27 @@ namespace Fogvale
             return Seen(a.Side,b)&&(gun.Targets&b.Class)!=0&&a.At.Distance(b.At)<=gun.Range&&
                 (gun.Type==Fire.HE||Clear(a,b));
         }
-        public bool Attack(Unit u,Contact t){
-            Journal?.Begin(this,"attack",unit:u?.Id??0,at:u?.Position,target:t.RefId,goal:Seen(Active,t)?t.At:(Place?)null);
-            if(!Control(u)||u.Type.Gun==null||!Seen(u.Side,t)||(u.Type.Gun.Targets&t.Class)==0)return Reject("目标不可见或武器不适用");
-            army.Stop(u);u.Focus=t;Pursue(u,t);return Accept("指定目标");
+        public bool Attack(Unit u,Contact t)=>Publish(Attack(Player,u,t));
+        public bool Attack(OrderContext actor, Unit u,Contact t){
+            if(!CanIssue(actor))return false;
+            Journal?.Begin(this,actor,"attack",unit:u?.Id??0,at:u?.Position,target:t.RefId,goal:Seen(actor.Side,t)?t.At:(Place?)null);
+            if(!Control(actor,u)||u.Type.Gun==null||!Seen(u.Side,t)||(u.Type.Gun.Targets&t.Class)==0)return Reply(actor,false,"目标不可见或武器不适用");
+            army.Stop(actor,u);u.Focus=t;Pursue(u,t);return Reply(actor,true,"指定目标");
         }
-        public bool March(Unit u,Place goal){
-            Journal?.Begin(this,"march",unit:u?.Id??0,at:u?.Position,goal:goal);
-            if(!Control(u)||!army.Move(u,goal))return Reject("目标不可达");
-            u.Assault=goal;return Accept("攻击移动");
+        public bool March(Unit u,Place goal)=>Publish(March(Player,u,goal));
+        public bool March(OrderContext actor, Unit u,Place goal){
+            if(!CanIssue(actor))return false;
+            Journal?.Begin(this,actor,"march",unit:u?.Id??0,at:u?.Position,goal:goal);
+            if(!Control(actor,u)||!army.Move(actor,u,goal))return Reply(actor,false,"目标不可达");
+            u.Assault=goal;return Reply(actor,true,"攻击移动");
         }
         void Pursue(Unit u,Contact t){
             if(u.Reorder>0)return;
             if(u.Spec.Air||!CanHit(new Contact(u),t,u.Type.Gun)){
                 var goal=u.Spec.Air?t.At:army.Map.Nearest(t.At,u.Spec,12);
-                if(goal.HasValue&&(!u.Target.HasValue||goal.Value.Distance(u.Target.Value)>4||u.Arrived))army.Move(u,goal.Value);
+                if(goal.HasValue&&(!u.Target.HasValue||goal.Value.Distance(u.Target.Value)>4||u.Arrived))army.MoveInternal(u,goal.Value);
                 u.Focus=t;
-            }else if(!u.Arrived){army.Stop(u);u.Focus=t;}
+            }else if(!u.Arrived){army.StopInternal(u);u.Focus=t;}
             u.Reorder=.65;
         }
         Contact? Pick(Contact src,Weapon gun){
@@ -124,9 +128,9 @@ namespace Fogvale
                 bool fired=Shoot(src,u.Type.Gun,ref u.Cooldown,dt);
                 if(u.Type.Second!=null)Shoot(src,u.Type.Second,ref u.Secondary,dt);
                 if(u.Assault is Place goal&&!u.Spec.Air){
-                    if(fired&&!u.Arrived){army.Stop(u);u.Assault=goal;}
+                    if(fired&&!u.Arrived){army.StopInternal(u);u.Assault=goal;}
                     else if(u.Arrived&&u.Cooldown<=.16&&u.Position.Distance(goal)>1&&!Pick(src,u.Type.Gun).HasValue){
-                        army.Move(u,goal);u.Assault=goal;
+                        army.MoveInternal(u,goal);u.Assault=goal;
                     }
                 }
             }
@@ -234,7 +238,7 @@ namespace Fogvale
                         Teams[p.Side].Ore=0;
                         Journal?.Ore(this,p.Side,-lost,"stockLoss",post:p.Id,key:p.Kind.ToString());
                     }
-                    if(p.Kind==Facility.Quarters)foreach(var v in army.Units)if(v.Side==p.Side&&v.Retreating)army.Stop(v);
+                    if(p.Kind==Facility.Quarters)foreach(var v in army.Units)if(v.Side==p.Side&&v.Retreating)army.StopInternal(v);
                 }
             }
             if(type!=Fire.HE)army.Impact(t.Aim,Block.Iron);

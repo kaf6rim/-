@@ -2,6 +2,7 @@
 // Copyright (c) 2022 mmikk. See StreamingAssets/Units/HEX-LICENSE.txt.
 TEXTURE2D_ARRAY(_SoilMaps); SAMPLER(sampler_SoilMaps);
 TEXTURE2D(_Climate); SAMPLER(sampler_Climate);
+TEXTURE2D(_Street); SAMPLER(sampler_Street);
 TEXTURE2D(_Biome); SAMPLER(sampler_Biome);
 TEXTURE2D(_GroundY); SAMPLER(sampler_GroundY);
 float4 _MapScale;
@@ -97,6 +98,22 @@ half3 SoilColor(float3 p,half3 n,float3 uv){
         float path=nativeSkin*smoothstep(.12,.82,land.a+micro*.37+(foot-.3)*.24);
         col=lerp(col,lerp(float3(.205,.135,.077),float3(.48,.342,.19),saturate(.36+micro*.56+area*.28+l*.3+(foot-.25)*1.28)),path);
         if(tile==1&&land.a>.5&&land.a<.75)col*=lerp(1,.69,path);
+        // The simulation's route and crater maps are read-only. Never pave new terrain edits.
+        float4 street=SAMPLE_TEXTURE2D(_Street,sampler_Street,st);
+        float2 tilePos=xy+floor(xy.yx)*.025;
+        float joint=1-smoothstep(.015,.049,min(abs(frac(tilePos.x*.73)-.5),abs(frac(tilePos.y*.73)-.5)));
+        float intact=smoothstep(-.22,.18,micro+.12+coarse*.41+area*.48-(1-land.b)*.43);
+        float paved=nativeSkin*smoothstep(.19,.68,street.r+micro*.23)*(.57+.43*intact);
+        float3 ashRoad=float3(.166,.161,.148)*(.8+foot*.95+micro*.31-.29*joint);
+        float curb=smoothstep(.28,.38,street.r)*(1-smoothstep(.38,.48,street.r));
+        col=lerp(col,col*float3(.86,.755,.71),street.g*saturate(.68+area*2)*nativeSkin);
+        float2 pixelStreet=floor(xy*9)/9;
+        float paint=step(.55,frac((street.a<.5?pixelStreet.y:pixelStreet.x)*1.17))*step(.28,street.a)*intact;
+        float spine=smoothstep(.949,.99,street.b)*step(.45,frac((pixelStreet.x+pixelStreet.y)*.331))*(1-step(.09,street.a));
+        float damage=smoothstep(.12,.39,micro+coarse+area*.39)*street.g;
+        float3 verge=lerp(float3(.123,.104,.085),float3(.196,.156,.125),l);
+        col=lerp(col,verge,damage*.77*nativeSkin);
+        col=lerp(col,ashRoad*.61+curb*.199+paint*.139+spine*intact*float3(.22,.155,.061),paved);
         col*=lerp(.48,1,land.b);
         // Terrain occlusion is capped at 115/255. The darker range is ash.
         half charred=1-smoothstep(.04,.54,land.b);

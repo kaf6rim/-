@@ -268,13 +268,13 @@ namespace Fogvale
                     if(!ally&&!Game.Visible(Game.Active,b.At.I,b.At.J)||b.Hp<=0)continue;
                     bool main=b.Kind==Facility.Command;
                     ChartSite(Point((float)b.At.X,(float)b.At.Z),main?(expanded?8:4):(expanded?5:2.5f),
-                        ally?friendlyInk:SideColor(b.Side),main);
+                        SideColor(b.Side),main);
                 }
                 foreach(var u in Troops.Units)if(Game.See(u)){
                     var p=Point((float)u.Position.X,(float)u.Position.Z);
                     bool selectedUnit=selection.Contains(u);
                     ChartDot(p,(expanded?3.8f:2.1f)+(selectedUnit?1:0),
-                        selectedUnit?Color.white:u.Side==Game.Active?gold:SideColor(u.Side));
+                        selectedUnit?Color.white:SideColor(u.Side));
                 }
             }
             GUI.EndGroup();

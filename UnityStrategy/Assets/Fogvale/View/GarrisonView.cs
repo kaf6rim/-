@@ -66,10 +66,12 @@ namespace Fogvale
     {
         readonly Dictionary<(Facility,int),Mesh> designs=new();
         readonly List<MeshFilter> forts=new();
-        Material enamel;
+        Material enamel,buildingPaint;
         Mesh Design(Facility type,int level){
             if(!designs.TryGetValue((type,level),out var mesh)){
-                mesh=designs[(type,level)]=Own(new FortMesh(level).Build(type));
+                var source=WorkshopModel(type.ToString()+level).transform.Find("body");
+                mesh=designs[(type,level)]=source.GetComponent<MeshFilter>().sharedMesh;
+                buildingPaint=source.GetComponent<MeshRenderer>().sharedMaterial;
                 Debug.Log($"Facility {type} L{level} bounds {mesh.bounds} vertices {mesh.vertexCount}");
             }
             return mesh;
@@ -96,7 +98,7 @@ namespace Fogvale
                 var pos=new Vector3((float)b.X,(float)b.Bottom+.18f,(float)b.Z);
                 var q=Quaternion.Euler(0,90*f.Turns,0);
                 PartAt(Own(new FortMesh(1).Footing(f,army.World)),pos,Quaternion.identity,enamel);
-                forts.Add(PartAt(Design(f.Type,1),pos,q,enamel));
+                forts.Add(PartAt(Design(f.Type,1),pos,q,buildingPaint));
                 Debug.Log($"Lot {f.Type} {pos} turn {f.Turns}");
                 if(f.Type==Facility.Shield){
                     var mat=Own(new Material(Resources.Load<Shader>("AirScreen")));

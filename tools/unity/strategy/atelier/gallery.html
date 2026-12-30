@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雾谷战区 · 美术验收图册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#12191b;color:#f2f2e9;font:15px/1.55 "Microsoft YaHei UI",sans-serif}body,html{height:100%}
+header,nav,.heading,footer,figcaption,.row,.step{display:flex;align-items:center;gap:14px}header,.heading,footer,figcaption{justify-content:space-between}
+header{padding:19px 3vw;background:#1c272a;border-bottom:1px solid #364044}b{letter-spacing:.08em}header b{font-size:18px}
+header strong{color:#eabc55;margin-right:12px}header span,code,small{font:12px/1.7 Consolas,monospace;color:#a8bec1;letter-spacing:.06em}
+button,select{background:transparent;color:#c9d9db;font:inherit;cursor:pointer;border:1px solid transparent;border-radius:5px;padding:7px 12px}
+button:hover,button:focus-visible,select,.step button{border-color:#465a60;background:#213035}button[aria-pressed=true]{background:#eabc55;border-color:#eabc55;color:#132126;font-weight:600}
+nav{gap:5px;flex-wrap:wrap;padding:14px 3vw;border-bottom:1px solid #344347}
+main{display:grid;grid-template-columns:232px minmax(0,1fr);max-width:1850px;margin:0 auto;padding:22px 3vw;gap:30px}
+aside{position:sticky;top:12px;max-height:calc(100vh - 30px);overflow:auto;align-self:start;scrollbar-color:#3b4b4e transparent}aside button{display:flex;align-items:center;gap:13px;text-align:left;width:96%;margin-bottom:3px;font-size:14px;padding:10px}
+aside button[aria-pressed=true]{background:#27373b;border-color:#3c555b;color:#fff}aside button[aria-pressed=true] code{color:#efbf57}
+h1{font-size:clamp(21px,2vw,33px);margin:0;letter-spacing:.03em}p{color:#c0cecf;margin:5px 0 15px;font-size:14px}.step{gap:6px}.step button{font:18px/1.1 monospace}
+figure{margin:0;background:#202a2d;border-radius:6px;overflow:hidden;min-width:0}figcaption{color:#d6e1df;min-height:39px;padding:9px 14px;font-size:13px}a{color:#93d8e6;text-decoration:none}img{display:block;width:100%;height:auto}
+.row{display:grid;grid-template-columns:1.8fr 1fr;align-items:stretch;margin-bottom:14px}.row figure{display:flex;flex-direction:column}.row a{height:100%;display:flex;align-items:center;background:#353e40}
+.rts a{overflow:hidden;justify-content:center;position:relative;min-height:235px}.rts img{width:1800px;height:1080px;max-width:none;position:absolute;flex:none}
+.hero img{max-height:74vh;object-fit:contain;background:#101719}.hero+.hero{margin-top:18px}footer{border-top:1px solid #314448;margin-top:18px;padding-top:13px;flex-wrap:wrap;color:#a8bec1;font-size:12px}
+select{display:none}option{color:#eaf5f1;background:#19272b}#info{color:#82c4cf}#frame{min-width:0}
+@media(max-width:950px){header span,aside{display:none}select{display:block;max-width:100%;width:100%}main{display:block}.row{grid-template-columns:minmax(0,1fr)}.rts a{height:290px}.heading{margin-top:16px}nav button{padding:5px 9px}header b{font-size:16px}}
+</style></head><body>
+<header><b><strong>◩</strong>雾谷战区　<span>／　</span>美术验收图册</b><span>FOGVALE　　 BLOCKBENCH 5.2.4　 /　 UNITY 6000.7.1f1</span></header>
+<nav aria-label="分组"></nav><main><aside aria-label="页目"></aside><section id="frame">
+<select aria-label="切换条目"></select>
+<div class="heading"><div><small id="info"></small><h1></h1></div><div class="step"><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></div></div>
+<p id="comment"></p><div id="images"></div>
+<footer><span>点击图片查看原图　·　左右方向键翻页</span><span id="count"></span></footer>
+</section></main><script>
+const pages=/*PAGES*/[]
+const find=s=>document.querySelector(s),groups=[...new Set(pages.map(x=>x.category))]
+let current
+function show(n){location.hash=pages[(n+pages.length)%pages.length].id}
+function draw(){
+ current=Math.max(0,pages.findIndex(x=>x.id===location.hash.slice(1)))
+ let item=pages[current],side=find('aside'),wanted=pages.filter(x=>x.category===item.category)
+ const link=(label,x,active)=>'<button aria-pressed="'+active+'" data-n="'+pages.indexOf(x)+'">'+label+'</button>'
+ find('nav').innerHTML=groups.map(g=>link(g,pages.find(x=>x.category===g),g===item.category)).join('')
+ side.innerHTML=wanted.map((x,i)=>link('<code>'+String(i+1).padStart(2,'0')+'</code>'+x.label,x,x===item)).join('')
+ find('select').innerHTML=wanted.map(x=>'<option value="'+pages.indexOf(x)+'" '+(x===item?'selected':'')+'>'+x.label+'</option>').join('')
+ const hot=side.querySelector('button[aria-pressed=true]')
+ if(hot.offsetTop<side.scrollTop||hot.offsetTop+hot.offsetHeight>side.scrollTop+side.clientHeight)side.scrollTop=hot.offsetTop-side.clientHeight*.45
+ find('h1').textContent=item.label
+ find('#count').textContent=(current+1)+' / '+pages.length
+ find('#info').textContent=item.category+'　 /　'+(item.sheet?item.id+'　 .bbmodel':'WINDOWS　 ·　 URP')
+ find('#comment').textContent=item.subtitle||('外廓宽、高、长约 '+item.metersXYZ+' m　 ·　'+item.groups+' 个刚体组　 ·　'+item.parts+' 个可编辑部件　 ·　'+item.triangles.toLocaleString()+' 个三角形')
+ function plate(src,label,style='hero'){
+   return '<figure class="'+style+'"><figcaption>'+label+'<small>↗</small></figcaption><a href="'+src+'" target="_blank" rel="noopener"><img src="'+src+'" alt="'+item.label+' '+label+'"></a></figure>'
+ }
+ find('#images').innerHTML=item.sheet?
+   '<div class="row">'+plate(item.src,'Unity　 /　近景','detail')+plate(item.rts,'RTS　 /　半高 38 · 中心原尺寸裁切','rts')+'</div>'+plate(item.sheet,'Blockbench　 /　正面　·　侧面　·　顶面　·　斜视','native'):
+   plate(item.src,'Windows　 /　本轮定稿')+(item.before?plate(item.before,'同一机位　 /　本轮早期版本'):'')
+}
+document.addEventListener('click',e=>{const button=e.target.closest('[data-n]');if(button)show(+button.dataset.n)})
+find('select').onchange=e=>show(+e.target.value)
+find('#prev').onclick=()=>show(current-1)
+find('#next').onclick=()=>show(current+1)
+window.addEventListener('keydown',e=>{if(e.target.tagName!=='SELECT'&& !e.altKey && !e.ctrlKey && ['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}})
+window.addEventListener('hashchange',draw)
+draw()
+</script></body></html>

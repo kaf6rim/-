@@ -14,7 +14,7 @@ namespace Fogvale
         VolumeProfile weather;
         Texture2DArray soil;
         Material horizon;
-        Texture2D climate,biome,groundY;
+        Texture2D climate,biome,groundY,street;
         int quality=1;
         public static int Detail {get;private set;}=1;
         void SetupStyle(){
@@ -74,7 +74,7 @@ namespace Fogvale
             playPipeline.supportsCameraOpaqueTexture=id>0;
             mapCamera.GetUniversalAdditionalCameraData().requiresColorTexture=id>0;
             GardenGlobals();
-            if(capture==null&&!garden&&tour==null)PlayerPrefs.SetString("FieldQuality",Profiles[id]);
+            if(capture==null&&!garden&&tour==null&&Arg("-fvArtProof",null)==null)PlayerPrefs.SetString("FieldQuality",Profiles[id]);
             Debug.Log($"Style {Profiles[id]} {playPipeline.msaaSampleCount}x MSAA, {playPipeline.shadowCascadeCount} cascades, {playPipeline.shadowDistance}m");
         }
         void FieldMaps(){
@@ -83,6 +83,20 @@ namespace Fogvale
             int n=World.Size;
             var colors=new Color32[n*n];var masks=new Color32[n*n];
             var paths=Troops.Scene?.Roads;
+            var pavement=new Color32[n*n];
+            if(Troops.Battle!=null)foreach(var centre in Troops.Scene.Villages){
+                // Erode the verge and expose the old paved lanes only inside a former settlement.
+                for(int dz=-29;dz<=29;dz++)for(int dx=-29;dx<=29;dx++){
+                    int x=centre.I+dx,z=centre.J+dz;
+                    if(!World.Inside(x,z))continue;
+                    int k=(z-World.MinXZ)*n+x-World.MinXZ;
+                    int lane=paths[k];
+                    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+                        if(World.Inside(x+i,z+j))lane=Math.Max(lane,paths[k+i+j*n]-42*(i*i+j*j));
+                    }
+                    pavement[k]=StreetPlan.Pavement(World,centre,dx,dz,lane);
+                }
+            }
             var level=new ushort[n*n];
             for(int j=0;j<n;j++)for(int i=0;i<n;i++){
                 int x=i+World.MinXZ,z=j+World.MinXZ,k=j*n+i;
@@ -114,6 +128,9 @@ namespace Fogvale
             Shader.SetGlobalTexture("_GroundY",groundY);
             climate=Surface("Moisture / forest / terrain shade / roads",colors);
             biome=Surface("Soil transitions",masks);
+            if(street!=null)Destroy(street);
+            street=Surface("Abandoned streets",pavement);
+            Shader.SetGlobalTexture("_Street",street);
             Shader.SetGlobalTexture("_Climate",climate);Shader.SetGlobalTexture("_Biome",biome);
             Shader.SetGlobalVector("_MapScale",new Vector4(1f/n,(.5f-World.MinXZ)/n,World.LandscapeSeed%1093,VoxelWorld.FloorY));
         }
@@ -123,6 +140,7 @@ namespace Fogvale
             if(meadow!=null)Destroy(meadow);
             if(horizon!=null)Destroy(horizon);
             if(soil!=null)Destroy(soil);
+            if(street!=null)Destroy(street);
             if(groundY!=null)Destroy(groundY);
             if(climate!=null)Destroy(climate);
             if(biome!=null)Destroy(biome);

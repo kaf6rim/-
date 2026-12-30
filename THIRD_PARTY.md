@@ -4,6 +4,10 @@
 
 活跃工程为 `UnityStrategy/`。查看[素材分区与恢复](docs/art/README.md)、[逐文件清单](docs/art/inventory.csv)和[本地补充文件](docs/art/LOCAL_ONLY.txt)。这里列出的上游链接来自已有声明与来源锁，核查以本机文件和哈希为依据，没有重新向作者确认权利。
 
+## 本轮独立建模
+
+`UnityStrategy/ArtSource` 的 Free 工程、`Art/Workshop` 下的网格和 Enamel 图集，以及 `Resources/Workshop` 下的对应 Prefab 使用本项目脚本在 Blockbench Desktop 5.2.4 和 Unity 中制作。未在本批模型中嵌入外部照片、成品网格或贴图。参考页逐类记录在 `docs/art/REFERENCES.md`，制作及校验方法见[美术入口](docs/art/README.md)。外部照片仅供研究，没有取得打包或转授权许可。软件安装包和调试用户目录不随工程提供。此项记录不改变旧素材包的限制和整个项目的授权状态。
+
 ## Unity 与代码
 
 | 内容 | 来源、版本及本地证据 | 当前使用与边界 |

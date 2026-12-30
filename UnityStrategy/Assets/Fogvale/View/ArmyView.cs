@@ -91,13 +91,30 @@ namespace Fogvale
             Shader.SetGlobalTexture("_Finish",finish);
             Shader.SetGlobalTexture("_Pattern",maps["woodland"]);
         }
-        Rig Model(string key,Vector3 p){
+        static GameObject WorkshopModel(string key){
+            var source=Resources.Load<GameObject>("Workshop/"+key);
+            if(!source)throw new InvalidOperationException("Missing Workshop prefab "+key);
+            return source;
+        }
+        static List<Part> ArtParts(GameObject prefab){
+            var parts=new List<Part>();
+            foreach(Transform child in prefab.transform)
+                parts.Add(new Part{Name=child.name,Pivot=child.localPosition,Mesh=child.GetComponent<MeshFilter>().sharedMesh,
+                    Material=child.GetComponent<MeshRenderer>().sharedMaterial});
+            return parts;
+        }
+        internal static void Insignia(Renderer renderer,int side){
+            var data=new MaterialPropertyBlock();
+            data.SetColor("_Mark",Livery.ColorFor(side));renderer.SetPropertyBlock(data);
+        }
+        Rig Model(string key,Vector3 p,int side=0){
             var rig=new Rig{Root=new GameObject(key).transform,Chassis=p.y};
             rig.Root.SetParent(root,false);rig.Root.position=p;
             foreach(var part in models[key]){
                 var bone=new GameObject(part.Name,typeof(MeshFilter),typeof(MeshRenderer)).transform;
                 bone.SetParent(rig.Root,false);bone.localPosition=part.Pivot;
                 bone.GetComponent<MeshFilter>().sharedMesh=part.Mesh;bone.GetComponent<MeshRenderer>().sharedMaterial=part.Material;
+                if(part.Material.shader.name=="Fogvale/Workshop")Insignia(bone.GetComponent<MeshRenderer>(),side);
                 if(part.Name=="tread"){
                     rig.belt??=new MaterialPropertyBlock();
                     rig.tracks.Add(bone.GetComponent<MeshRenderer>());
@@ -121,7 +138,7 @@ namespace Fogvale
             if(army.Battle==null)InitOrders();
         }
         void AddActor(Unit u){
-                var s=u.Spec;var a=actors[u]=Model(s.Key,V(u.Position));
+                var s=u.Spec;var a=actors[u]=Model(s.Key,V(u.Position),u.Side);
                 a.Yaw=a.Turret=(float)u.Heading*Mathf.Rad2Deg;
                 var box=a.Root.gameObject.AddComponent<BoxCollider>();
                 box.isTrigger=true;a.Root.gameObject.layer=2;
@@ -187,6 +204,7 @@ namespace Fogvale
                 float travel=(float)Math.Max(0,u.Travel-(1-alpha)*u.Speed*Engineering.Tick);
                 float phase=travel*8;
                 if(a.belt!=null){
+                    a.belt.SetFloat("_Travel",travel*.56f);
                     a.belt.SetVector("_BaseMap_ST",new Vector4(1,1,travel,0));
                     foreach(var track in a.tracks)track.SetPropertyBlock(a.belt);
                 }
@@ -216,19 +234,19 @@ namespace Fogvale
                     else if(name.StartsWith("wheel",StringComparison.Ordinal)){
                         bool front=part.Pivot.z>0;
                         float steer=front?Mathf.Clamp((float)Math.Atan(u.YawRate*s.Wheelbase/Math.Max(.5,u.Speed)),-.5f,.5f):0;
-                        bone.localRotation=Quaternion.Euler(travel/(s==Roster.apc?.5f:.4f)*Mathf.Rad2Deg,steer*Mathf.Rad2Deg,0);
+                        bone.localRotation=Quaternion.Euler(travel/Mathf.Max(.1f,part.Pivot.y)*Mathf.Rad2Deg,steer*Mathf.Rad2Deg,0);
                     }else if(name.StartsWith("propeller",StringComparison.Ordinal))bone.localRotation=Quaternion.Euler(0,0,travel*12f*Mathf.Rad2Deg);
                     else if(name.StartsWith("blade",StringComparison.Ordinal))bone.localPosition=part.Pivot-Vector3.up*(work?.12f+.08f*Mathf.Sin(Time.time*7):0);
-                    else if(name=="legleft"||name=="legright"){
-                        float side=name=="legleft"?1:-1,swing=side*Mathf.Sin(phase)*move;
+                    else if(name.StartsWith("legleft",StringComparison.Ordinal)||name.StartsWith("legright",StringComparison.Ordinal)){
+                        float side=name.StartsWith("legleft",StringComparison.Ordinal)?1:-1,swing=side*Mathf.Sin(phase)*move;
                         float lift=Mathf.Max(0,swing)*(.09f+.16f*wet);
                         float foot=Mathf.Clamp(Level(.26f*swing,.19f*side)-p.y,-.2f,.32f)*move;
                         bone.localPosition=part.Pivot+Vector3.up*(foot+lift);
                         bone.localRotation=Quaternion.Euler(swing*(39+11*wet),0,0);
-                    }else if(name=="arm"||name=="headcontrol")
-                        bone.localRotation=Quaternion.Euler(work?(name=="arm"?-16:5)+Mathf.Sin(Time.time*5)*10:
-                            name=="arm"?Mathf.Sin(phase*2)*move*4:-a.Pitch*.45f,
-                            name=="headcontrol"?Mathf.Clamp(Mathf.DeltaAngle(a.Yaw,yaw),-19,19):0,0);
+                    }else if(name.StartsWith("arm",StringComparison.Ordinal)||name.StartsWith("headcontrol",StringComparison.Ordinal))
+                        bone.localRotation=Quaternion.Euler(work?(name.StartsWith("arm",StringComparison.Ordinal)?-16:5)+Mathf.Sin(Time.time*5)*10:
+                            name.StartsWith("arm",StringComparison.Ordinal)?Mathf.Sin(phase*2)*move*4:-a.Pitch*.45f,
+                            name.StartsWith("headcontrol",StringComparison.Ordinal)?Mathf.Clamp(Mathf.DeltaAngle(a.Yaw,yaw),-19,19):0,0);
                 }
                 if(!s.Air&&s.Mobile&&!fall&&move>.27f&&wet<.05f&&travel>=a.nextDust){
                     a.nextDust=travel+(car?Mathf.Max(.77f,(float)u.Speed*.16f):.78f);

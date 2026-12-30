@@ -8,7 +8,8 @@
 |事实和写权限在哪里|[世界模型](architecture/WORLD_MODEL.md) · [领域边界和目标图](architecture/DOMAINS.md)|当前事实由模拟负责，目标图按迁移成果逐项落实|
 |实际依赖了什么|[编译依赖](architecture/CURRENT.md) · [决策记录](decisions/README.md)|代码作者重建图，迁移前后核对增量|
 |如何测试、构建、读对局|[工程指南](engineering/README.md) · [世界契约](engineering/CONTRACTS.md) · [记录格式](engineering/RECORDS.md)|工程作者复跑，原始日志仅存本机|
-|可用哪些素材|[美术管线](art/README.md) · [来源](../THIRD_PARTY.md) · [资源清单](art/inventory.csv)|素材导入者补齐来源、授权和哈希|
+|如何修改单位和建筑外观|[Blockbench 制作入口](art/README.md) · `art/WORKSHOP.md` · `art/REFERENCES.md` · `art/workshop.csv`|沿用原关节、阵营材质与可编辑源稿，复查客户端六视图和街区|
+|可用哪些素材|[美术管线](art/README.md) · [来源](../THIRD_PARTY.md) · [改造前资源基线](art/inventory.csv)|素材导入者补齐来源、授权和哈希|
 |实际改了什么|[变更记录](../CHANGELOG.md) · [对战实验](iterations/STRATEGY.md) · [重整验收](iterations/REORGANIZATION.md)|每个阶段说明证据、未通过项和回退方案|
 |可以公开吗|[版本与归档](releases/README.md) · [入库审查](releases/REPOSITORY.md)|仅限本地。发布负责人复核素材、许可及包清单|
 |原则源自哪里|[研究](research/WORLD_FIRST.md)|设计研究，不能直接改变规则|

@@ -9,8 +9,7 @@ namespace Fogvale {
         Foundation quote;
         static readonly string[] formations={"自由","横队","纵队","楔形"};
         static readonly Color oreColor=new Color(1,.68f,.14f);
-        static readonly Color[] colors={friendlyInk,enemyInk,new Color(.83f,.52f,1),new Color(.49f,.91f,.28f),new Color(1,.43f,.74f),new Color(.37f,.63f,1)};
-        static Color SideColor(int side)=>side==0?friendlyInk:side==1?enemyInk:colors[side%colors.Length];
+        static Color SideColor(int side)=>Livery.ColorFor(side);
         void CycleFormation(){formation=(formation+1)%formations.Length;feedback="阵型  "+formations[formation]+"    F 切换";}
         void ReadSquadKeys(Keyboard k){
             if(k.bKey.wasPressedThisFrame)compact=!compact;

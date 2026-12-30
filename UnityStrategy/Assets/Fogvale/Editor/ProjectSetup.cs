@@ -106,9 +106,18 @@ namespace Fogvale.Editor
             bool timing=PlayerSettings.enableFrameTimingStats;
             try{
             if(balance)PlayerSettings.enableFrameTimingStats=true;
+            var args=Environment.GetCommandLineArgs();
+            int option=Array.IndexOf(args,"-fvArtBuild");
+            string destination="Builds/Strategy";
+            if(field&&option>=0){
+                var name=args[option+1];
+                if(!System.Text.RegularExpressions.Regex.IsMatch(name,"^[a-zA-Z0-9_-]+$"))throw new ArgumentException(name);
+                destination="Builds/"+name;
+                if(Directory.Exists(destination))throw new IOException("Preserve existing build "+destination);
+            }
             var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
                 scenes=new[]{ScenePath},target=BuildTarget.StandaloneWindows64,
-                locationPathName=field?"Builds/Strategy/FogvaleStrategy.exe":balance?"Builds/Balance/FogvaleBalance.exe":
+                locationPathName=field?destination+"/FogvaleStrategy.exe":balance?"Builds/Balance/FogvaleBalance.exe":
                     Array.IndexOf(Environment.GetCommandLineArgs(),"-fvBuildRules")>=0?"Builds/Rules/FogvaleRules.exe":
                     Array.IndexOf(Environment.GetCommandLineArgs(),"-fvBuildStability")>=0?"Builds/Stability/FogvaleStability.exe":
                     Array.IndexOf(Environment.GetCommandLineArgs(),"-fvBuildGarrison")>=0?"Builds/Garrison/FogvaleGarrison.exe":

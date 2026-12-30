@@ -11,7 +11,7 @@ namespace Fogvale
         Facility? placing;
         Grade strength=Grade.Normal;
         Engagement Game=>Troops.Battle;
-        static readonly Color enemyInk=new Color(1,.38f,.24f),friendlyInk=new Color(.42f,.89f,.84f);
+        static readonly Color enemyInk=Livery.ColorFor(1),friendlyInk=Livery.ColorFor(0);
         Rect RuleBounds(float w)=>new Rect(w-333,118,317,464);
         void HomeSide(){
             LeaveMode();selection.Clear();attackWalk=false;placing=null;
@@ -158,7 +158,7 @@ namespace Fogvale
                         FrameBox(new Rect(a-58,b-24,116,22),panel,line);
                         Text(a-58,b-24,116,22,text,ally?ink:enemyInk,12,true,true);
                     }
-                    Shade(new Rect(a-18,b,36,4),panel);Shade(new Rect(a-18,b,36*ratio,3),ally?friendlyInk:SideColor(owner));
+                    Shade(new Rect(a-18,b,36,4),panel);Shade(new Rect(a-18,b,36*ratio,3),SideColor(owner));
                 }
                 foreach(var p in Game.Posts){
                     bool ally=p.Side==side;
@@ -171,7 +171,7 @@ namespace Fogvale
             }
             FrameBox(new Rect(16,16,w-32,56),panel,line);
             Text(32,17,136,53,"雾谷战区",ink,21,true);
-            Text(149,18,235,51,(side==0?"蓝方":"红方")+ "   /   A 迷雾  F5   "+TimeSpan.FromSeconds(Works.Time).ToString(@"mm\:ss"),side==0?friendlyInk:enemyInk,16,true);
+            Text(149,18,235,51,Livery.Label(side)+ "   /   A 迷雾  F5   "+TimeSpan.FromSeconds(Works.Time).ToString(@"mm\:ss"),SideColor(side),16,true);
             Text(397,18,420,51,$"矿石  {f.Ore} / {f.Capacity}   +{f.Income}/分      人口  {Game.Used(side)} / {f.Population}",gold,16,true);
             if(commander!=null)Text(w-605,28,125,32,"对手 "+commanders.Length+"  ·  "+DoctrineNames[(int)commander.Route],enemyInk,14,true,true);
             else if(ButtonAt(w-605,28,125,32,"切换阵营  F2")){Flip();return;}

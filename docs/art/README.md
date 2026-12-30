@@ -2,6 +2,15 @@
 
 新检出工程请**先恢复本机补充包，再打开 Unity 或构建**。仓库保留资源标识、来源记录和校验值，四个二进制文件另存本机。仅凭源码检出无法还原完整游戏。第三方代码、贴图和模型的来源见[第三方清单](../../THIRD_PARTY.md)。
 
+## 当前单位、设施与街区
+
+制作入口在同目录的 `WORKSHOP.md`。逐类造型参考见 `REFERENCES.md`。工具生成的 `workshop.csv` 按编号核对 69 件源稿、导出网格、Prefab 和共享图集。当前轮次的对局、远近景、回放与限制见 `docs/iterations/ART_WORKSHOP.md`。本机软件路径及图册入口保存在本地进度页。
+
+1. 用 Blockbench Desktop 5.2.4 打开 `UnityStrategy/ArtSource/<id>.bbmodel`。先留清晰外轮廓，再完善受力构件、工作面、可动关节及小面积识别区。正侧顶斜四面和实际相机都需复查。
+2. `tools/unity/strategy/atelier/blockbench.ps1 -Models <id>` 读取保存的工程，在 Blockbench 重开检查后导出。默认保留手工编辑。切勿用脚本批量覆盖手工源稿。
+3. 打开 UnityStrategy，使用 Fogvale 菜单刷新 Blockbench Prefab。将 `Art/Workshop` 的网格和贴图、`Resources/Workshop` 的 Prefab 和相应 .meta 一并保留。通过 `proof.ps1` 在未使用目录构建并实际运行。俯视形状雷同、缺少内部支撑或近景露出穿插都需返工。
+4. 新增的街区外观沿用地图已有的村庄、道路、焦土和弹坑。任何表现资产都不能据此改变地图阻挡和通行。旧单位包仍参与初始化。下列恢复步骤继续适用。
+
 ## 新检出恢复
 
 关闭 Unity，在仓库根目录执行以下命令。将示例文件名替换为保存在仓库外的本机 ZIP 路径。脚本使用 Python 3.9 及以上的标准库。
@@ -32,8 +41,8 @@ python tools/governance/local_assets.py verify
 | `units.bin` | 军队表现初始化时直接打开 | [网格说明](../../UnityStrategy/Assets/StreamingAssets/Units/NOTICE.txt)涉及人物以及其他许可的植被、房屋和车辆。转换链依赖本机原型，尚未核实混合包的完整来源交付方式。 |
 | `personnel.engineer.png` | 网格包引用的角色贴图，运行时按名称读取 | 与历史素材库的 `textures/mobs_mc_villager_toolsmith.png` 内容一致。原型清单标记为 CC BY-SA 4.0，人物媒体说明列举了若干村民纹理但未单列该文件，需核实这张贴图的作者与具体条款。 |
 
-## 比对范围
+## 改造前的比对基线
 
-[逐文件清单](inventory.csv)登记本次基线的路径、分组、字节数、SHA-256 及与旧 Unity 同路径文件是否相同。统计对象是活跃工程 Assets 中排除 `.cs`、`.shader`、`.hlsl`、`.asmdef`、`.asmref`、`AGENTS.md`、`.meta` 后的 68 个文件，含声明、配置及四项本地文件。67 个与旧工程对应文件一致。唯一差异是场景 `World.unity` 中游戏组件的程序集名称从 `Assembly-CSharp` 更新为 `Fogvale.Client`。检查两份 Assets 中的文件和子目录未发现缺少配套 `.meta` 的情况。内容一致仅说明两份工程复用了相同文件。
+[逐文件清单](inventory.csv)登记改造前的基线的路径、分组、字节数、SHA-256 及与旧 Unity 同路径文件是否相同。统计对象是活跃工程 Assets 中排除 `.cs`、`.shader`、`.hlsl`、`.asmdef`、`.asmref`、`AGENTS.md`、`.meta` 后的 68 个文件，含声明、配置及四项本地文件。67 个与旧工程对应文件一致。唯一差异是场景 `World.unity` 中游戏组件的程序集名称从 `Assembly-CSharp` 更新为 `Fogvale.Client`。检查两份 Assets 中的文件和子目录未发现缺少配套 `.meta` 的情况。内容一致仅说明两份工程复用了相同文件。
 
 [Luanti 地形 LGPL 正文](licenses/luanti-terrain-COPYING.LESSER)与原型所附文件及[运行时声明](../../UnityStrategy/Assets/StreamingAssets/Notices/luanti-terrain-COPYING.LESSER.txt)逐字节一致。后续换素材时应同时维护来源、改动说明和清单，单独核对本机补充包的版本与许可边界。

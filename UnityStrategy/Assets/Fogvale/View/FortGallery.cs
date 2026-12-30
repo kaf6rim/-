@@ -29,7 +29,7 @@ namespace Fogvale
                     var p=stage.position+Vector3.right*((i-1)*14.4f);
                     stands[i]=PartAt(Own(new FortMesh(1).Stand(i+1)),p,Quaternion.identity,enamel,ExhibitLayer).transform;
                     stands[i].SetParent(stage,true);
-                    exhibits[i]=PartAt(Design(type,i+1),p,Quaternion.identity,enamel,ExhibitLayer);
+                    exhibits[i]=PartAt(Design(type,i+1),p,Quaternion.identity,buildingPaint,ExhibitLayer);
                     exhibits[i].transform.SetParent(stands[i],true);
                 }
             }

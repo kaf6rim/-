@@ -77,7 +77,9 @@ namespace Fogvale
                 string sample=rules?Arg("-fvBalanceProfile",null):null;
                 string proof=fieldBuild?Arg("-fvFieldCheck",null):null;
                 var experiment=Arg("-fvStrategyTest",null);
-                if(experiment!=null){windowTest=experiment;StartCoroutine(StrategyCheck(experiment));}
+                string art=Arg("-fvArtProof",null);
+                if(art!=null){windowTest=art;hidden=true;StartCoroutine(ArtProof(art));}
+                else if(experiment!=null){windowTest=experiment;StartCoroutine(StrategyCheck(experiment));}
                 else if(proof!=null){windowTest=proof;StartCoroutine(FieldCheck(proof));}
                 else if(sample!=null){windowTest=sample;StartCoroutine(ProfileBalance(sample));}
                 else if(windowTest!=null)StartCoroutine(RulesWindow());

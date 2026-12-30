@@ -1,10 +1,10 @@
-param([Parameter(Mandatory)][string]$Output,[int]$Opponents=1,[int64]$Seed=7,[string]$Land="mountains",[int]$Size=512,[string]$Plan='Engineering',[int]$Limit=3000,[switch]$Window,[switch]$Autoplay,[switch]$Realtime,[switch]$GPU,[switch]$NoRecord)
+param([Parameter(Mandatory)][string]$Output,[int]$Opponents=1,[int64]$Seed=7,[string]$Land="mountains",[int]$Size=512,[string]$Plan='Engineering',[int]$Limit=3000,[switch]$Window,[switch]$Autoplay,[switch]$Realtime,[switch]$GPU,[switch]$NoRecord,[ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Build="Strategy")
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../../..").Path
 $dir=Join-Path $root $Output
 if(Test-Path $dir){throw 'Use a new folder'}
 New-Item -ItemType Directory -Path $dir -Force|Out-Null
-$exe=Join-Path $root 'UnityStrategy/Builds/Strategy/FogvaleStrategy.exe'
+$exe=Join-Path $root "UnityStrategy/Builds/$Build/FogvaleStrategy.exe"
 $opts="-force-d3d11 -screen-width 1440 -screen-height 900 -screen-fullscreen 0 -fvQuality standard -seed $Seed -landscape $Land -size $Size -fvOpponents $Opponents -fvAI $Plan -fvLimit $Limit -fvStrategyTest `"$dir`" -logFile `"$dir/window.log`""
 if(!$Window){$opts+=" -fvOffscreen"}
 if($Autoplay){$opts+=" -fvAutoplay"}

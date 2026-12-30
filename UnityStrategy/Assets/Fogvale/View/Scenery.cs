@@ -10,7 +10,7 @@ namespace Fogvale
         {
             public Mesh mesh;
             public Material material;
-            public bool shade;
+            public bool shade,relic;
             public readonly List<MeshRenderer> pool=new List<MeshRenderer>();
             public int used;
             public MaterialPropertyBlock color,memory;
@@ -31,17 +31,36 @@ namespace Fogvale
         HashSet<TreeState>[] fallen;
         readonly Plane[] planes=new Plane[6];
         public int Submitted {get;private set;}
+        // Use the existing residential blocks and their gate directions. A shared scar
+        // gives nearby lots a damage gradient without adding barriers or changing the map.
+        string StreetAsset(Landmark item){
+            var key=item.Model;
+            if(army.Battle==null)return key;
+            int mix=unchecked(item.X*17681^item.Z*709^army.World.LandscapeSeed);
+            if(key.StartsWith("ruin."))return key.Replace('.','_')+(key=="ruin.tank"?"":((mix>>3)&1).ToString());
+            if(key!="forge"&&key!="library"&&key!="hall"&&key!="hq")return key;
+            foreach(var centre in army.Scene.Villages){
+                int dx=item.X-centre.I,dz=item.Z-centre.J;
+                if(dx*dx+dz*dz>27*27)continue;
+                int lane=unchecked(centre.I*71+centre.J*311+army.World.LandscapeSeed);
+                int extent=(lane&1)==0?dx:dz;
+                int damage=extent*((lane&2)==0?1:-1)+(lane%9)>0?1:0;
+                return "city_"+key+damage;
+            }
+            return key;
+        }
         void EnvironmentModels(){
             if(army.Scene==null)return;
             fallen=new HashSet<TreeState>[army.Battle?.Teams.Length??0];
             for(int side=0;side<fallen.Length;side++)fallen[side]=new HashSet<TreeState>();
             Batch Group(string name,bool small){
                 if(groups.TryGetValue(name,out var existing))return existing;
-                if(name.StartsWith("ruin.")){
-                    var paint=Own(new Material(Resources.Load<Shader>("Garrison")){name=name});
+                if(name.StartsWith("ruin_")||name.StartsWith("city_")||name.StartsWith("street_")){
+                    var source=WorkshopModel(name).transform.Find("body");
+                    var paint=Own(new Material(source.GetComponent<MeshRenderer>().sharedMaterial){name=name});
                     paint.SetFloat("_Relic",1);
-                    return groups[name]=new Batch{mesh=Own(new FortMesh(1).Remnant(name)),material=paint,
-                        shade=name!="ruin.rubble",color=new MaterialPropertyBlock(),memory=new MaterialPropertyBlock()};
+                    return groups[name]=new Batch{mesh=source.GetComponent<MeshFilter>().sharedMesh,material=paint,
+                        relic=true,shade=!name.StartsWith("ruin_rubble")&&!name.StartsWith("street_"),color=new MaterialPropertyBlock(),memory=new MaterialPropertyBlock()};
                 }
                 var model=models[name][0];
                 var mat=Own(new Material(model.Material){enableInstancing=SystemInfo.supportsInstancing,name=name});
@@ -56,15 +75,17 @@ namespace Fogvale
                 memory.SetColor("_BaseColor",tint*new Color(.68f,.79f,.89f,1));
                 return groups[name]=new Batch{mesh=model.Mesh,material=mat,shade=!small,color=color,memory=memory};
             }
-            foreach(var item in army.Scene.Objects){
-                // Herbaceous cover is batched into the ground mesh.
-                if(item.Small&&item.Model!="scree")continue;
+            IEnumerable<Landmark> VisibleObjects(){
+                foreach(var entry in army.Scene.Objects)if(!entry.Small||entry.Model=="scree")yield return entry;
+                if(army.Battle!=null)foreach(var edge in StreetPlan.Edges(army))yield return edge;
+            }
+            foreach(var item in VisibleObjects()){
                 var p=new Vector3(item.X,item.Y,item.Z);
                 int id=army.World.ChunkAt(item.X,item.Z);
                 if(!sectors.TryGetValue(id,out var sector))sectors[id]=sector=new Sector{bounds=new Bounds(p,Vector3.zero)};
                 sector.bounds.Encapsulate(new Bounds(p+Vector3.up*7,new Vector3(15,17,15)));
                 bool tree=item.Model=="pine"||item.Model=="oak"||item.Model=="birch";
-                var near=Group(item.Model,item.Small);
+                var near=Group(StreetAsset(item),item.Small);
                 var far=tree?Group(item.Model+"Low",false):near;
                 sector.scenery.Add(new Instance{turn=Quaternion.Euler(0,item.Turns*90,0),
                     near=near,far=far,item=item,trunk=tree?Group(item.Model=="birch"?"birchTrunk":"trunk",false):null});
@@ -93,6 +114,16 @@ namespace Fogvale
             Shader.SetGlobalInteger("_BrushCount",count);
             if(count>0){Shader.SetGlobalVectorArray("_BrushPos",brushPos);Shader.SetGlobalVectorArray("_BrushDir",brushDir);}
         }
+        bool StreetObstructed(Landmark item){
+            int rx=item.Model=="street_cellar"||item.Model=="street_lamp"?2:1;
+            int rz=item.Model=="street_cellar"?2:1;
+            if(item.Turns%2!=0)(rx,rz)=(rz,rx);
+            for(int x=item.X-rx;x<=item.X+rx;x++)for(int z=item.Z-rz;z<=item.Z+rz;z++){
+                if(army.Battle.Sight.At(x,z)!=2)continue;
+                if(army.Map.Protected(x,z)||army.World.HasEdits(x,z)||army.World.WaterTop(x,z)>item.Y+.05)return true;
+            }
+            return false;
+        }
         public void DrawScenery(Camera cam){
             this.eye=cam;
             if(sectors.Count==0)return;
@@ -113,7 +144,7 @@ namespace Fogvale
                         int state=ReconDisplay.Mode==2?0:ReconDisplay.Mode==1?1:b.Sight.At(p.X,p.Z);
                         if(state==0)continue;
                         live=state==2;
-                        if(!live&&!p.Model.StartsWith("ruin.")&&(p.Tree==null||ReconDisplay.Mode==0&&fallen[b.Active].Contains(p.Tree)))continue;
+                        if(!live&&!inst.near.relic&&(p.Tree==null||ReconDisplay.Mode==0&&fallen[b.Active].Contains(p.Tree)))continue;
                     }
                     if(live&&p.Tree?.Phase==TreePhase.Removed){
                         if(army.Battle!=null)fallen[army.Battle.Active].Add(p.Tree);
@@ -121,7 +152,9 @@ namespace Fogvale
                     }
                     float dx=p.X-eye.x,dz=p.Z-eye.z,dy=p.Y-eye.y,d=dx*dx+dy*dy+dz*dz;
                     if(p.Small){
-                        if(d>ground*ground||army.Battle!=null&&army.Map.Protected(p.X,p.Z)||army.World.HasEdits(p.X,p.Z)||army.World.WaterTop(p.X,p.Z)>p.Y+.05)continue;
+                        if(d>ground*ground)continue;
+                        if(live&&(inst.near.relic?StreetObstructed(p):
+                            army.Battle!=null&&army.Map.Protected(p.X,p.Z)||army.World.HasEdits(p.X,p.Z)||army.World.WaterTop(p.X,p.Z)>p.Y+.05))continue;
                     }
                     // URP render requests and the game loop both see the same persistent renderers.
                     float range=detail*(.88f+p.Scale*.14f);

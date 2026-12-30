@@ -20,20 +20,7 @@ namespace Fogvale
         void InitBattleView(){
             foreach(var t in TrialRules.Units){
                 var key=t.Spec.Key;
-                if(models.ContainsKey(key))continue;
-                var parts=models[key]=new List<Part>();
-                void Put(string name,string asset,float x,float y,float z){
-                    parts.Add(new Part{Name=name,Mesh=Kit(asset),Pivot=new Vector3(x,y,z),Material=enamel});
-                }
-                Put("body",key,0,0,0);
-                if(t.Armor==Armor.Personnel){
-                    void Legs(float x,float z){Put("legleft","leg",x-.126f,.73f,z);Put("legright","leg",x+.126f,.73f,z);}
-                    if(key=="special"){Legs(0,.38f);Legs(-.53f,-.31f);Legs(.53f,-.31f);}
-                    else if(key=="lancer"){Legs(-.34f,.18f);Legs(.34f,-.14f);}
-                    else Legs(0,0);
-                }else if(!t.Spec.Air){
-                    foreach(int i in new[]{-1,1})foreach(float z in new[]{-1.98f,-.74f,1.84f})Put("wheel","wheel",i*1.18f,.53f,z);
-                }else if(key=="airlift")foreach(int x in new[]{-5,-3,3,5})Put("propeller","prop",x,.18f,2.29f);
+                models[key]=ArtParts(WorkshopModel(key));
             }
             domeInk=Own(new Material(Resources.Load<Shader>("AirScreen")));
             escortInk=Own(new Material(domeInk));escortInk.SetVector("_FieldColor",new Vector4(1,.48f,.075f,1));
@@ -76,7 +63,8 @@ namespace Fogvale
                 var at=V(p.At)+Vector3.up*.18f;
                 int stage=TrialRules.Stage(p.Level);
                 if(pair.body==null){
-                    var body=PartAt(Design(site.Type,stage),at,Quaternion.Euler(0,90*site.Turns,0),enamel);
+                    var body=PartAt(Design(site.Type,stage),at,Quaternion.Euler(0,90*site.Turns,0),buildingPaint);
+                    Insignia(body.GetComponent<MeshRenderer>(),p.Side);
                     var plate=PartAt(Own(new FortMesh(1).Footing(site,army.World)),at,Quaternion.identity,enamel);
                     lots[p.Id]=pair=(body,plate);
                 }

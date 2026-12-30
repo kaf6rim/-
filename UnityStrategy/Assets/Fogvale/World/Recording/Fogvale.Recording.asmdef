@@ -9,7 +9,8 @@
     "Fogvale.Construction",
     "Fogvale.World",
     "Fogvale.Entities",
-    "Fogvale.Economy"
+    "Fogvale.Economy",
+    "Fogvale.Combat"
   ],
   "noEngineReferences": true,
   "autoReferenced": false

@@ -18,7 +18,11 @@
     "Fogvale.Recording",
     "Fogvale.Entities",
     "Fogvale.Economy",
-    "Fogvale.AI"
+    "Fogvale.AI",
+    "Fogvale.Combat",
+    "Fogvale.Presentation",
+    "Fogvale.UI",
+    "Fogvale.Probes"
   ],
   "autoReferenced": false
 }

@@ -13,7 +13,12 @@ namespace Fogvale
             public Place Anchor;
         }
         readonly Dictionary<Unit,Assignment> tasks=new Dictionary<Unit,Assignment>();
-        public readonly HashSet<int> SelectedCrew=new HashSet<int>();
+        public void SelectWorkers(IEnumerable<Unit> selection){
+            SelectedCrew.Clear();
+            foreach(var u in selection)if(u.Spec.Rate>0)SelectedCrew.Add(u.Id);
+        }
+        public int SelectedCount=>SelectedCrew.Count;
+        internal readonly HashSet<int> SelectedCrew=new HashSet<int>();
         public bool Protected(int x,int z){
             if(Map.Protected(x,z))return true;
             foreach(var u in Units)if(!u.Spec.Mobile&&u.Position.Overlaps(x,z,u.Spec.Radius+.04))return true;

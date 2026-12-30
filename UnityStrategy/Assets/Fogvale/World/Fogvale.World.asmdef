@@ -10,6 +10,7 @@
     "Fogvale.Generation",
     "Fogvale.Construction",
     "Fogvale.Entities",
-    "Fogvale.Economy"
+    "Fogvale.Economy",
+    "Fogvale.Combat"
   ]
 }

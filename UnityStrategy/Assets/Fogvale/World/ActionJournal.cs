@@ -2,11 +2,12 @@ namespace Fogvale
 {
     // Recording is opt-in per Army. Callers are synchronous on the simulation thread.
     // The sink receives values, never simulation objects or deferred queries.
-    public abstract class ActionJournal
+    public abstract class ActionJournal : ICombatLog
     {
         public abstract void Emit(string kind,int side,params object[] fields);
         public long CurrentOrder {get;private set;}
         public long Shot {get;internal set;}
+        long ICombatLog.Shot {get=>Shot;set=>Shot=value;}
         // Decision numbers are local to each issuer. A player order on a different
         // side must never inherit the previous commander's decision number.
         readonly System.Collections.Generic.Dictionary<int,int> decisions=new System.Collections.Generic.Dictionary<int,int>();

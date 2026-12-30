@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using static System.Math;
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("Fogvale.World")]
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("Fogvale.Combat")]
+[assembly:System.Runtime.CompilerServices.InternalsVisibleTo("Fogvale.Probes")]
 namespace Fogvale
 {
     public enum Activity { Idle,Planning,Moving,Turning,Blocked,Falling,Stranded,Working,Patrol,Guarding }

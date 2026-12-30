@@ -36,6 +36,7 @@ namespace Fogvale
         public string Message {get;private set;}="";
         internal Engagement(Army a){
             army=a;w=a.World;
+            weapons=new FireControl(this,a.Map);
             a.Works.Bind(new WorkSession(this));
             Teams=new Force[w.Camps?.Sites.Length??2];Intel=new Recon[Teams.Length];
             feedback=new string[Teams.Length];
@@ -284,7 +285,7 @@ namespace Fogvale
 #else
             if(scan<=0)Observe();
 #endif
-            Fight(dt);
+            weapons.Fight(dt);
 #if BALANCE
             FightTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-stamp;
 #endif

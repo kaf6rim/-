@@ -77,13 +77,4 @@ namespace Fogvale
             stats.rendered=renders();
         }
     }
-    internal sealed partial class ArmyView
-    {
-        internal void ProbeCanopy(){
-            foreach(var item in groups)if(IsCanopy(item.Key)&&item.Value.material.HasProperty("_Cutoff"))item.Value.material.SetFloat("_Cutoff",0);
-        }
-        internal void ProbeSides(int cull){
-            foreach(var item in groups)if(IsCanopy(item.Key))item.Value.material.SetFloat("_Cull",cull);
-        }
-    }
 }

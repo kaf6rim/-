@@ -1,0 +1,23 @@
+{
+  "name": "Fogvale.Presentation",
+  "rootNamespace": "Fogvale",
+  "references": [
+    "Fogvale.Contracts",
+    "Fogvale.Terrain",
+    "Fogvale.Rules",
+    "Fogvale.Navigation",
+    "Fogvale.Generation",
+    "Fogvale.Construction",
+    "Fogvale.Entities",
+    "Fogvale.Economy",
+    "Fogvale.Combat",
+    "Fogvale.Meshing",
+    "Fogvale.World",
+    "Unity.Burst",
+    "Unity.Collections",
+    "Unity.InputSystem",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
+  ],
+  "autoReferenced": false
+}

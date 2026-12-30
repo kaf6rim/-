@@ -41,6 +41,10 @@ def verify():
                 ensure(not re.search(r"\bSystem\.IO\b|\bFile\.",t),f"New persistence dependency {p}")
         if p.name=="CommandOperations.cs":
             t=t.replace("task.Hp=", "task.observedHealth=")  # mission memory, not the target
+        if area=="View":
+            ensure(not re.search(r"\.(?:Dig|Set|Fill|CommitContact|Adjust|Fail|Register|Unregister|Enlist)\s*\(",t),
+                   f"Direct domain mutation in view {p}")
+            ensure("partial class FogvaleGame" not in t, f"Scene root must stay singular {p}")
         if area=="View" or owner=="Fogvale.AI" or p.name.startswith(("TrialCommander","CommandEconomy","CommandOperations")):
             ensure(not re.search(r"\.(Hp|Ore|Level|Position|Defeated|Population|Training|Remaining)\s*(\+\+|--|[+\-*/]?=[^=>])",t),f"Direct simulation write {p}")
     scene=(assets/"Scenes/World.unity").read_text(encoding="utf-8-sig")

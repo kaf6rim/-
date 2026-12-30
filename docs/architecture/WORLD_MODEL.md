@@ -29,34 +29,34 @@
 
 ### 一局怎样运行
 
-1. **生成和部署。** [启动入口](../../UnityStrategy/Assets/Fogvale/View/FogvaleGame.cs)准备种子、地貌、边长、高程和阵营数。[地图生成](../../UnityStrategy/Assets/Fogvale/World/MapGenerator.cs)尝试布局、生成天然列并验证营地，失败时返回异常给启动层。地图生成参数用于复现初态，之后的挖填和水流由运行中的世界持有。[部署](../../UnityStrategy/Assets/Fogvale/World/Engagement.cs)创建军队、各方设施、工人及首轮独立视野。公开矿点列表来自营地与[野外布置](../../UnityStrategy/Assets/Fogvale/World/FieldTerrain.cs)，包含起矿，列表没有占领者标签。营地坐标、生成道路的勘察路径和各方余额不能作为 AI 侦察输入。
-2. **输入和时间。** [客户端步进](../../UnityStrategy/Assets/Fogvale/View/ProjectControls.cs)把帧时间按速度积累，每次先让未淘汰指挥器检查决策时间，再调用 [施工系统的 Tick](../../UnityStrategy/Assets/Fogvale/World/Construction.cs)。界面可在步间提交命令，不能按渲染帧推算命令时间。正常客户端在暂停、视觉对照或正式设置面板打开时暂停推进。
+1. **生成和部署。** [启动入口](../../UnityStrategy/Assets/Fogvale/View/FogvaleGame.cs)准备种子、地貌、边长、高程和阵营数。[地图生成](../../UnityStrategy/Assets/Fogvale/World/Generation/MapGenerator.cs)尝试布局、生成天然列并验证营地，失败时返回异常给启动层。地图生成参数用于复现初态，之后的挖填和水流由运行中的世界持有。[部署](../../UnityStrategy/Assets/Fogvale/World/Engagement.cs)创建军队、各方设施、工人及首轮独立视野。公开矿点列表来自营地与[野外布置](../../UnityStrategy/Assets/Fogvale/World/Environment/FieldTerrain.cs)，包含起矿，列表没有占领者标签。营地坐标、生成道路的勘察路径和各方余额不能作为 AI 侦察输入。
+2. **输入和时间。** [客户端步进](../../UnityStrategy/Assets/Fogvale/View/UI/ProjectControls.cs)把帧时间按速度积累，每次先让未淘汰指挥器检查决策时间，再调用 [施工系统的 Tick](../../UnityStrategy/Assets/Fogvale/World/Construction/Construction.cs)。界面可在步间提交命令，不能按渲染帧推算命令时间。正常客户端在暂停、视觉对照或正式设置面板打开时暂停推进。
 3. **一步内的顺序。** 对局未结束时，计时增加 0.05 秒 → 开步通知 → 水体推进 → 军队推进倒树、寻路及单位运动 → 建筑施工与升级 → 资源和训练 → 后勤 → 到期侦察 → 战斗 → 淘汰与判胜 → 未终局时推进地形工程 → 关步通知。地面单位每步分两段移动。战斗可以在本步工单施工前中断工单，刚铺好的桥面通常由下一次运动检查读取。
-4. **结果和记录。** 每方总部失效时由 [Eliminate](../../UnityStrategy/Assets/Fogvale/World/Foundations.cs)终止工单、注销设施占用、退场人员并清空队列。结果 0 表示进行中，-1 表示无人存活，正值等于胜者阵营索引加一。实验时限是测试工具的停止条件。[对局记录器](../../UnityStrategy/Assets/Fogvale/World/MatchRecord.cs)在命令、AI 思考、步首尾和空间变化处观察，记录双精度位置、决策观测、事件及快照。日志用于离线核对，写盘失败由客户端提示，模拟仍可继续。
+4. **结果和记录。** 每方总部失效时由 [Eliminate](../../UnityStrategy/Assets/Fogvale/World/Construction/Foundations.cs)终止工单、注销设施占用、退场人员并清空队列。结果 0 表示进行中，-1 表示无人存活，正值等于胜者阵营索引加一。实验时限是测试工具的停止条件。[对局记录器](../../UnityStrategy/Assets/Fogvale/World/Recording/MatchRecord.cs)在命令、AI 思考、步首尾和空间变化处观察，记录双精度位置、决策观测、事件及快照。日志用于离线核对，写盘失败由客户端提示，模拟仍可继续。
 
 ### 空间、身份与计量
 
-- **三个坐标层次。** [Place](../../UnityStrategy/Assets/Fogvale/World/Passage.cs)的 X、Z 是水平轴，Y 向上，三者为双精度。地面朝向用弧度，零朝 +Z，朝 +X 为正四分之一圈。水平距离忽略 Y，爆炸与净空须另算垂直距离。格心在整数 XZ，索引用 `floor(x + 0.5)`，例如 -0.6 落在 -1。整方块纵向占据从行号到行号加一的下闭上开区间。地形块边长 32 格，最小 XZ 为负半边长，最大为正半边长减一，底界 -64。相机姿态、浮点模型位置和文本中两位小数都不能回写真实位置。
-- **一列可以有多层表面。** [初始列与修改](../../UnityStrategy/Assets/Fogvale/World/VoxelWorld.cs)叠加后才得到当前地形。天然面以下的显式空气表示开挖。薄板、斜面可跨过存储行边界，实际上下界取 [Piece](../../UnityStrategy/Assets/Fogvale/World/Structure.cs) 在局部 XZ 处的高度。[几何查询](../../UnityStrategy/Assets/Fogvale/World/WorldGeometry.cs)的最高面用于俯视，全部支撑面和参考高度用于桥下、洞内与坡面。水格另外保存，最高水面不能代替某一层脚下水深。
+- **三个坐标层次。** [Place](../../UnityStrategy/Assets/Fogvale/World/Navigation/Passage.cs)的 X、Z 是水平轴，Y 向上，三者为双精度。地面朝向用弧度，零朝 +Z，朝 +X 为正四分之一圈。水平距离忽略 Y，爆炸与净空须另算垂直距离。格心在整数 XZ，索引用 `floor(x + 0.5)`，例如 -0.6 落在 -1。整方块纵向占据从行号到行号加一的下闭上开区间。地形块边长 32 格，最小 XZ 为负半边长，最大为正半边长减一，底界 -64。相机姿态、浮点模型位置和文本中两位小数都不能回写真实位置。
+- **一列可以有多层表面。** [初始列与修改](../../UnityStrategy/Assets/Fogvale/World/Terrain/VoxelWorld.cs)叠加后才得到当前地形。天然面以下的显式空气表示开挖。薄板、斜面可跨过存储行边界，实际上下界取 [Piece](../../UnityStrategy/Assets/Fogvale/World/Core/Structure.cs) 在局部 XZ 处的高度。[几何查询](../../UnityStrategy/Assets/Fogvale/World/Terrain/WorldGeometry.cs)的最高面用于俯视，全部支撑面和参考高度用于桥下、洞内与坡面。水格另外保存，最高水面不能代替某一层脚下水深。
 - **身份有上下文。** 单位、设施、工单分别从 1 编号。战斗目标引用正数为单位，负数为设施。工人的任务号正数为地形工单，负数为建筑，零为空闲。工单与目标字段不可混用。军队移动票据、AI 小队号、玩家编组和弹丸 ID 各有自己的用途。原址重建可以沿用设施身份及等级，分析时还要保留毁坏、重建、完成的时间顺序。
-- **资格和实际状态分开。** [兵种与建筑表](../../UnityStrategy/Assets/Fogvale/World/TrialRules.cs)定义所需等级、人口和能力。总部控制建设与设施升级上限，兵工厂决定普通训练资格，兵营决定人口，存活单位和已排队兵种都占人口。四级可训练战斗机，五级可训练轰炸机。缺少施工能力且生产或人口受限时可由总部付费应急训练工人。撤退入营、被装载、空降未落地等状态影响可用性，见[后勤](../../UnityStrategy/Assets/Fogvale/World/Logistics.cs)。
+- **资格和实际状态分开。** [兵种与建筑表](../../UnityStrategy/Assets/Fogvale/World/Rules/TrialRules.cs)定义所需等级、人口和能力。总部控制建设与设施升级上限，兵工厂决定普通训练资格，兵营决定人口，存活单位和已排队兵种都占人口。四级可训练战斗机，五级可训练轰炸机。缺少施工能力且生产或人口受限时可由总部付费应急训练工人。撤退入营、被装载、空降未落地等状态影响可用性，见[后勤](../../UnityStrategy/Assets/Fogvale/World/Logistics.cs)。
 - **资源和权限。** 每个阵营的余额在 `Force.Ore`。采集器按本方起矿坐标选用起矿或外矿产率，保留小数余量，满仓暂停入账。无有效采集器时有总部应急收入。仓库被摧毁会清空库存并改用备用仓容。训练撤销从队尾退款。建筑主动取消按剩余工时比例向下取整，地形工单主动取消退总价减已安装材料，受击失败不退。交战中的工程余额转读当前阵营，靶场单独持有余额。
-- **感知和行动。** [各方情报](../../UnityStrategy/Assets/Fogvale/World/Recon.cs)按观察源及地形高度更新，常规周期 0.35 秒。状态 0 未探索、1 历史、2 当前可见。当前视野是上次扫描给出的有效输入，历史设施信息只在再次看见时更新或移除。游戏规则层维护情报，[三维记忆](../../UnityStrategy/Assets/Fogvale/World/ReconTerrain.cs)只为显示复制已观察变化。B/C 模式取初始地图，不改变侦察结果。AI 每两秒取本方可见接触和历史设施，按威胁、恢复、预算等选择行动。接受派遣只表示命令成立，后续可寻路失败、被迫撤退或没有造成伤害。
+- **感知和行动。** [各方情报](../../UnityStrategy/Assets/Fogvale/World/Perception/Recon.cs)按观察源及地形高度更新，常规周期 0.35 秒。状态 0 未探索、1 历史、2 当前可见。当前视野是上次扫描给出的有效输入，历史设施信息只在再次看见时更新或移除。游戏规则层维护情报，[三维记忆](../../UnityStrategy/Assets/Fogvale/World/Perception/ReconTerrain.cs)只为显示复制已观察变化。B/C 模式取初始地图，不改变侦察结果。AI 每两秒取本方可见接触和历史设施，按威胁、恢复、预算等选择行动。接受派遣只表示命令成立，后续可寻路失败、被迫撤退或没有造成伤害。
 
 ## 03 工程、爆破与通行怎样共享空间
 
 ### 先计划，再由到岗人员改变世界
 
-[工程规划](../../UnityStrategy/Assets/Fogvale/World/Engineering.cs)把请求转成逐格工序，每项带施工前构件、期望构件、费用和工量。挖填使用选区。坡道、桥梁和隧道按水平主轴投影端点，记录时保留请求和实际跨度。挖掘移除既有实体，填筑检查层间空隙。坡道可生成多层斜面和支撑。桥梁由设计水位、地面、跨度与宽度决定桥面，预留 0.5 米干舷，板厚 0.25 米。隧道检查两端外部入口及沿线净空，切掉阻挡并按需要铺设底面。
+[工程规划](../../UnityStrategy/Assets/Fogvale/World/Construction/Engineering.cs)把请求转成逐格工序，每项带施工前构件、期望构件、费用和工量。挖填使用选区。坡道、桥梁和隧道按水平主轴投影端点，记录时保留请求和实际跨度。挖掘移除既有实体，填筑检查层间空隙。坡道可生成多层斜面和支撑。桥梁由设计水位、地面、跨度与宽度决定桥面，预留 0.5 米干舷，板厚 0.25 米。隧道检查两端外部入口及沿线净空，切掉阻挡并按需要铺设底面。
 
-[工单管理](../../UnityStrategy/Assets/Fogvale/World/Construction.cs)检查工序格当前可见、保护范围、未完成工单的立体重叠、人员、首个工位和预算。提交时重新规划并核对报价，成功预占人手后扣全款。[派工](../../UnityStrategy/Assets/Fogvale/World/Workforce.cs)依据施工速率、作业半径和可站立位置选人。预览有工位仍可能途中受阻。已到工位者贡献实际速率，施工格有人则等待清场。每项完成时通过地形写入入口落地。外部改动破坏工序前提或桥面干舷时会阻塞并要求取消重选，暂时找不到工位则可在条件变化后重试。
+[工单管理](../../UnityStrategy/Assets/Fogvale/World/Construction/Construction.cs)检查工序格当前可见、保护范围、未完成工单的立体重叠、人员、首个工位和预算。提交时重新规划并核对报价，成功预占人手后扣全款。[派工](../../UnityStrategy/Assets/Fogvale/World/Construction/Workforce.cs)依据施工速率、作业半径和可站立位置选人。预览有工位仍可能途中受阻。已到工位者贡献实际速率，施工格有人则等待清场。每项完成时通过地形写入入口落地。外部改动破坏工序前提或桥面干舷时会阻塞并要求取消重选，暂时找不到工位则可在条件变化后重试。
 
-[建筑地基](../../UnityStrategy/Assets/Fogvale/World/Foundations.cs)走另一条流程。整块足迹需当前可见，校验矿位、占用、水体、自然面或填筑、高差和土方上限。建筑按最高地面逐层补齐缺口，施工时由 `AdvancePost` 再核验并逐层写入同一世界，受损重建只重新计算现有缺口。建筑用地登记为障碍，施工人员使用建筑工位，升级使用设施自己的计时器。两类流程复用地形与人员能力，不能互套取消退款公式。
+[建筑地基](../../UnityStrategy/Assets/Fogvale/World/Construction/Foundations.cs)走另一条流程。整块足迹需当前可见，校验矿位、占用、水体、自然面或填筑、高差和土方上限。建筑按最高地面逐层补齐缺口，施工时由 `AdvancePost` 再核验并逐层写入同一世界，受损重建只重新计算现有缺口。建筑用地登记为障碍，施工人员使用建筑工位，升级使用设施自己的计时器。两类流程复用地形与人员能力，不能互套取消退款公式。
 
 ### 炮弹命中一座正在施工的桥
 
-1. [战斗](../../UnityStrategy/Assets/Fogvale/World/FireControl.cs)按实时可见、目标掩码、水平射程和武器条件选择接触。Bullet 在同批选完目标后结算，曳光继续显示。AP 到期结算并跟随仍存活的目标瞄点。HE 使用发射时的落点，进入范围结算。建筑伤害修正与单位装甲查表分开。
-2. HE 先处理空袭拦截，完全吸收就结束。未被完全吸收才触发[环境爆炸](../../UnityStrategy/Assets/Fogvale/World/Feedback.cs)。工单按已派人员的体积和全部施工格的真实形状检查波及，移除工序使用原构件形状。命中任一项会终止工单、释放人员、保留已做部分且不退材料。直接有效伤害命中工人或在建建筑也有中断路径。倒树在倒伏结束时才释放树干阻挡。
+1. [战斗](../../UnityStrategy/Assets/Fogvale/World/Combat/FireControl.cs)按实时可见、目标掩码、水平射程和武器条件选择接触。Bullet 在同批选完目标后结算，曳光继续显示。AP 到期结算并跟随仍存活的目标瞄点。HE 使用发射时的落点，进入范围结算。建筑伤害修正与单位装甲查表分开。
+2. HE 先处理空袭拦截，完全吸收就结束。未被完全吸收才触发[环境爆炸](../../UnityStrategy/Assets/Fogvale/World/Environment/Feedback.cs)。工单按已派人员的体积和全部施工格的真实形状检查波及，移除工序使用原构件形状。命中任一项会终止工单、释放人员、保留已做部分且不退材料。直接有效伤害命中工人或在建建筑也有中断路径。倒树在倒伏结束时才释放树干阻挡。
 3. 爆炸还对地面单位、建筑和未受保护的地形分别结算。单位按水平半径和身高，建筑按包围盒，薄板与斜坡按截面判交。人工构件逐格减耐久或移除，天然地形另有弹坑门槛。中断工单和摧毁已铺桥板是两次判定。桥段是否仍可过车取决于剩余支撑、净空、水位及车辆能力，工程完成标志无法回答。
 4. 记录可从 `shot` 追到 `impact`、`shield`、`explosion`、`damage`、`terrainHit` 和实际体素增量。若要确认一辆车能否穿过，需对改变后的真实空间使用该车的通行查询，并核对其后续轨迹。单条炸毁事件不包含所有车种的可达结论。
 
@@ -65,9 +65,9 @@
 | 步骤 | 已有共享机制 | 调用者与失败处理 |
 |---|---|---|
 | 地形或障碍变化 | 地形写入 `Set` 校验保护、更新列差量，对受影响高度调用水体编辑通知，推进全局和邻近区块版本。动态加入与注销足迹也更新版本 | 工单、地基、爆炸和接触碾压复用同一地形。写入失败由对应工序拒绝或中止。单纯修改构件 HP 也会更新版本 |
-| 水位变化 | [水模拟](../../UnityStrategy/Assets/Fogvale/World/WaterSimulation.cs)按预算更新水格和版本。湿干切换可以触发陆地变化，普通水位变化也通知相关区块 | 桥梁施工按水与陆地版本重验，成桥时通行检查桥面低边与设计水位，涉水按脚下深度判断 |
-| 可站立与代价 | [通行查询](../../UnityStrategy/Assets/Fogvale/World/Passage.cs)先找支撑面，检查足迹、障碍、净空、台阶、坡度、水深与车轴支撑。段检查沿途采样，边缓存按单位规格和三维端点区分 | [寻路](../../UnityStrategy/Assets/Fogvale/World/Route.cs)分粗细搜索，代价参考距离、涉水和高差。道路无直接加速。单位之间不持续互堵，编队落点去重和施工清场是另外的约束 |
-| 路线执行 | [运动系统](../../UnityStrategy/Assets/Fogvale/World/Army.cs)检查沿途区块是否晚于缓存版本，重验受影响路段，再对实际位移扫掠。重型碾压只在接触合格松土时提交 | 支撑消失可下落或受困，路段失效可重规划，受阻单位和施工人员各有重试入口。空中运动走[飞行](../../UnityStrategy/Assets/Fogvale/World/Flight.cs)与高度避障 |
+| 水位变化 | [水模拟](../../UnityStrategy/Assets/Fogvale/World/Terrain/WaterSimulation.cs)按预算更新水格和版本。湿干切换可以触发陆地变化，普通水位变化也通知相关区块 | 桥梁施工按水与陆地版本重验，成桥时通行检查桥面低边与设计水位，涉水按脚下深度判断 |
+| 可站立与代价 | [通行查询](../../UnityStrategy/Assets/Fogvale/World/Navigation/Passage.cs)先找支撑面，检查足迹、障碍、净空、台阶、坡度、水深与车轴支撑。段检查沿途采样，边缓存按单位规格和三维端点区分 | [寻路](../../UnityStrategy/Assets/Fogvale/World/Navigation/Route.cs)分粗细搜索，代价参考距离、涉水和高差。道路无直接加速。单位之间不持续互堵，编队落点去重和施工清场是另外的约束 |
+| 路线执行 | [运动系统](../../UnityStrategy/Assets/Fogvale/World/Army.cs)检查沿途区块是否晚于缓存版本，重验受影响路段，再对实际位移扫掠。重型碾压只在接触合格松土时提交 | 支撑消失可下落或受困，路段失效可重规划，受阻单位和施工人员各有重试入口。空中运动走[飞行](../../UnityStrategy/Assets/Fogvale/World/Movement/Flight.cs)与高度避障 |
 | 观察更新 | 真正改变的构件、流体和障碍发出事件。观察地形和小地图按本方视野决定何时呈现 | 路线使用真实物理空间。玩家与 AI 只能用本方可获得的情报决策。二者更新时机可能不同 |
 
 **复用原则。** 加入新单位时，优先填写已有的移动、涉水、碾压、施工、载荷、装甲和武器能力，让它经过相同的支撑、净空、派工和伤害判断。添加新构件时，保证同一形状能回答承重面、下界、流体空隙、爆炸判交和绘制问题。现存按名称判断的特殊能力和重复计算在[领域边界](DOMAINS.md)中单列。此处描述和建议均未改写玩法。

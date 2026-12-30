@@ -97,6 +97,15 @@ static class WorldGraph
             s = s.OriginalDefinition;
             if (s.IsImplicitlyDeclared || !s.Locations.Any(l => l.IsInSource && Owner.ContainsKey(l.SourceTree.FilePath))) continue;
             var to = Locate(s);
+            if (Owner[from.File]=="Fogvale.AI") {
+                // The compatibility constructor accepts Army only to bind a faction port.
+                // Even a read through "var" on a live target would bypass fog of war.
+                bool binds = to.Type=="Army" && s is INamedTypeSymbol &&
+                    source is ConstructorDeclarationSyntax && syntax.Parent is ParameterSyntax;
+                if (!binds && (to.Type is "Army" or "Engagement" or "Recon" or "Unit" or "Post"
+                    or "Force" or "Contact" or "VoxelWorld" or "Landscape" or "ActionJournal"))
+                    throw new InvalidDataException($"AI must use faction observations and commands: {from.File} -> {to.Type}.{s.Name}");
+            }
             if (from == to) continue;
             Nodes.Add(to);
             string label = s is INamedTypeSymbol || s.Name.StartsWith(".",StringComparison.Ordinal)

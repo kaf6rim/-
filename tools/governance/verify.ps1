@@ -33,6 +33,10 @@ try{
         Invoke-FogvaleCheck $case $pw $opts
     }
     if($Full){
+        $cases=@{terrain='Generation';navigation='Movement';combat='Combat';economy='Economy';construction='Construction';ai='AI';presentation='Meshing'}
+        foreach($domain in $cases.Keys|Sort-Object){
+            Invoke-FogvaleCheck "unit-$domain" python @('-B','tools/governance/compile.py','--editor',$editorHome,'--module',$cases[$domain],'--domain',$domain,'--output',"$dest/unit-$domain")
+        }
         Invoke-FogvaleCheck travel $pw @('-NoProfile','-File','tools/unity/strategy/travel.ps1','-Editor',$editorHome,'-Output',"$dest/travel")
         Invoke-FogvaleCheck league $pw @('-NoProfile','-File','tools/unity/strategy/league.ps1','-Editor',$editorHome,'-Output',"$dest/league",'-Limit','2850')
     }

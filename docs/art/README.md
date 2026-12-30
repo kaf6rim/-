@@ -27,7 +27,7 @@ python tools/governance/local_assets.py verify
 | 所在位置 | 用途与证据 | 保管方式 |
 |---|---|---|
 | `UnityStrategy/Assets/Fogvale/Art`、`Resources`、`Scenes` 等 | [场景设置](../../UnityStrategy/Assets/Fogvale/Editor/ProjectSetup.cs)使用地表、木材、铁和圆石纹理构造地表层，材质和场景保留 Unity 序列化引用 | 随项目及配套 `.meta` 保存。 |
-| `UnityStrategy/Assets/StreamingAssets` | [地表表现](../../UnityStrategy/Assets/Fogvale/View/FieldStyle.cs)读取土壤亮度数据，[植被表现](../../UnityStrategy/Assets/Fogvale/View/Meadow.cs)装配植物贴图，[军队表现](../../UnityStrategy/Assets/Fogvale/View/ArmyView.cs)读取网格和配套贴图 | 除下列四项外随库保存，含声明原文和许可。运行时文件缺失可能在构建完成后才于游戏初始化暴露。 |
+| `UnityStrategy/Assets/StreamingAssets` | [地表表现](../../UnityStrategy/Assets/Fogvale/View/UI/FieldStyle.cs)读取土壤亮度数据，[植被表现](../../UnityStrategy/Assets/Fogvale/View/Presentation/Meadow.cs)装配植物贴图，[军队表现](../../UnityStrategy/Assets/Fogvale/View/Presentation/ArmyView.cs)读取网格和配套贴图 | 除下列四项外随库保存，含声明原文和许可。运行时文件缺失可能在构建完成后才于游戏初始化暴露。 |
 | `UnityStrategy/Packages` | UPM 清单和锁文件与此前 Unity 工程逐字节一致 | 随库保存清单和锁文件。编辑器安装、缓存及本机授权不入库。 |
 | `Unity/`、`code/` | 早期工程和原型，含上游模型、贴图及转换相关资料 | 仅本机保留。历史导出依赖原型，不能充当新检出的恢复手段。 |
 

@@ -3,8 +3,12 @@ import csv, hashlib, json, re, subprocess as sp
 from pathlib import Path
 
 root=Path(__file__).resolve().parents[2]
-out=root/"reports/governance"
-out.mkdir(exist_ok=True,parents=True)
+import argparse
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--output",type=Path,help="A fresh, local review directory")
+args=parser.parse_args()
+out=root/(args.output or "reports/governance")
+out.mkdir(exist_ok=args.output is None,parents=True)
 def git(*args):
     return sp.check_output(["git",*args],cwd=root)
 

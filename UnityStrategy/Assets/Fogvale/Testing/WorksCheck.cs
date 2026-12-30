@@ -8,8 +8,17 @@ using Debug=UnityEngine.Debug;
 
 namespace Fogvale
 {
-    public sealed partial class FogvaleGame
+    internal sealed class WorksCheckProbe
     {
+        readonly LaunchOptions options;
+        readonly BattleSession session;
+        readonly ProjectControls worksUI;
+        internal WorksCheckProbe(LaunchOptions options, BattleSession session, ProjectControls worksUI){
+            this.options=options;
+            this.session=session;
+            this.worksUI=worksUI;
+        }
+
         [Serializable] sealed class WorksResult
         {
             public int ticks,steps,frames,rendered,errors,actions,spent,sourcesAdded,wetStart,wetPeak,wetEnd,pending;
@@ -20,10 +29,10 @@ namespace Fogvale
             public string device,backend,version,cpu;
             public int width,height,aa;
         }
-        IEnumerator RunWorks(Action draw,Func<string,float,float,float,float,IEnumerator> shot,
+        internal IEnumerator RunWorks(Action draw,Func<string,float,float,float,float,IEnumerator> shot,
             Func<int> frames,Func<int> invalid,Action cleanup,int aa)
         {
-            var w=World; var water=w.Water;
+            var w=session.World; var water=w.Water;
             var r=new WorksResult{wetStart=water.Count,wetPeak=water.Count,device=SystemInfo.graphicsDeviceName,
                 backend=SystemInfo.graphicsDeviceType.ToString(),version=Application.unityVersion,cpu=SystemInfo.processorType,
                 width=Screen.width,height=Screen.height,aa=aa};
@@ -37,14 +46,14 @@ namespace Fogvale
             void Begin(int ticks){
                 before=frames(); checkedBefore=water.Updates;
                 watch.Restart();
-                for(int k=0;k<ticks;k++) Works.Tick();
+                for(int k=0;k<ticks;k++) session.Works.Tick();
                 r.ticks+=ticks;
-                View.Flush();
+                session.View.Flush();
                 double ms=watch.Elapsed.TotalMilliseconds;
                 r.wetPeak=Math.Max(water.Count,r.wetPeak);
                 r.evaluations+=water.Updates-checkedBefore;
-                r.maxWaterChunks=Math.Max(r.maxWaterChunks,View.WaterRebuilt);
-                r.maxLandChunks=Math.Max(r.maxLandChunks,View.Rebuilt);
+                r.maxWaterChunks=Math.Max(r.maxWaterChunks,session.View.WaterRebuilt);
+                r.maxLandChunks=Math.Max(r.maxLandChunks,session.View.Rebuilt);
                 r.frames++; updates.Add(ms);
                 draw();
             }
@@ -52,23 +61,23 @@ namespace Fogvale
                 double ms=watch.Elapsed.TotalMilliseconds;
                 r.rendered+=frames()-before;
                 elapsed.Add(ms);
-                rows.Add(FormattableString.Invariant($"{r.frames},{r.ticks},{water.Updates-checkedBefore},{water.Count},{water.Pending},{View.Rebuilt},{View.WaterRebuilt},{updates[updates.Count-1]:F5},{ms:F5}"));
+                rows.Add(FormattableString.Invariant($"{r.frames},{r.ticks},{water.Updates-checkedBefore},{water.Count},{water.Pending},{session.View.Rebuilt},{session.View.WaterRebuilt},{updates[updates.Count-1]:F5},{ms:F5}"));
             }
-            if(range){
+            if(options.range){
                 foreach(var kind in new[]{ProjectKind.Dig,ProjectKind.Fill,ProjectKind.Bridge,ProjectKind.Ramp,ProjectKind.Tunnel}){
-                    SelectKind(kind); RangeExample(); View.Focus(mapCamera.transform.position,View.Count);
-                    Require(preview!=null&&preview.Reason=="","preview "+kind+" "+message);
-                    if(preview==null) break;
+                    worksUI.SelectKind(kind); worksUI.RangeExample(); session.View.Focus(session.mapCamera.transform.position,session.View.Count);
+                    Require(worksUI.preview!=null&&worksUI.preview.Reason=="","preview "+kind+" "+worksUI.message);
+                    if(worksUI.preview==null) break;
                     if(kind==ProjectKind.Bridge) yield return shot("preview",0,0,34,22);
-                    Commit();
-                    Require(current!=null&&current.Plan.Kind==kind,"create "+kind+" "+message);
-                    if(current==null) break;
-                    for(int k=0;k<5000&&(!current.Terminal||water.Pending!=0)&&!current.ExternalChange;k++){
+                    worksUI.Commit();
+                    Require(worksUI.current!=null&&worksUI.current.Plan.Kind==kind,"create "+kind+" "+worksUI.message);
+                    if(worksUI.current==null) break;
+                    for(int k=0;k<5000&&(!worksUI.current.Terminal||water.Pending!=0)&&!worksUI.current.ExternalChange;k++){
                         Begin(4); yield return frameEnd; End();
                     }
-                    Require(current.State==ProjectState.Completed,"finish "+kind+" "+current.Reason);
-                    r.steps++; r.actions+=current.Completed; r.spent+=current.Spent;
-                    Debug.Log($"Finished {kind}, {current.Completed} operations, {current.Spent} ore");
+                    Require(worksUI.current.State==ProjectState.Completed,"finish "+kind+" "+worksUI.current.Reason);
+                    r.steps++; r.actions+=worksUI.current.Completed; r.spent+=worksUI.current.Spent;
+                    Debug.Log($"Finished {kind}, {worksUI.current.Completed} operations, {worksUI.current.Spent} ore");
                     if(kind==ProjectKind.Dig){
                         r.admitted=water.Depth(-5,0,-2); r.secondRow=water.Depth(-6,0,-2);
                         Require(r.admitted==1.875&&r.secondRow==.875,"excavated bank");
@@ -82,7 +91,7 @@ namespace Fogvale
                         r.under=water.Depth(0,0,-5); r.deck=water.Depth(0,0,w.Top(0,0));
                         Require(r.under==5&&r.deck==0&&!w.SolidAt(0,0,0),"bridge water");
                         yield return shot("bridge",0,0,29,32);
-                        r.picked=Rig.Pick(mapCamera.ViewportPointToRay(new Vector3(.5f,.5f,0)),out var hit,out _)&&
+                        r.picked=session.Rig.Pick(session.mapCamera.ViewportPointToRay(new Vector3(.5f,.5f,0)),out var hit,out _)&&
                             w.Get(hit.x,hit.y,hit.z).Kind==ProjectKind.Bridge;
                         Require(r.picked,"real deck pick");
                     }
@@ -93,26 +102,26 @@ namespace Fogvale
                         yield return shot("tunnel",18,0,13,75);
                     }
                 }
-                int initial=Works.Ore;
+                int initial=session.Works.Ore;
                 // The original bank is now spanned by a bridge. Reject an
                 // overlapping fill, then test a real partial refund off the deck.
-                SelectKind(ProjectKind.Fill); RangeExample();
-                Require(preview==null&&message.Contains("重叠"),"deck fill must be rejected "+message);
-                SelectKind(ProjectKind.Fill);
-                Choose(new Site(-11,6,w.Top(-11,6)));Choose(new Site(-8,9,w.Top(-8,9)));
-                Require(preview!=null&&preview.Reason=="","refund preview "+message);
-                Commit();
-                if(current!=null&&!current.Terminal){
-                    for(int k=0;k<300&&current.Spent==0;k++){Begin(10); yield return frameEnd; End();}
-                    int spent=current.Spent;
-                    CancelJob(); CancelJob();
-                    r.refund=spent>0&&spent<current.Plan.Cost&&current.State==ProjectState.Cancelled&&Works.Ore==initial-spent;
+                worksUI.SelectKind(ProjectKind.Fill); worksUI.RangeExample();
+                Require(worksUI.preview==null&&worksUI.message.Contains("重叠"),"deck fill must be rejected "+worksUI.message);
+                worksUI.SelectKind(ProjectKind.Fill);
+                worksUI.Choose(new Site(-11,6,w.Top(-11,6)));worksUI.Choose(new Site(-8,9,w.Top(-8,9)));
+                Require(worksUI.preview!=null&&worksUI.preview.Reason=="","refund preview "+worksUI.message);
+                worksUI.Commit();
+                if(worksUI.current!=null&&!worksUI.current.Terminal){
+                    for(int k=0;k<300&&worksUI.current.Spent==0;k++){Begin(10); yield return frameEnd; End();}
+                    int spent=worksUI.current.Spent;
+                    worksUI.CancelJob(); worksUI.CancelJob();
+                    r.refund=spent>0&&spent<worksUI.current.Plan.Cost&&worksUI.current.State==ProjectState.Cancelled&&session.Works.Ore==initial-spent;
                 }
-                Require(r.refund,"partial cancellation"); View.Flush();
+                Require(r.refund,"partial cancellation"); session.View.Flush();
                 while(water.Pending>0&&r.frames<8000){ Begin(1); yield return frameEnd; End(); }
             }else{
                 yield return shot("river",-250,-146,115,23);
-                Rig.Snap(0,320,98,20); View.Focus(mapCamera.transform.position,View.Count);
+                session.Rig.Snap(0,320,98,20); session.View.Focus(session.mapCamera.transform.position,session.View.Count);
                 for(int k=0;k<75;k++){draw(); yield return frameEnd;}
                 var sources=new List<GridPoint>();
                 for(int z=296;z<344;z++) for(int x=-24;x<24;x++){
@@ -140,9 +149,9 @@ namespace Fogvale
                 r.p95Ms=elapsed[(int)(elapsed.Count*.95)]; r.worstMs=elapsed[elapsed.Count-1];
                 r.p95UpdateMs=updates[(int)(updates.Count*.95)]; r.maxUpdateMs=updates[updates.Count-1];
             }
-            File.WriteAllLines(Path.Combine(capture,"frames.csv"),rows);
+            File.WriteAllLines(Path.Combine(options.capture,"frames.csv"),rows);
             string json=JsonUtility.ToJson(r,true);
-            File.WriteAllText(Path.Combine(capture,"metrics.json"),json);
+            File.WriteAllText(Path.Combine(options.capture,"metrics.json"),json);
             Debug.Log(json);
             cleanup(); Application.Quit(r.errors==0?0:5);
         }

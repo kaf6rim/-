@@ -7,37 +7,46 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 namespace Fogvale
 {
-    public sealed partial class FogvaleGame
+    internal sealed class ShadowSurveyProbe
     {
-        IEnumerator SurveyLight(Run stats,Action draw,Func<string,float,float,float,float,IEnumerator> shot,Func<int> renders){
-            string mode=Arg("-fvSurvey","normal");
+        readonly LaunchOptions options;
+        readonly BattleSession session;
+        readonly FieldStyle lighting;
+        internal ShadowSurveyProbe(LaunchOptions options, BattleSession session, FieldStyle lighting){
+            this.options=options;
+            this.session=session;
+            this.lighting=lighting;
+        }
+
+        internal IEnumerator SurveyLight(PlayerCheckProbe.Run stats,Action draw,Func<string,float,float,float,float,IEnumerator> shot,Func<int> renders){
+            string mode=LaunchOptions.Arg("-fvSurvey","normal");
             var sun=RenderSettings.sun;
             var data=sun.GetUniversalAdditionalLightData();
-            int x=landscape=="lake"?-200:160,z=landscape=="lake"?-32:112;
+            int x=options.landscape=="lake"?-200:160,z=options.landscape=="lake"?-32:112;
             if(mode!="normal"){
-                terrain.SetFloat("_SunCull",mode=="back"||mode=="clean"||mode=="tuned"?2:1);
-                playPipeline.shadowNormalBias=.5f;
-                bodies.ProbeSides(1);
+                session.terrain.SetFloat("_SunCull",mode=="back"||mode=="clean"||mode=="tuned"?2:1);
+                lighting.playPipeline.shadowNormalBias=.5f;
+                session.bodies.ProbeSides(1);
             }
             if(mode=="two"||mode=="both"){
-                foreach(var mr in FindObjectsByType<MeshRenderer>())
+                foreach(var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>())
                     if(mr.sharedMaterial!=null&&mr.sharedMaterial.shader.name=="Fogvale/Voxel")mr.shadowCastingMode=ShadowCastingMode.TwoSided;
             }
-            if(mode=="normal0"||mode=="both")playPipeline.shadowNormalBias=sun.shadowNormalBias=0;
-            if(mode=="depth")playPipeline.shadowDepthBias=sun.shadowBias=.48f;
-            if(mode=="lowres")playPipeline.mainLightShadowmapResolution=2048;
-            if(mode=="splits")playPipeline.cascade4Split=new Vector3(.36f,.65f,.86f);
+            if(mode=="normal0"||mode=="both")lighting.playPipeline.shadowNormalBias=sun.shadowNormalBias=0;
+            if(mode=="depth")lighting.playPipeline.shadowDepthBias=sun.shadowBias=.48f;
+            if(mode=="lowres")lighting.playPipeline.mainLightShadowmapResolution=2048;
+            if(mode=="splits")lighting.playPipeline.cascade4Split=new Vector3(.36f,.65f,.86f);
             if(mode=="hard")sun.shadows=LightShadows.Hard;
-            if(mode=="opaque")bodies.ProbeCanopy();
-            if(mode=="canopy")bodies.ProbeSides(0);
-            if(mode=="bias13")playPipeline.shadowNormalBias=.13f;
-            if(mode=="double")terrain.SetFloat("_SunCull",0);
-            if(mode=="clean"||mode=="double")playPipeline.shadowNormalBias=0;
+            if(mode=="opaque")session.bodies.ProbeCanopy();
+            if(mode=="canopy")session.bodies.ProbeSides(0);
+            if(mode=="bias13")lighting.playPipeline.shadowNormalBias=.13f;
+            if(mode=="double")session.terrain.SetFloat("_SunCull",0);
+            if(mode=="clean"||mode=="double")lighting.playPipeline.shadowNormalBias=0;
             if(mode=="tuned"||mode=="clean"||mode=="double"){
-                if(mode=="tuned")playPipeline.shadowNormalBias=.13f;
-                bodies.ProbeSides(0);
+                if(mode=="tuned")lighting.playPipeline.shadowNormalBias=.13f;
+                session.bodies.ProbeSides(0);
             }
-            Debug.Log($"Shadow test {mode} pipeline {data.usePipelineSettings} bias {playPipeline.shadowDepthBias}/{playPipeline.shadowNormalBias} light {sun.shadowBias}/{sun.shadowNormalBias} sunCull {terrain.GetFloat("_SunCull")}");
+            Debug.Log($"Shadow test {mode} pipeline {data.usePipelineSettings} bias {lighting.playPipeline.shadowDepthBias}/{lighting.playPipeline.shadowNormalBias} light {sun.shadowBias}/{sun.shadowNormalBias} sunCull {session.terrain.GetFloat("_SunCull")}");
             foreach(var name in new[]{"valley","forest"}){
                 int cx=name=="valley"?x:-152,cz=name=="valley"?z:64;
                 float range=name=="valley"?67:60,angle=name=="valley"?150:118;
@@ -47,19 +56,19 @@ namespace Fogvale
                 Shader.SetGlobalFloat("_InspectLight",0);
             }
             if(mode=="normal"||mode=="legacy"){
-                var home=Troops.Base;
+                var home=session.Troops.Base;
                 yield return shot("home",home.I,home.J,56,152);
                 var end=new WaitForEndOfFrame();
                 var samples=new List<double>();int before=renders();
                 for(int i=-60;i<240;i++){
                     var start=Time.realtimeSinceStartupAsDouble;
-                    Rig.Frame(home.I,home.J,28,.49f+i*.009f);
-                    View.Focus(mapCamera.transform.position);
+                    session.Rig.Frame(home.I,home.J,28,.49f+i*.009f);
+                    session.View.Focus(session.mapCamera.transform.position);
                     draw();yield return end;
                     if(i>=0)samples.Add(1000*(Time.realtimeSinceStartupAsDouble-start));
                 }
                 if(renders()-before!=300)stats.invalid++;
-                File.WriteAllLines(Path.Combine(capture,"frames.csv"),samples.ConvertAll(d=>d.ToString("F5",System.Globalization.CultureInfo.InvariantCulture)));
+                File.WriteAllLines(Path.Combine(options.capture,"frames.csv"),samples.ConvertAll(d=>d.ToString("F5",System.Globalization.CultureInfo.InvariantCulture)));
                 samples.Sort();stats.frames=samples.Count;
                 foreach(double t in samples)stats.meanMs+=t/samples.Count;
                 stats.fps=1000/stats.meanMs;

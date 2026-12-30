@@ -5,47 +5,58 @@ using UnityEngine.InputSystem;
 
 namespace Fogvale
 {
-    public sealed partial class FogvaleGame
+    internal sealed class TacticalMap
     {
+        readonly HudCanvas canvas;
+        readonly BattleSession session;
+        readonly UnitOrders unitOrders;
+        readonly SquadOrders squads;
+        internal TacticalMap(HudCanvas canvas, BattleSession session, UnitOrders unitOrders, SquadOrders squads){
+            this.canvas=canvas;
+            this.session=session;
+            this.unitOrders=unitOrders;
+            this.squads=squads;
+        }
+
         // Every terrain texel represents an actual world column. The small and
         // enlarged map share the texture, marker projection and inverse picking.
-        bool TacticalMapExpanded;
+        internal bool TacticalMapExpanded;
         Texture2D chart,referenceChart,chartClouds,dot;
         Color32[] chartColors;
         int chartSide=-1,chartSight=-1;
+        internal void Invalidate()=>chartSide=-1;
         long chartTerrain=-1;
         byte[] chartInk;
         byte[][] canopy;
         readonly List<TreeState> chartTrees=new List<TreeState>();
         readonly HashSet<int>[] fallen={new HashSet<int>(),new HashSet<int>()};
-        static readonly Color mapShadow=new Color(.035f,.073f,.085f,.97f);
 
-        void ToggleTacticalMap(){
+        internal void ToggleTacticalMap(){
             TacticalMapExpanded=!TacticalMapExpanded;
-            draggingBox=pointOrder=false;
+            unitOrders.draggingBox=unitOrders.pointOrder=false;
         }
-        void ReleaseTacticalMap(){
-            if(chart!=null)Destroy(chart);
-            if(referenceChart!=null)Destroy(referenceChart);
-            if(chartClouds!=null)Destroy(chartClouds);
-            if(dot!=null)Destroy(dot);
+        internal void ReleaseTacticalMap(){
+            if(chart!=null)UnityEngine.Object.Destroy(chart);
+            if(referenceChart!=null)UnityEngine.Object.Destroy(referenceChart);
+            if(chartClouds!=null)UnityEngine.Object.Destroy(chartClouds);
+            if(dot!=null)UnityEngine.Object.Destroy(dot);
             chart=referenceChart=chartClouds=dot=null;
             chartTrees.Clear();
             foreach(var live in fallen)live.Clear();
         }
-        static Texture2D ChartImage(int n,string label,bool mips=true)=>
+        internal static Texture2D ChartImage(int n,string label,bool mips=true)=>
             new Texture2D(n,n,TextureFormat.RGBA32,mips){
                 name=label,wrapMode=TextureWrapMode.Clamp,filterMode=mips?FilterMode.Trilinear:FilterMode.Bilinear};
-        void ResetTacticalMap(){
+        internal void ResetTacticalMap(){
             ReleaseTacticalMap();
             TacticalMapExpanded=false;chartSide=-1;
-            int n=World.Size;
+            int n=session.World.Size;
             chart=ChartImage(n,"Observed relief");
             chartColors=new Color32[n*n];chartInk=new byte[n*n];
             // The generated canopy is immutable in B. In A a fallen tree is
             // removed from each side's chart only when its root is observed.
             var original=new byte[n*n];
-            foreach(var obj in Troops.Scene.Objects)if(obj.Tree!=null){
+            foreach(var obj in session.Troops.Scene.Objects)if(obj.Tree!=null){
                 chartTrees.Add(obj.Tree);
                 Canopy(original,obj.Tree.Root,1);
             }
@@ -70,26 +81,26 @@ namespace Fogvale
             dot.SetPixels32(disk);dot.Apply(false,true);
         }
         void Canopy(byte[] mask,Place root,int step){
-            int n=World.Size;
+            int n=session.World.Size;
             for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){
-                if(i*i+j*j>5||!World.Inside(root.I+i,root.J+j))continue;
-                int id=(root.J+j-World.MinXZ)*n+root.I+i-World.MinXZ;
+                if(i*i+j*j>5||!session.World.Inside(root.I+i,root.J+j))continue;
+                int id=(root.J+j-session.World.MinXZ)*n+root.I+i-session.World.MinXZ;
                 mask[id]=(byte)(mask[id]+step);
             }
         }
         // Only query a neighbouring height if it is already charted. In the
         // all-surveyed comparison use the original immutable geology instead.
         float ChartHeight(Recon sight,int x,int z,float fallback){
-            if(!World.Inside(x,z))return fallback;
+            if(!session.World.Inside(x,z))return fallback;
             if(sight!=null){
                 int i=sight.Index(x,z);
                 return sight.State[i]==0?fallback:sight.Surface[i];
             }
-            var c=World.Original(x,z);return Mathf.Max(c.Base,c.Water);
+            var c=session.World.Original(x,z);return Mathf.Max(c.Base,c.Water);
         }
         Color32 ChartColor(int i,Recon sight,VoxelWorld terrain,byte[] trees){
-            int n=World.Size,x=i%n+World.MinXZ,z=i/n+World.MinXZ;
-            var baseCol=World.Original(x,z);
+            int n=session.World.Size,x=i%n+session.World.MinXZ,z=i/n+session.World.MinXZ;
+            var baseCol=session.World.Original(x,z);
             bool edit=terrain.HasEdits(x,z);
             float surface=edit?(float)terrain.Top(x,z):baseCol.Base;
             float sea=(float)terrain.WaterTop(x,z),y=Mathf.Max(surface,sea);
@@ -107,7 +118,7 @@ namespace Fogvale
             }else{
                 var skin=edit?terrain.At(x,Mathf.CeilToInt(y)-1,z,true):baseCol.Skin;
                 bool intact=skin==baseCol.Skin&&Mathf.Abs(y-baseCol.Base)<.01f;
-                byte road=intact?Troops.Scene.Roads[i]:(byte)0;
+                byte road=intact?session.Troops.Scene.Roads[i]:(byte)0;
                 if(road>45||skin==Block.Path){
                     color=road>145?new Color(1f,.84f,.53f):new Color(.85f,.68f,.42f);
                 }else if(skin==Block.Wood||skin==Block.Cobble||skin==Block.Iron){
@@ -126,12 +137,12 @@ namespace Fogvale
             return color;
         }
         Texture2D ChartTexture(){
-            if(comparison==2)return null;
-            int n=World.Size;
-            if(comparison==1){
+            if(canvas.comparison==2)return null;
+            int n=session.World.Size;
+            if(canvas.comparison==1){
                 if(referenceChart==null){
                     var pixels=new Color32[n*n];
-                    var initial=View.ObservedMap;
+                    var initial=session.View.ObservedMap;
                     for(int i=0;i<pixels.Length;i++)
                         pixels[(n-1-i/n)*n+i%n]=ChartColor(i,null,initial,canopy[2]);
                     referenceChart=ChartImage(n,"Original relief");
@@ -139,8 +150,8 @@ namespace Fogvale
                 }
                 return referenceChart;
             }
-            var sight=Game.Sight;int side=Game.Active;
-            var terrain=View.ObservedMap;
+            var sight=session.Game.Sight;int side=session.Game.Active;
+            var terrain=session.View.ObservedMap;
             bool reset=chartSide!=side;
             if(reset){
                 Array.Clear(chartInk,0,chartInk.Length);
@@ -148,8 +159,8 @@ namespace Fogvale
             }
             long revision=terrain.Revision;
             bool changed=reset||revision!=chartTerrain;
-            if(!changed&&chartSight==sight.Revision&&Time.unscaledTime<nextMap)return chart;
-            nextMap=Time.unscaledTime+.25f;
+            if(!changed&&chartSight==sight.Revision&&Time.unscaledTime<canvas.nextMap)return chart;
+            canvas.nextMap=Time.unscaledTime+.25f;
             bool treesChanged=false;
             foreach(var tree in chartTrees){
                 int i=sight.Index(tree.Root.I,tree.Root.J);
@@ -176,21 +187,21 @@ namespace Fogvale
             return new Rect((w-extent)*.5f,(h-extent)*.5f,extent,extent);
         }
         Rect ChartHeader(Rect map)=>new Rect(map.x,map.y-(TacticalMapExpanded?40:31),map.width,TacticalMapExpanded?38:29);
-        bool TacticalPointer(Mouse m,float w,float h){
+        internal bool TacticalPointer(Mouse m,float w,float h){
             var map=ChartRect(w,h);
             bool expanded=TacticalMapExpanded;
-            if(ChartHeader(map).Contains(pointer)){
+            if(ChartHeader(map).Contains(canvas.pointer)){
                 if(m.leftButton.wasPressedThisFrame)ToggleTacticalMap();
                 return true;
             }
-            if(map.Contains(pointer)){
+            if(map.Contains(canvas.pointer)){
                 if(m.leftButton.isPressed||m.rightButton.wasPressedThisFrame){
-                    float axis(float t)=>Mathf.Clamp(World.MinXZ-.5f+t*World.Size,World.MinXZ,World.MaxXZ);
-                    float x=axis((pointer.x-map.x)/map.width),z=axis((pointer.y-map.y)/map.height);
-                    if(m.leftButton.isPressed)Rig.Frame(x,z,Rig.Span,Rig.Heading);
-                    else if(comparison==0&&Game.Result==0&&selection.Count>0){
+                    float axis(float t)=>Mathf.Clamp(session.World.MinXZ-.5f+t*session.World.Size,session.World.MinXZ,session.World.MaxXZ);
+                    float x=axis((canvas.pointer.x-map.x)/map.width),z=axis((canvas.pointer.y-map.y)/map.height);
+                    if(m.leftButton.isPressed)session.Rig.Frame(x,z,session.Rig.Span,session.Rig.Heading);
+                    else if(canvas.comparison==0&&session.Game.Result==0&&unitOrders.selection.Count>0){
                         int i=Mathf.FloorToInt(x+.5f),j=Mathf.FloorToInt(z+.5f);
-                        SquadMove(new Place(i,View.ObservedMap.Top(i,j),j));
+                        squads.SquadMove(new Place(i,session.View.ObservedMap.Top(i,j),j));
                     }
                 }
                 return true;
@@ -202,79 +213,79 @@ namespace Fogvale
             void Ring(float size,Color color){
                 GUI.color=color;GUI.DrawTexture(new Rect(p.x-size,p.y-size,2*size,2*size),dot);
             }
-            Ring(r+1.2f,mapShadow);Ring(r,fill);GUI.color=Color.white;
+            Ring(r+1.2f,HudCanvas.mapShadow);Ring(r,fill);GUI.color=Color.white;
         }
         void ChartSite(Vector2 p,float r,Color fill,bool command){
-            FrameBox(new Rect(p.x-r-1,p.y-r-1,2*r+2,2*r+2),fill,mapShadow);
+            canvas.FrameBox(new Rect(p.x-r-1,p.y-r-1,2*r+2,2*r+2),fill,HudCanvas.mapShadow);
             if(command){
-                Shade(new Rect(p.x-r+1,p.y-1,2*r-2,2),mapShadow);
-                Shade(new Rect(p.x-1,p.y-r+1,2,2*r-2),mapShadow);
-            }else if(TacticalMapExpanded)Shade(new Rect(p.x-2,p.y-2,4,4),mapShadow);
+                canvas.Shade(new Rect(p.x-r+1,p.y-1,2*r-2,2),HudCanvas.mapShadow);
+                canvas.Shade(new Rect(p.x-1,p.y-r+1,2,2*r-2),HudCanvas.mapShadow);
+            }else if(TacticalMapExpanded)canvas.Shade(new Rect(p.x-2,p.y-2,4,4),HudCanvas.mapShadow);
         }
         void ChartKey(Rect map){
             float x=map.x,y=map.yMax+8;
-            if(comparison==0){
-                ChartDot(new Vector2(x+6,y+13),4.5f,gold);Text(x+17,y,43,26,"部队",ink);
-                ChartSite(new Vector2(x+74,y+13),5,friendlyInk,false);Text(x+87,y,43,26,"建筑",ink);
-                ChartDot(new Vector2(x+140,y+13),4.5f,enemyInk);Text(x+152,y,80,26,"当前敌情",ink);
+            if(canvas.comparison==0){
+                ChartDot(new Vector2(x+6,y+13),4.5f,HudCanvas.gold);canvas.Text(x+17,y,43,26,"部队",HudCanvas.ink);
+                ChartSite(new Vector2(x+74,y+13),5,HudCanvas.friendlyInk,false);canvas.Text(x+87,y,43,26,"建筑",HudCanvas.ink);
+                ChartDot(new Vector2(x+140,y+13),4.5f,HudCanvas.enemyInk);canvas.Text(x+152,y,80,26,"当前敌情",HudCanvas.ink);
             }
-            if(comparison!=2){
+            if(canvas.comparison!=2){
                 void KeyColor(float left,Color mark,string caption){
-                    Shade(new Rect(left,y+8,12,12),mark);Text(left+18,y,46,26,caption,ink);
+                    canvas.Shade(new Rect(left,y+8,12,12),mark);canvas.Text(left+18,y,46,26,caption,HudCanvas.ink);
                 }
-                float start=x+(comparison==0?235:0);
+                float start=x+(canvas.comparison==0?235:0);
                 KeyColor(start,new Color(.16f,.41f,.29f),"林地");
                 KeyColor(start+67,new Color(.59f,.72f,.44f),"平原");
                 KeyColor(start+134,new Color(.74f,.69f,.61f),"山地");
                 KeyColor(start+201,new Color(.24f,.61f,.76f),"水域");
                 KeyColor(start+268,new Color(.98f,.81f,.5f),"道路");
             }
-            if(map.width>=720)Text(map.xMax-158,y,158,26,"Esc 或点图外收起",soft,13,false,true);
+            if(map.width>=720)canvas.Text(map.xMax-158,y,158,26,"Esc 或点图外收起",HudCanvas.soft,13,false,true);
         }
-        void DrawTacticalMap(float w,float h){
+        internal void DrawTacticalMap(float w,float h){
             var map=ChartRect(w,h);var title=ChartHeader(map);
             bool expanded=TacticalMapExpanded;
             if(expanded){
-                Shade(new Rect(0,0,w,h),new Color(.017f,.046f,.047f,.73f));
-                FrameBox(new Rect(map.x-13,map.y-47,map.width+26,map.height+90),panel,line);
+                canvas.Shade(new Rect(0,0,w,h),new Color(.017f,.046f,.047f,.73f));
+                canvas.FrameBox(new Rect(map.x-13,map.y-47,map.width+26,map.height+90),HudCanvas.panel,HudCanvas.line);
                 ChartKey(map);
-            }else FrameBox(new Rect(16,h-259,219,243),panel,line);
-            Text(title.x,title.y,80,title.height,"战术地图",ink,expanded?17:13,true);
-            Text(title.x+82,title.y,66,title.height,World.Size+" m",soft);
-            if(expanded)Text(title.x+153,title.y,map.width-260,title.height,
-                comparison==0?"左键定位　右键调兵　·　琥珀标记为矿点":comparison==1?"B　全部已探明":"C　全部未探明",soft);
+            }else canvas.FrameBox(new Rect(16,h-259,219,243),HudCanvas.panel,HudCanvas.line);
+            canvas.Text(title.x,title.y,80,title.height,"战术地图",HudCanvas.ink,expanded?17:13,true);
+            canvas.Text(title.x+82,title.y,66,title.height,session.World.Size+" m",HudCanvas.soft);
+            if(expanded)canvas.Text(title.x+153,title.y,map.width-260,title.height,
+                canvas.comparison==0?"左键定位　右键调兵　·　琥珀标记为矿点":canvas.comparison==1?"B　全部已探明":"C　全部未探明",HudCanvas.soft);
             // HudPointer owns click dispatch. Never mutate state during repaint.
-            ButtonAt(title.xMax-(expanded?70:54),title.y+2,expanded?70:54,title.height-4,expanded?"收起":"放大",expanded);
+            canvas.ButtonAt(title.xMax-(expanded?70:54),title.y+2,expanded?70:54,title.height-4,expanded?"收起":"放大",expanded);
             GUI.DrawTexture(map,chartClouds);
             var terrain=ChartTexture();
             if(terrain!=null)GUI.DrawTexture(map,terrain);
             GUI.BeginGroup(map);
-            float scale=map.width/World.Size;
-            Vector2 Point(float x,float z)=>new Vector2(x-World.MinXZ+.5f,z-World.MinXZ+.5f)*scale;
+            float scale=map.width/session.World.Size;
+            Vector2 Point(float x,float z)=>new Vector2(x-session.World.MinXZ+.5f,z-session.World.MinXZ+.5f)*scale;
             for(int i=0;i<4;i++){
-                var ray=mapCamera.ViewportPointToRay(new Vector3(i==1||i==2?1:0,i>=2?1:0,0));
-                var p=ray.GetPoint((Rig.Focus.y-ray.origin.y)/ray.direction.y);
-                footprint[i]=Point(p.x,p.z);
+                var ray=session.mapCamera.ViewportPointToRay(new Vector3(i==1||i==2?1:0,i>=2?1:0,0));
+                var p=ray.GetPoint((session.Rig.Focus.y-ray.origin.y)/ray.direction.y);
+                canvas.footprint[i]=Point(p.x,p.z);
             }
-            for(int i=0;i<4;i++)Stroke(footprint[i],footprint[(i+1)%4],expanded?1.3f:1f,ink,map.width-1);
-            if(comparison==0){
-                foreach(var m in World.Camps.Mines){
+            for(int i=0;i<4;i++)canvas.Stroke(canvas.footprint[i],canvas.footprint[(i+1)%4],expanded?1.3f:1f,HudCanvas.ink,map.width-1);
+            if(canvas.comparison==0){
+                foreach(var m in session.World.Camps.Mines){
                     var pt=Point((float)m.X,(float)m.Z);
-                    ChartDot(pt,expanded?7:3.6f,oreColor);
-                    ChartDot(pt,expanded?2:1,mapShadow);
+                    ChartDot(pt,expanded?7:3.6f,HudCanvas.oreColor);
+                    ChartDot(pt,expanded?2:1,HudCanvas.mapShadow);
                 }
-                foreach(var b in Game.Posts){
-                    bool ally=b.Side==Game.Active;
-                    if(!ally&&!Game.Visible(Game.Active,b.At.I,b.At.J)||b.Hp<=0)continue;
+                foreach(var b in session.Game.Posts){
+                    bool ally=b.Side==session.Game.Active;
+                    if(!ally&&!session.Game.Visible(session.Game.Active,b.At.I,b.At.J)||b.Hp<=0)continue;
                     bool main=b.Kind==Facility.Command;
                     ChartSite(Point((float)b.At.X,(float)b.At.Z),main?(expanded?8:4):(expanded?5:2.5f),
-                        SideColor(b.Side),main);
+                        SquadOrders.SideColor(b.Side),main);
                 }
-                foreach(var u in Troops.Units)if(Game.See(u)){
+                foreach(var u in session.Troops.Units)if(session.Game.See(u)){
                     var p=Point((float)u.Position.X,(float)u.Position.Z);
-                    bool selectedUnit=selection.Contains(u);
+                    bool selectedUnit=unitOrders.selection.Contains(u);
                     ChartDot(p,(expanded?3.8f:2.1f)+(selectedUnit?1:0),
-                        selectedUnit?Color.white:SideColor(u.Side));
+                        selectedUnit?Color.white:SquadOrders.SideColor(u.Side));
                 }
             }
             GUI.EndGroup();

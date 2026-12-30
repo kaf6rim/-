@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-namespace Fogvale.Testing
+namespace Fogvale
 {
     // A reproducible field fixture, not a separate planner or build path.
     public static class WorksRange

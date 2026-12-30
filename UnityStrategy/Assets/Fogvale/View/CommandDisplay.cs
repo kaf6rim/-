@@ -10,7 +10,7 @@ namespace Fogvale
         const int Samples=9;
         sealed class Strand {
             public readonly Vector3[] samples=new Vector3[Samples];
-            public long order;
+            public (WorkId job,long command) order;
             public int anchor,number;
             public Color color;
             public Transform mount;
@@ -80,8 +80,8 @@ namespace Fogvale
         };
         readonly InkMesh ribbon=new InkMesh(),plates=new InkMesh();
         readonly List<Bundle> pool=new List<Bundle>();
-        readonly Dictionary<long,int> tickets=new Dictionary<long,int>();
-        readonly List<long> expired=new List<long>();
+        readonly Dictionary<(WorkId,long),int> tickets=new Dictionary<(WorkId,long),int>();
+        readonly List<(WorkId,long)> expired=new List<(WorkId,long)>();
         Material ink,patchInk;
         Mesh routeMesh;
         MeshRenderer routeDisplay;
@@ -109,11 +109,11 @@ namespace Fogvale
             }
         }
         void Mark(Unit u,Strand s){
-            long id=u.Job.Assigned&&u.Target.HasValue?-u.Job:u.CommandId;
-            if(u.Hp<=0||!u.Target.HasValue)id=0;
+            (WorkId job,long command) id=u.Job.Assigned?(u.Job,0L):(WorkId.None,u.CommandId);
+            if(u.Hp<=0||!u.Target.HasValue)id=default;
             if(s.order==id)return;
-            s.anchor=0;s.order=id;s.tag.enabled=id!=0;
-            if(id==0){s.number=0;return;}
+            s.anchor=0;s.order=id;s.tag.enabled=id!=default((WorkId,long));
+            if(id==default((WorkId,long))){s.number=0;return;}
             if(!tickets.TryGetValue(id,out var num))tickets[id]=num=++nextNumber;
             s.number=num;
             s.color=num<=tones.Length?tones[num-1]:Color.HSVToRGB(Mathf.Repeat(num*.618034f,1),.54f,.93f);
@@ -176,7 +176,7 @@ namespace Fogvale
             float merge=Mathf.Clamp(5.45f+distance*.093f,5.5f,14);
             foreach(var pair in actors){
                 var u=pair.Key;var s=pair.Value.strand;
-                Mark(u,s);if(s.order==0)continue;
+                Mark(u,s);if(s.order==default((WorkId,long)))continue;
                 Marked++;
                 if(!s.flying&&u.Path.Count==0){s.anchor=0;continue;}
                 Vector3 finish=V(u.Target.Value);
@@ -203,7 +203,7 @@ namespace Fogvale
                     bool live=false;foreach(var a in actors.Values)if(a.strand.order==pair.Key){live=true;break;}
                     if(!live)expired.Add(pair.Key);
                 }
-                foreach(long k in expired)tickets.Remove(k);
+                foreach(var k in expired)tickets.Remove(k);
             }
             routeDisplay.enabled=Bundles!=0;
             if(Bundles==0)return;

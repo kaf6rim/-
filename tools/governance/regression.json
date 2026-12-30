@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "contracts/summary.csv": "11104caf685354a6ca98c4afaca0158de6734c11cdcc373993067414d3d08f8b",
+    "crisis/summary.csv": "85057a17056632a6e8253914b4e3fbc29f11e6025b45bfb004342773cf179611",
+    "duels/strategy/economy.csv": "5632c9d289ad73f9eb21b4949159fda508e978a18abf83da83ade9effac7685f",
+    "duels/strategy/combat.csv": "b4f9bfe2bf2dd8cb7b192c9deb117f3c2a6fe403eba8fb0b5fc4eaa04d57713a",
+    "league/2-512-7-mountains/result.csv": "4248e92487f6da4e34da53fa8b0ce6d804d9a7128a8b1b754b6858ce3e880708",
+    "league/2-512-7-mountains/minutes.csv": "7d521bb9f6dac3e35c6eebfde14e67e9c393d118eeabc9eeda18178398f8181c",
+    "league/3-512-38-plains/result.csv": "433e6ee311debc727e333af8b1a628cbf0a916ae7e7081b84712b8d5abc7e872",
+    "league/3-512-38-plains/minutes.csv": "62bf6efea30f837d7f57143d877d329cff0f469a032ef0e87b89bb8f4d757577",
+    "league/4-512-101-mixed/result.csv": "d082ac4653ddd8a8e0263f60035638d422a039b82007efd0ce5115b917f74d7c",
+    "league/4-512-101-mixed/minutes.csv": "a32b45737325a6f06fa6354f6d372502e38dbe2600b3bf0ee56b353919035b3a",
+    "league/5-1024-3521958119-canyon/result.csv": "12a2ca252471e0345f3b96fe10b6d5dcf2afaa2aa9c3896e0984571b430e7dcd",
+    "league/5-1024-3521958119-canyon/minutes.csv": "0e8816656ee16dfd11cbd47d76560e1a750afac226fb200d58784df6bab29246",
+    "league/6-1024-3932389379-plains/result.csv": "1e7183c0c25bf5d3e6216ad900b846fcbe9063e6a6eb374221da922ea25d705d",
+    "league/6-1024-3932389379-plains/minutes.csv": "de40bd809b825fc9117e8f42a21468c50d277491d19f046cbf1a58c860a6d5bd",
+    "travel/runs.csv": "488f7251529093d1e97a48e53597df472a9752d65bd4083aa63c4b57b704e39a",
+    "travel/tracks.csv": "4f6b63051b81c4ab370f7af372abdc7d5b660ec1c7c5ae028407e38d36bec415"
+  },
+  "match": {
+    "teams.csv": "9a22e6c32730a88fe5b02651b38e82c0a10530f88aa8c9bb52ac6d98d45703a3",
+    "ledger.csv": "8091c9139256508b9dc1441ae3d945ebc9dd7f8fd3509d93c91c9d51fe10c62a",
+    "decisions.csv": "2ecf776766a20d2730795b3b53d7551de0b27ea4d9c80730a27fc643643d3004"
+  }
+}

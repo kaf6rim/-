@@ -22,6 +22,10 @@ python -B tools/governance/local_assets.py restore "本机补充包.zip"
 
 ## 工程入口
 
-[文档地图](docs/README.md) · [世界模型](docs/architecture/WORLD_MODEL.md) · [程序集与目标架构](docs/architecture/DOMAINS.md) · [当前依赖图](docs/architecture/CURRENT.md) · [工作包与验收](docs/iterations/REORGANIZATION.md) · [协作入口](AGENTS.md)
+[多 Agent 工作树与单测](docs/engineering/PARALLEL.md) · [领域契约与权限](docs/architecture/domains/README.md) · [本轮交付与已知边界](docs/iterations/PARALLEL.md)
+
+本地集成分支为 `local/parallel-integration`。最近独立验证的 Windows 包在 `releases/Fogvale-Parallel-fe8c8f1-Win64/`。启动该目录内的 `Start-Fogvale.cmd`。其他历史启动器保留原目标。
+
+[文档地图](docs/README.md) · [世界模型](docs/architecture/WORLD_MODEL.md) · [程序集与归属](docs/architecture/DOMAINS.md) · [当前依赖图](docs/architecture/CURRENT.md) · [工作包与验收](docs/iterations/REORGANIZATION.md) · [协作入口](AGENTS.md)
 
 只提交经过筛选的源码、资产、工具与文档。构建、原始对局和旧工程保留在本机，不会随该仓库传输。

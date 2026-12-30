@@ -10,7 +10,7 @@
 pwsh -NoProfile -File ./tools/unity/strategy/contracts.ps1
 ```
 
-[运行脚本](../../tools/unity/strategy/contracts.ps1)把 [World 模拟源码](../../UnityStrategy/Assets/Fogvale/World/)与[测试夹具](../../tools/unity/strategy/Contracts.cs)一起编译。默认向 `reports/governance/contracts/` 的新时间戳目录写入结果。可用 `-Output` 指定新的仓库相对目录，脚本拒绝覆盖已有目录。所有场景都会尝试，任一断言失败即返回错误。先查 `summary.csv` 及同名失败详情，再按 `sources.csv` 核对源码和脚本指纹。实测文件留在本机。
+[运行脚本](../../tools/unity/strategy/contracts.ps1)把 [World 模拟源码](../../UnityStrategy/Assets/Fogvale/World/)按程序集编译，再链接[测试夹具](../../tools/unity/strategy/Contracts.cs)。默认向 `reports/governance/contracts/` 的新时间戳目录写入结果。可用 `-Output` 指定新的仓库相对目录，脚本拒绝覆盖已有目录。所有场景都会尝试，任一断言失败即返回错误。先查 `summary.csv` 及同名失败详情，再按 `sources.csv` 核对源码和脚本指纹。实测文件留在本机。
 
 ## Strategy-1.0 实测
 

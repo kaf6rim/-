@@ -5,7 +5,8 @@
 |问题|权威入口|状态和维护责任|
 |---|---|---|
 |如何开局和下令，规则是什么|[设计](design/README.md) · [全参数表](design/PARAMETERS.md)|现行。规则作者改源码后重新生成表|
-|事实和写权限在哪里|[世界模型](architecture/WORLD_MODEL.md) · [领域边界和目标图](architecture/DOMAINS.md)|当前事实由模拟负责，目标图按迁移成果逐项落实|
+|事实和写权限在哪里|[世界模型](architecture/WORLD_MODEL.md) · [领域边界和调用图](architecture/DOMAINS.md)|按字段确定实际写入者与更新顺序|
+|如何并行修改和验收|[22 个领域说明](architecture/domains/README.md) · [分支与所有权](engineering/PARALLEL.md) · [两轮并行记录](iterations/PARALLEL_EVIDENCE.md) · [交付和遗留风险](iterations/PARALLEL.md)|集成负责人冻结接口和共享文件，开发者在各自工作树复测|
 |实际依赖了什么|[编译依赖](architecture/CURRENT.md) · [决策记录](decisions/README.md)|代码作者重建图，迁移前后核对增量|
 |如何测试、构建、读对局|[工程指南](engineering/README.md) · [世界契约](engineering/CONTRACTS.md) · [记录格式](engineering/RECORDS.md)|工程作者复跑，原始日志仅存本机|
 |如何修改单位和建筑外观|[Blockbench 制作入口](art/README.md) · `art/WORKSHOP.md` · `art/REFERENCES.md` · `art/workshop.csv`|沿用原关节、阵营材质与可编辑源稿，复查客户端六视图和街区|

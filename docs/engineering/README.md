@@ -1,5 +1,7 @@
 # 恢复、验证和本地发行
 
+分域开发先看[工作树与测试](PARALLEL.md)。本机保留原远端，以下仅在独立副本移除本地克隆来源。
+
 新工作区需要 Git、Python 3.10+、PowerShell 7、Unity 6000.7.1f1（d6f3d73be958）以及 Windows x64 Mono 支持。图工具使用该 Unity 自带 .NET SDK 与 Roslyn。Unity 包版本由 [manifest](../../UnityStrategy/Packages/manifest.json) 和 [lock](../../UnityStrategy/Packages/packages-lock.json) 确定，首次恢复需要可访问的 Unity 包源或已有包缓存。不要提交缓存或许可凭据。
 
 ## 从本地提交检出
@@ -24,7 +26,7 @@ python -B tools/governance/package.py --root . --output ../../releases/alpha-rec
 
 |工具|输入及验收|
 |---|---|
-|[verify.ps1](../../tools/governance/verify.ps1)|检查恢复、GUID、程序集、链接、记录、依赖、参数、工事、危机、地图、兵种。每组独立进程。-Full 加地图扫描与五组联赛，耗时及胜负仅记录，不能将进程完成当成节奏达标|
+|[verify.ps1](../../tools/governance/verify.ps1)|检查恢复、GUID、程序集、链接、记录、依赖、参数、工事、危机、地图、兵种。每组独立进程。-Full 加地图扫描、七个领域公开接口套件、行军与五组联赛，耗时及胜负仅记录，不能将进程完成当成节奏达标|
 |[check.py](../../tools/governance/check.py)|检查资产和目录的元数据、重复标识、场景脚本、程序集边界、部分直接写入、新文件 IO、包本地引用。--docs 用 Git 索引验证文档相对路径。词法规则不等于完整的访问控制|
 |[graph.ps1](../../tools/governance/graph.ps1) · [tables.ps1](../../tools/unity/strategy/tables.ps1)|正常执行分别重建语义依赖图和数值表，-Check 只检查差异。新增边先说明原因，再审阅生成差异|
 |[ProjectChecks](../../UnityStrategy/Assets/Fogvale/Editor/ProjectChecks.cs)|构建前在 Editor 真正打开场景，校验单一游戏组件、序列化字段、缺脚本和材质着色器。异常阻断构建|

@@ -1,0 +1,40 @@
+{
+  "required": ["Contracts", "World", "Client", "Editor"],
+  "allows": {
+    "Contracts": [],
+    "Rules": ["Contracts"],
+    "Terrain": ["Contracts", "Rules"],
+    "Navigation": ["Contracts", "Rules", "Terrain"],
+    "Generation": ["Contracts", "Rules", "Terrain", "Navigation"],
+    "Entities": ["Contracts", "Rules", "Terrain", "Navigation"],
+    "Economy": ["Contracts", "Rules", "Entities"],
+    "Construction": ["Contracts", "Rules", "Terrain", "Navigation", "Entities", "Economy"],
+    "Combat": ["Contracts", "Rules", "Terrain", "Navigation", "Entities", "Construction", "Economy"],
+    "World": ["Contracts", "Rules", "Terrain", "Navigation", "Generation", "Entities", "Economy", "Construction", "Combat"],
+    "AI": ["Contracts", "Rules", "Terrain", "Navigation", "Generation", "Entities", "Economy", "Construction", "Combat", "World"],
+    "Recording": ["Contracts", "Rules", "Terrain", "Navigation", "Generation", "Entities", "Economy", "Construction", "Combat", "World", "AI"],
+    "Presentation": ["Contracts", "Rules", "Terrain", "Navigation", "Generation", "Entities", "Economy", "Construction", "Combat", "World"],
+    "Client": ["Contracts", "Rules", "Terrain", "Navigation", "Generation", "Entities", "Economy", "Construction", "Combat", "World", "AI", "Recording", "Presentation"],
+    "Editor": ["Contracts", "Rules", "Terrain", "Navigation", "Generation", "Entities", "Economy", "Construction", "Combat", "World", "AI", "Recording", "Presentation", "Client"]
+  },
+  "domains": {
+    "Contracts": "Core", "Rules": "Economy", "Terrain": "Terrain",
+    "Navigation": "Navigation", "Generation": "World", "Construction": "Construction",
+    "Entities": "Entities", "Economy": "Economy", "Combat": "Combat",
+    "AI": "AI", "Recording": "Tools", "Presentation": "Presentation"
+  },
+  "files": {
+    "Core": ["Noise"],
+    "World": ["Aftermath", "ArtGarden", "Baseline.g", "CampAtlas", "CampPlan", "Drainage", "FieldTerrain", "Landscape", "LuantiTerrain", "MapGenerator", "Rivers", "SummitPlan", "Surface", "ValleyCrossings"],
+    "Simulation": ["Engagement", "Recon", "CommandPorts"],
+    "Terrain": ["Structure", "VoxelWorld", "WaterSimulation", "WorldGeometry"],
+    "Navigation": ["Army", "Flight", "Passage", "Route"],
+    "Entities": ["Garrison", "Logistics", "Roster.g"],
+    "Combat": ["Feedback", "FireControl"],
+    "Construction": ["Construction", "Engineering", "Foundations", "Workforce", "WorkInterrupt"],
+    "Economy": ["TrialRules"],
+    "AI": ["CommandEconomy", "CommandOperations", "TrialCommander"],
+    "Presentation": ["ChunkMesher", "ReconTerrain"],
+    "Tools": ["ActionJournal", "MatchRecord", "MatchStream", "MatchTerrain"]
+  }
+}

@@ -80,7 +80,11 @@ public sealed class DesignTables
             Gun(u.Spec.Name, "主", u.Gun);
             Gun(u.Spec.Name, "副", u.Second);
         }
-        foreach (var b in R.Buildings) Gun(b.Name, "固定", b.Gun);
+        foreach (Facility kind in Enum.GetValues(typeof(Facility)))
+        {
+            var b = R.Buildings[kind];
+            Gun(b.Name, "固定", b.Gun);
+        }
         Line();
         Line("伤害倍率只参与实际受击结算，能否主动选择目标由武器目标列决定。");
         Header("攻击 Personnel Light Medium Heavy Air 固定设施");
@@ -96,7 +100,7 @@ public sealed class DesignTables
 
     void Buildings()
     {
-        Section($"建筑与原址重建 · {R.Buildings.Length} 类");
+        Section($"建筑与原址重建 · {R.Buildings.Count} 类");
         Line("三档顺序均为轻型 / 标准 / 加固。下表按平整地基、一名已到岗工程兵计算。原址重建保留已建成设施等级，按所选强度的基础造价与实际填筑量计费。指挥基地被毁即淘汰，其配置价格不能用于复活。");
         Line($"每格地基填筑额外消耗 {R.FoundationOre} 矿、{Cell(R.FoundationSeconds)} 工程兵秒。允许高差上限 {R.MaxRelief} 米，总填筑上限 {R.MaxFill} 格。多名施工人员与工程车按已到岗施工速率合计。");
         Header("设施 键 基地门槛 数量上限 占地边长格 三档矿石 施工秒 一级视距米");
@@ -143,12 +147,12 @@ public sealed class DesignTables
         }
     }
 
-    public static string Generate()
+    public static string Generate(string rulePath)
     {
         var m = new DesignTables();
         m.Line($"# 雾谷战区 · {R.Version} 参数表");
         m.Line();
-        m.Line("由 [生成器](../../tools/unity/strategy/DesignTables.cs) 编译并读取 [对战规则](../../UnityStrategy/Assets/Fogvale/World/TrialRules.cs) 与同目录的模拟实现。请在项目根目录运行 ./tools/unity/strategy/tables.ps1 更新，附加 -Check 仅核对文档。");
+        m.Line($"由 [生成器](../../tools/unity/strategy/DesignTables.cs) 编译并读取 [对战规则](../../{rulePath}) 与同目录的模拟实现。请在项目根目录运行 ./tools/unity/strategy/tables.ps1 更新，附加 -Check 仅核对文档。");
         m.Line($"时间按模拟秒计算，每步 {Cell(Engineering.Tick)} 秒。表内小数最多显示四位。破折号表示不适用。");
         m.Economy();
         m.Troops();

@@ -1,11 +1,7 @@
-param(
-    [string]$Output = "reports/strategy/crisis/recheck-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
-)
+#requires -Version 7
+param([string]$Output="reports/strategy/crisis/recheck-$(Get-Date -Format 'yyyyMMdd-HHmmss')",[string]$Editor='')
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../../..").Path
-$dest=Join-Path $root $Output
-if(Test-Path -LiteralPath $dest){throw "Choose a fresh directory. Existing measurements in $dest are preserved."}
-$sources=(Get-ChildItem "$root/UnityStrategy/Assets/Fogvale/World/*.cs","$PSScriptRoot/Crisis.cs").FullName
-Add-Type -Path $sources -CompilerOptions '/optimize+'
-[Crisis]::Run($dest)
-Get-Content (Join-Path $dest 'summary.csv')
+. "$PSScriptRoot/editor.ps1"
+Invoke-FogvaleProbe $root $Editor Crisis $Output
+Get-Content (Join-Path $root "$Output/summary.csv")

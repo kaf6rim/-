@@ -1,7 +1,8 @@
 """Offline architecture guard. Use --docs to verify the staged documentation graph."""
 from pathlib import Path
-import argparse,json,re,sys,subprocess
+import argparse,re,sys,subprocess
 from urllib.parse import unquote
+from assemblies import discover
 
 root=Path(__file__).resolve().parents[2]
 assets=root/"UnityStrategy/Assets"
@@ -9,9 +10,6 @@ src=assets/"Fogvale"
 errors=[]
 def ensure(test,message):
     if not test: errors.append(str(message))
-
-def load(path):
-    return json.loads(path.read_text(encoding="utf-8-sig"))
 
 def verify():
     meta={}
@@ -28,32 +26,22 @@ def verify():
         guid=m[1]
         ensure(guid not in meta,f"Shared GUID {path} {meta.get(guid)}")
         meta[guid]=path.with_suffix("")
-    defs={load(p)["name"]:load(p) for p in assets.rglob("*.asmdef")}
-    world,client,editor="Fogvale.World","Fogvale.Client","Fogvale.Editor"
-    ensure(set(defs)=={world,client,editor},"Unexpected assemblies")
-    ensure(defs[world].get("noEngineReferences") and not defs[world].get("references"),"World must compile independently")
-    for name,deps in [(client,{world}),(editor,{world,client})]:
-        direct=set(defs[name]["references"])
-        ensure({x for x in direct if x.startswith("Fogvale.")}==deps,f"Wrong direct dependencies {name}")
-        ensure(defs[name].get("autoReferenced")==False,f"Auto-reference {name}")
-        ensure((name==editor and defs[name].get("includePlatforms")==["Editor"]) or
-               (name==client and not defs[name].get("includePlatforms")),f"Wrong platforms {name}")
-    refs=list(assets.rglob("*.asmref"))
-    ensure(len(refs)==1 and refs[0].parent==src/"Testing" and
-           meta.get(load(refs[0])["reference"].removeprefix("GUID:"))==src/"View/Fogvale.Client.asmdef","Wrong runtime probe reference")
+    defs=discover(root)
+    owners={p:u["name"] for u in defs for p in u["files"]}
     for p in assets.rglob("*.cs"):
         area=p.relative_to(src).parts[0]
+        owner=owners[p.relative_to(src).as_posix()]
         ensure(area in ("Editor","World","View","Testing"),f"Unclassified source {p}")
         t=re.sub(r"//[^\n]*|/\*.*?\*/","",p.read_text(encoding="utf-8-sig"),flags=re.S)
         if area!="Editor":
             ensure(not re.search(r"\bUnityEditor\b",t),f"Editor dependency {p}")
         if area=="World":
             ensure(not re.search(r"\b(UnityEngine|Unity|FogvaleGame|MapCamera)\b",t),f"View dependency {p}")
-            if p.name not in ("MatchRecord.cs","MatchStream.cs","MatchTerrain.cs"):
+            if owner!="Fogvale.Recording" and p.name not in ("MatchRecord.cs","MatchStream.cs","MatchTerrain.cs"):
                 ensure(not re.search(r"\bSystem\.IO\b|\bFile\.",t),f"New persistence dependency {p}")
         if p.name=="CommandOperations.cs":
             t=t.replace("task.Hp=", "task.observedHealth=")  # mission memory, not the target
-        if area=="View" or p.name.startswith(("TrialCommander","CommandEconomy","CommandOperations")):
+        if area=="View" or owner=="Fogvale.AI" or p.name.startswith(("TrialCommander","CommandEconomy","CommandOperations")):
             ensure(not re.search(r"\.(Hp|Ore|Level|Position|Defeated|Population|Training|Remaining)\s*(\+\+|--|[+\-*/]?=[^=>])",t),f"Direct simulation write {p}")
     scene=(assets/"Scenes/World.unity").read_text(encoding="utf-8-sig")
     ensure("Fogvale.Client::Fogvale.FogvaleGame" in scene,"Wrong scene type")
@@ -78,6 +66,9 @@ def links():
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--docs",action="store_true")
-    verify()
-    if parser.parse_args().docs:links()
+    try:
+        verify()
+        if parser.parse_args().docs:links()
+    except (KeyError, OSError, ValueError) as err:
+        sys.exit(str(err))
     if errors:sys.exit("\n".join(errors))

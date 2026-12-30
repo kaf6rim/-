@@ -1,0 +1,11 @@
+{
+  "name": "Fogvale.Entities",
+  "rootNamespace": "Fogvale",
+  "references": [
+    "Fogvale.Contracts",
+    "Fogvale.Rules",
+    "Fogvale.Navigation"
+  ],
+  "noEngineReferences": true,
+  "autoReferenced": false
+}

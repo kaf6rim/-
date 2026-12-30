@@ -5,8 +5,6 @@ using static System.Math;
 
 namespace Fogvale
 {
-    public enum Doctrine { Economy, Rush, Recon, Engineering, Armor, Air }
-
     // One controller per side, called before Works.Tick(). No units, ore, orders
     // or construction progress are injected. The normal game handles all costs.
     public sealed partial class TrialCommander

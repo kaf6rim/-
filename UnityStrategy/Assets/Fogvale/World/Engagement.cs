@@ -24,73 +24,6 @@ namespace Fogvale
         }
         internal void ReleaseOrder(Unit u,string reason="released"){u.ResetOrders();Halt(u,reason);}
     }
-    public sealed partial class Unit
-    {
-        public int Side;
-        public Troop Type;
-        public Unit Transport;
-        public bool Sheltered,Retreating;
-        public double Drop,Charge,Recharge,Reload,Boost,Cooldown,Secondary;
-        public Place Landing;
-        public readonly List<Unit> Cargo=new List<Unit>();
-        public bool Ready=>Hp>0&&Transport==null&&!Sheltered&&Drop<=0;
-        public bool Screen=>Spec.Key=="aegis"||Spec.Key=="escort";
-        public int Load {get{int n=0;foreach(var u in Cargo)n+=u.Type.Load;return n;}}
-        internal Contact? Focus;
-        public bool Attacking=>Focus.HasValue||Assault.HasValue;
-        internal Place? Assault;
-        internal double Reorder;
-        internal void ResetOrders(){Focus=null;Assault=null;Retreating=false;Reorder=0;}
-    }
-    public sealed class Post
-    {
-        public readonly int Side,Id;
-        public Compound Site;
-        public Facility Kind=>Site.Type;
-        public FacilitySpec Spec=>TrialRules.Buildings[Kind];
-        public Place At=>new Place(Site.Lot.X,Site.Lot.Bottom,Site.Lot.Z);
-        public int Level=1,Hp,Cost;
-        public Grade Grade=Grade.Normal;
-        public double Remaining,Duration,Cooldown,Charge,Recharge,Remainder;
-        public readonly List<GridPoint> FillSteps=new List<GridPoint>();
-        public int Filled,FillCost;
-        public double FillSeconds;
-        public bool Filling=>Building&&Filled<FillSteps.Count;
-        public bool Building,Established;
-        public bool Live=>Hp>0&&!Building;
-        public bool Busy=>Remaining>0;
-        public int MaxHp=>(int)Ceiling(Spec.Health*TrialRules.HealthBonus(Kind,Level)*TrialRules.Strength[(int)Grade]);
-        public Post(int side,int id,Compound site){Side=side;Id=id;Site=site;Established=true;Hp=MaxHp;
-            if(Kind==Facility.Shield)Charge=TrialRules.ShieldMax(1);}
-    }
-    public sealed class Force
-    {
-#if BALANCE
-        public int Received,LostStock;
-        public double Potential;
-#endif
-        public int Ore=TrialRules.StartOre;
-        public Place Mine;
-        public bool Defeated;
-        public double Rescue,LastAirHit=-1000;
-        public bool Starter(Post p)=>p.At.I==Mine.I&&p.At.J==Mine.J;
-        public int Rate(Post p)=>Starter(p)?TrialRules.Income[p.Level-1]:TrialRules.FrontIncome[p.Level-1];
-        public double Fraction,Training;
-        public readonly List<Troop> Queue=new List<Troop>();
-        public readonly List<Post> Sites=new List<Post>();
-        public Post Get(Facility kind)=>Sites.Find(p=>p.Live&&p.Kind==kind);
-        public int Level(Facility kind)=>Get(kind)?.Level??0;
-        public int Population=>Level(Facility.Quarters)>0?TrialRules.Population[Level(Facility.Quarters)-1]:0;
-        public int Capacity=>Level(Facility.Depot)>0?TrialRules.Cap[Level(Facility.Depot)-1]:TrialRules.ReserveCapacity;
-        public int Income{
-            get{
-                if(Defeated)return 0;
-                int total=0;
-                foreach(var p in Sites)if(p.Live&&p.Kind==Facility.Extractor)total+=Rate(p);
-                return total==0?TrialRules.EmergencyIncome:total;
-            }
-        }
-    }
     public sealed partial class Engagement : IFactionOrders
     {
         readonly Army army;
@@ -103,6 +36,7 @@ namespace Fogvale
         public string Message {get;private set;}="";
         internal Engagement(Army a){
             army=a;w=a.World;
+            a.Works.Bind(new WorkSession(this));
             Teams=new Force[w.Camps?.Sites.Length??2];Intel=new Recon[Teams.Length];
             feedback=new string[Teams.Length];
             for(int i=0;i<Teams.Length;i++)Teams[i]=new Force();
@@ -165,7 +99,7 @@ namespace Fogvale
                 var h=Teams[actor.Side].Get(Facility.Command);
                 Journal?.Begin(this,actor,"train",post:h.Id,key:"worker");
                 if(Teams[actor.Side].Ore<r.Cost)return Reply(actor,false,"应急工人矿石不足");
-                Teams[actor.Side].Ore-=r.Cost;Teams[actor.Side].Rescue=r.Seconds;
+                Teams[actor.Side].Adjust(-r.Cost);Teams[actor.Side].Rescue=r.Seconds;
                 Journal?.Ore(this,actor.Side,-r.Cost,"train",post:h.Id,key:"worker");
                 return Reply(actor,true,"指挥基地紧急补充一名工程兵");
             }
@@ -178,7 +112,7 @@ namespace Fogvale
             if(f.Queue.Count>=TrialRules.QueueLimit)return Reply(actor,false,"队列已满");
             if(f.Population<Used(actor.Side)+r.Pop)return Reply(actor,false,"兵营容量不足");
             if(f.Ore<r.Cost)return Reply(actor,false,"矿石不足");
-            f.Ore-=r.Cost;f.Queue.Add(r);
+            f.Adjust(-r.Cost);f.Queue.Add(r);
             Journal?.Ore(this,actor.Side,-r.Cost,"train",post:f.Get(Facility.Arsenal).Id,key:r.Spec.Key);
             return Reply(actor,true,"排队训练 "+r.Spec.Name);
         }
@@ -188,7 +122,7 @@ namespace Fogvale
             var f=Teams[actor.Side];int i=f.Queue.Count-1;
             Journal?.Begin(this,actor,"cancelTraining",post:f.Get(Facility.Arsenal)?.Id??0,key:i<0?null:f.Queue[i].Spec.Key);
             if(i<0)return Reply(actor,false,"无排队训练");
-            f.Ore+=f.Queue[i].Cost;
+            f.Adjust(f.Queue[i].Cost);
             Journal?.Ore(this,actor.Side,f.Queue[i].Cost,"cancelTraining",post:f.Get(Facility.Arsenal)?.Id??0,key:f.Queue[i].Spec.Key);
             f.Queue.RemoveAt(i);
             if(i==0)f.Training=0;
@@ -198,11 +132,8 @@ namespace Fogvale
             var f=Teams[side];
             if(f.Defeated)return;
             void Credit(Post src,int rate,ref double carry,string cause){
-                if(f.Ore>=f.Capacity)return;
-                carry+=dt*rate/60;
-                int amount=(int)carry;
+                int amount=f.Gather(rate,dt,ref carry);
                 if(amount==0)return;
-                carry-=amount;amount=Min(amount,f.Capacity-f.Ore);f.Ore+=amount;
                 Journal?.Ore(this,side,amount,cause,post:src.Id);
 #if BALANCE
                 f.Received+=amount;
@@ -252,7 +183,7 @@ namespace Fogvale
                 return Reply(actor,false,"达到等级上限");
             p.Cost=TrialRules.UpgradeCost(p.Spec,p.Level);
             if(Teams[actor.Side].Ore<p.Cost)return Reply(actor,false,"矿石不足");
-            Teams[actor.Side].Ore-=p.Cost;p.Duration=p.Remaining=TrialRules.UpgradeTime(p.Spec,p.Level);
+            Teams[actor.Side].Adjust(-p.Cost);p.Duration=p.Remaining=TrialRules.UpgradeTime(p.Spec,p.Level);
             Journal?.Ore(this,actor.Side,-p.Cost,"upgrade",post:p.Id,key:p.Kind.ToString());
             Journal?.Site(p,"upgrade",actor.Side);
             return Reply(actor,true,"升级中");
@@ -273,7 +204,7 @@ namespace Fogvale
             var p=ruin??retired??Register(actor.Side,site);
             p.Established=ruin!=null;p.Site=site;p.Grade=grade;p.Building=true;p.Hp=1;
             p.FillSteps.Clear();p.FillSteps.AddRange(q.Steps);p.Filled=0;p.FillCost=q.Extra;p.FillSeconds=q.Work;
-            p.Duration=p.Remaining=s.Seconds+q.Work;p.Cost=cost;Teams[actor.Side].Ore-=cost;
+            p.Duration=p.Remaining=s.Seconds+q.Work;p.Cost=cost;Teams[actor.Side].Adjust(-cost);
             Journal?.Emit("foundation",actor.Side,"post",p.Id,"order",Journal.CurrentOrder,"count",q.Fill,"ore",q.Extra,"work",q.Work);
             if(Journal!=null){
                 string action=ruin==null?"build":"rebuild";
@@ -301,7 +232,7 @@ namespace Fogvale
         void Finish(Post p,bool abort,bool refund){
             if(refund){
                 int value=(int)Floor(p.Cost*p.Remaining/p.Duration);
-                Teams[p.Side].Ore+=value;
+                Teams[p.Side].Adjust(value);
                 Journal?.Ore(this,p.Side,value,p.Building?"refundBuild":"refundUpgrade",post:p.Id,key:p.Kind.ToString());
             }
             foreach(var u in army.Units)if(u.Job==WorkId.Building(p.Id)){u.Job=WorkId.None;army.ReleaseOrder(u,abort?"siteInterrupted":"siteCompleted");}

@@ -6,17 +6,6 @@ using static Fogvale.Noise;
 namespace Fogvale
 {
 
-    // One immutable envelope for every appearance. Access is surveyed on the live terrain.
-    public readonly struct Compound
-    {
-        public readonly Facility Type;
-        public readonly Barrier Lot;
-        public readonly int Turns;
-        public readonly Place Gate,Link;
-        public Compound(Facility type,Barrier lot,int turns,Place gate,Place link){
-            Type=type;Lot=lot;Turns=turns;Gate=gate;Link=link;
-        }
-    }
     public sealed partial class Landscape
     {
         public readonly List<Compound> Facilities=new List<Compound>();

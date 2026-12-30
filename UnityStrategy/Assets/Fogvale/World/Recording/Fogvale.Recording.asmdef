@@ -1,0 +1,16 @@
+{
+  "name": "Fogvale.Recording",
+  "rootNamespace": "Fogvale",
+  "references": [
+    "Fogvale.Contracts",
+    "Fogvale.Rules",
+    "Fogvale.Terrain",
+    "Fogvale.Navigation",
+    "Fogvale.Construction",
+    "Fogvale.World",
+    "Fogvale.Entities",
+    "Fogvale.Economy"
+  ],
+  "noEngineReferences": true,
+  "autoReferenced": false
+}

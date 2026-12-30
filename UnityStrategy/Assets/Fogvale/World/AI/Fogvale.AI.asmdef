@@ -1,0 +1,16 @@
+{
+  "name": "Fogvale.AI",
+  "rootNamespace": "Fogvale",
+  "references": [
+    "Fogvale.Contracts",
+    "Fogvale.Rules",
+    "Fogvale.World",
+    "Fogvale.Construction",
+    "Fogvale.Terrain",
+    "Fogvale.Entities",
+    "Fogvale.Economy",
+    "Fogvale.Navigation"
+  ],
+  "noEngineReferences": true,
+  "autoReferenced": false
+}

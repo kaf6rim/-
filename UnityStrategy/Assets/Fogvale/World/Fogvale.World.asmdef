@@ -8,6 +8,8 @@
     "Fogvale.Terrain",
     "Fogvale.Navigation",
     "Fogvale.Generation",
-    "Fogvale.Construction"
+    "Fogvale.Construction",
+    "Fogvale.Entities",
+    "Fogvale.Economy"
   ]
 }

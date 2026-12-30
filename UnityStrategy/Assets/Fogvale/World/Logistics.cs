@@ -75,7 +75,7 @@ namespace Fogvale
             Journal?.Begin(this,"boost",unit:u?.Id??0,at:u?.Position);
             if(!Control(u)||u.Spec!=Roster.bomber||u.Boost>0||Current.Ore<TrialRules.BoostCost||u.Ammo==u.Spec.Ammo)
                 return Reject("补弹条件不满足");
-            Current.Ore-=TrialRules.BoostCost;u.Boost=TrialRules.BoostSeconds;
+            Current.Adjust(-TrialRules.BoostCost);u.Boost=TrialRules.BoostSeconds;
             Journal?.Ore(this,Active,-TrialRules.BoostCost,"boost",unit:u.Id,key:u.Spec.Key);
             return Accept("加速补弹");
         }

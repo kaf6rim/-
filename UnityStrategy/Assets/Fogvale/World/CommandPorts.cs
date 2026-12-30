@@ -14,11 +14,6 @@ namespace Fogvale {
         bool Attack(OrderContext actor,Unit unit,Contact target);
         bool March(OrderContext actor,Unit unit,Place destination);
     }
-    public interface ICrewOrders {
-        ProjectPlan Preview(OrderContext actor,ProjectRequest request);
-        Project Create(OrderContext actor,ProjectRequest request,ProjectPlan approved);
-        bool Cancel(OrderContext actor,int id);
-    }
     public interface IMovementOrders {
         int MoveGroup(OrderContext actor,IEnumerable<Unit> group,Place goal);
         bool Stop(OrderContext actor,Unit unit);

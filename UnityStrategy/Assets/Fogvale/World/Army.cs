@@ -4,33 +4,6 @@ using static System.Math;
 
 namespace Fogvale
 {
-    public enum Activity { Idle,Planning,Moving,Turning,Blocked,Falling,Stranded,Working,Patrol,Guarding }
-    public sealed partial class Unit
-    {
-        public readonly int Id;
-        public readonly UnitSpec Spec;
-        public int Hp=100,Ammo;
-        public WorkId Job {get;internal set;}
-        public Place Position,Previous;
-        public double Heading,Speed,Acceleration,YawRate,Travel,Vertical,Depth,Pitch,Bank;
-        public Activity State;
-        public Place? Target {get;internal set;}
-        public readonly List<Leg> Path=new List<Leg>();
-        public string Reason="";
-        internal Route Search;
-        internal int Attempts;
-        internal long Checked=-1,Support=-1;
-        internal double Retry;
-        internal Place Origin;
-        public int Plans {get;internal set;}
-        public long CommandId {get;internal set;}
-        public bool Arrived=>State==Activity.Idle||State==Activity.Working;
-        internal Unit(int id,UnitSpec spec,Place p,double yaw){
-            Id=id; Spec=spec; Ammo=spec.Ammo; Position=Previous=p; Heading=yaw;
-            State=spec.Mobile?Activity.Idle:Activity.Guarding;
-        }
-    }
-
     public sealed partial class Army : IWorkforce, IMovementOrders
     {
         public readonly Passage Map;
@@ -43,7 +16,7 @@ namespace Fogvale
         int cursor;
         public Army(VoxelWorld world){
             Map=new Passage(world);
-            Works=new Construction(world,this); Works.BeforeWork+=Step;
+            Works=new Construction(world,this,player:()=>new OrderContext(Battle?.Active??0,SelectedCrew)); Works.BeforeWork+=Step;
         }
         public Unit Spawn(UnitSpec s,Place target,double yaw=PI/2,int side=0){
             var p=target;

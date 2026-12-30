@@ -14,7 +14,11 @@
     "Fogvale.Navigation",
     "Fogvale.Generation",
     "Fogvale.Construction",
-    "Fogvale.Meshing"
+    "Fogvale.Meshing",
+    "Fogvale.Recording",
+    "Fogvale.Entities",
+    "Fogvale.Economy",
+    "Fogvale.AI"
   ],
   "autoReferenced": false
 }

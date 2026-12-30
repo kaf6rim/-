@@ -4,24 +4,6 @@ using System.IO;
 
 namespace Fogvale
 {
-    public sealed partial class VoxelWorld
-    {
-        internal void ExistingEdits(Action<GridPoint,Piece> send){
-            foreach(var col in edits)foreach(var kv in col.Value)
-                send(new GridPoint(MinXZ+col.Key%Size,kv.Key,MinXZ+col.Key/Size),kv.Value);
-        }
-    }
-    public sealed partial class WaterSimulation
-    {
-        internal void ExistingWater(Action<GridPoint> send){
-            for(int i=0;i<columns.Length;i++){
-                var col=columns[i];if(col==null)continue;
-                int x=world.MinXZ+i%world.Size,z=world.MinXZ+i/world.Size;
-                foreach(var kv in col.Cells)send(new GridPoint(x,kv.Key,z));
-                foreach(int y in col.Sources)if(!col.Cells.ContainsKey(y))send(new GridPoint(x,y,z));
-            }
-        }
-    }
     public sealed partial class MatchRecord
     {
         readonly HashSet<int> affected=new HashSet<int>();
@@ -126,7 +108,7 @@ namespace Fogvale
                 if(!full)foreach(int i in old)if(r.State[i]!=2){
                     a[i]=r.State[i];w.Write(i);w.Write(a[i]);w.Write(h[i]);w.Write(sea[i]);
                 }
-                var cells=full?r.Explored:r.Lit;
+                IReadOnlyList<int> cells=full?r.Explored:r.Lit;
                 foreach(int i in cells){
                     if(!full&&a[i]==r.State[i]&&h[i]==r.Surface[i]&&sea[i]==r.Water[i])continue;
                     a[i]=r.State[i];h[i]=r.Surface[i];sea[i]=r.Water[i];

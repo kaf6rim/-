@@ -13,7 +13,7 @@ namespace Fogvale
         public readonly Dictionary<int,(Compound site,int level,int hp)> Known=new Dictionary<int,(Compound,int,int)>();
         public readonly List<int> Explored=new List<int>();
         readonly List<int> lit=new List<int>();
-        internal List<int> Lit=>lit;
+        public IReadOnlyList<int> Lit=>lit;
         public int Revision {get;private set;}
         public int Index(int x,int z)=>(z-w.MinXZ)*w.Size+x-w.MinXZ;
         public byte At(int x,int z)=>w.Inside(x,z)?State[Index(x,z)]:(byte)0;

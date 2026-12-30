@@ -45,20 +45,26 @@ namespace Fogvale
         readonly List<Project> jobs=new List<Project>();
         public IReadOnlyList<Project> Jobs {get;}
         int ore;
-        Engagement Battle=>(workforce as Army)?.Battle;
-        ActionJournal Journal=>Battle?.Journal;
-        OrderContext PlayerCrew=>Battle?.PlayerCrew??new OrderContext(0,(workforce as Army)?.SelectedCrew);
-        public int Ore=>Battle?.Current.Ore??ore;
-        int Balance(int side)=>Battle==null?ore:Battle.Teams[side].Ore;
+        readonly Func<OrderContext> selected;
+        IWorkSession Battle;
+        IWorkLog Journal=>Battle?.Log;
+        OrderContext PlayerCrew=>selected?.Invoke()??default;
+        public int Ore=>Balance(PlayerCrew.Side);
+        int Balance(int side)=>Battle?.Balance(side)??ore;
         void Credit(int side,int delta){
-            if(Battle==null)ore+=delta;else Battle.Teams[side].Ore+=delta;
+            if(Battle==null)ore+=delta;else Battle.Credit(side,delta);
+        }
+        public void Bind(IWorkSession session){
+            if(Battle!=null)throw new InvalidOperationException("Work session already bound");
+            Battle=session??throw new ArgumentNullException(nameof(session));
         }
         bool Valid(OrderContext actor)=>Battle==null?actor.Side==0:Battle.CanIssue(actor);
         public double Time {get;private set;}
         public event Action<Project,Operation> Applied;
         public event Action<double> BeforeWork;
-        internal event Action TickBegan,TickEnded;
-        public Construction(VoxelWorld map,IWorkforce workers,int ore=Engineering.InitialOre){
+        public event Action TickBegan,TickEnded;
+        public Construction(VoxelWorld map,IWorkforce workers,int ore=Engineering.InitialOre,Func<OrderContext> player=null){
+            selected=player;
             world=map; workforce=workers??throw new ArgumentNullException(nameof(workers)); this.ore=ore;
             Jobs=jobs.AsReadOnly();
         }
@@ -94,41 +100,18 @@ namespace Fogvale
                 !p.Reachable?"首个施工位置无法抵达":Balance(actor.Side)<p.Cost?"矿石不足":"";
             return p;
         }
-        void Request(OrderContext actor,ProjectRequest r,string action)
-        {
-            var j=Journal;
-            if(j==null)return;
-            var b=Battle;int side=actor.Side;var sight=b.Intel[side];
-            bool area=r.Kind==ProjectKind.Fill||r.Kind==ProjectKind.Dig;
-            Place? Position(Site s){
-                if(!double.IsNaN(s.Y))return new Place(s.X,s.Y,s.Z);
-                if(!b.Visible(side,s.X,s.Z))return null;
-                return new Place(s.X,sight.Surface[sight.Index(s.X,s.Z)],s.Z);
-            }
-            int count=area?r.Area?.Count??0:0;
-            var a=count==0?r.Start:r.Area[0];
-            var z=count==0?r.End:r.Area[count-1];
-            j.Begin(b,actor,action,key:r.Kind.ToString(),at:Position(a),goal:Position(z),grade:r.Grade.ToString());
-            j.Emit("request",side,"order",j.CurrentOrder,"material",r.Material.ToString(),"width",r.Width,
-                "thickness",r.Thickness,"depth",r.Depth,"crew",r.Crew,"area",count,
-                "x0",a.X,"z0",a.Z,"x1",z.X,"z1",z.Z,"selected",actor.CrewIds);
-            for(int i=0;i<count;i++){
-                var s=r.Area[i];
-                j.Emit("requestCell",side,"order",j.CurrentOrder,"index",i,"at",Position(s),"x",s.X,"z",s.Z);
-            }
-        }
         public void Declined(ProjectRequest request,string reason)=>Declined(PlayerCrew,request,reason);
         public void Declined(OrderContext actor,ProjectRequest request,string reason)
         {
             if(Journal==null||!Valid(actor))return;
-            Request(actor,request,"survey");Journal.End(actor.Side,false,reason);
+            Journal.Request(actor,request,"survey");Journal.End(actor.Side,false,reason);
         }
         public Project Create(ProjectRequest request,ProjectPlan approved)=>Create(PlayerCrew,request,approved);
         public Project Create(OrderContext actor,ProjectRequest request,ProjectPlan approved)
         {
             if(!Valid(actor))throw new ArgumentException("阵营不可用");
             if(Journal==null)return Commit(actor,request,approved);
-            Request(actor,request,"project");
+            Journal.Request(actor,request,"project");
             try{
                 var job=Commit(actor,request,approved);
                 Journal.End(actor.Side,true,"reserved");
@@ -146,7 +129,7 @@ namespace Fogvale
             if(!workforce.Reserve(actor,job.Id,plan,job.Crew)) throw new ArgumentException("施工人员已被占用");
             Credit(job.Side,-plan.Cost); jobs.Add(job);
             if(Journal!=null){
-                Journal.Ore(Battle,job.Side,-plan.Cost,"project",job:job.Id,key:plan.Kind.ToString());
+                Journal.Ore(job.Side,-plan.Cost,"project",job:job.Id,key:plan.Kind.ToString());
                 Journal.Job(job);
                 if(plan.Kind!=ProjectKind.Dig&&plan.Kind!=ProjectKind.Fill){
                     var a=request.Start;var z=request.End;
@@ -160,11 +143,11 @@ namespace Fogvale
             }
             return job;
         }
-        public bool Cancel(int id)=>Cancel(Battle?.Player??default,id);
+        public bool Cancel(int id)=>Cancel(PlayerCrew,id);
         public bool Cancel(OrderContext actor,int id)
         {
             if(!Valid(actor))return false;
-            Journal?.Begin(Battle,actor,"cancelProject",job:id);
+            Journal?.Cancel(actor,id);
             if(id<1||id>jobs.Count){Journal?.End(actor.Side,false,"unknownJob");return false;}
             var job=jobs[id-1];
             if(job.Terminal||Battle!=null&&job.Side!=actor.Side){
@@ -172,20 +155,20 @@ namespace Fogvale
             }
             job.State=ProjectState.Cancelled; job.Reason="";
             Credit(job.Side,job.Plan.Cost-job.Spent);
-            Journal?.Ore(Battle,job.Side,job.Plan.Cost-job.Spent,"refundProject",job:id,key:job.Plan.Kind.ToString());
+            Journal?.Ore(job.Side,job.Plan.Cost-job.Spent,"refundProject",job:id,key:job.Plan.Kind.ToString());
             workforce.Release(id);
             Journal?.Job(job);
             Journal?.End(actor.Side,true,"cancelled");
             return true;
         }
-        internal void Fail(int id){
+        public void Fail(int id){
             var job=jobs[id-1];
             if(job.Terminal)return;
             job.State=ProjectState.Failed;job.Reason="受击中断，材料不退";workforce.Release(id);
             Journal?.Job(job);
         }
         // The full cost was reserved at Create. Spent counts only installed work.
-        internal void Blast(Place center,double radius,List<Unit> units)
+        public void Blast(Place center,double radius,List<Unit> units)
         {
             foreach(var job in jobs){
                 if(job.Terminal)continue;

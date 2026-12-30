@@ -40,5 +40,6 @@ namespace Fogvale {
             if(crew!=null)workers.CopyTo(crew,0);
         }
         public bool Allows(int id)=>crew==null||Array.IndexOf(crew,id)>=0;
+        public string CrewIds=>crew==null?"":string.Join(",",crew);
     }
 }

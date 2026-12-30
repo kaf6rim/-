@@ -1,0 +1,14 @@
+{
+  "name": "Fogvale.Editor",
+  "rootNamespace": "Fogvale.Editor",
+  "includePlatforms": [
+    "Editor"
+  ],
+  "references": [
+    "Fogvale.World",
+    "Fogvale.Client",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
+  ],
+  "autoReferenced": false
+}

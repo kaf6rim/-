@@ -372,7 +372,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cdf60cf6fa2e6114f94b0e904a77ee16, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Fogvale.FogvaleGame
+  m_EditorClassIdentifier: Fogvale.Client::Fogvale.FogvaleGame
   mapCamera: {fileID: 1447393790}
   terrain: {fileID: 2100000, guid: c0a715a71e83fd741aecdd67d652fd44, type: 2}
   water: {fileID: 2100000, guid: 6af850cd9753092418136c26ac31a95d, type: 2}

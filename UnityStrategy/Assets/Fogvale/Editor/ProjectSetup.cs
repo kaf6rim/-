@@ -101,6 +101,7 @@ namespace Fogvale.Editor
         {
             if(!File.Exists(ScenePath)||Array.IndexOf(Environment.GetCommandLineArgs(),"-fvRecreate")>=0) Setup();
             bool field=Array.IndexOf(Environment.GetCommandLineArgs(),"-fvBuildField")>=0;
+            if(field) ProjectChecks.Verify();
             bool balance=field||Array.IndexOf(Environment.GetCommandLineArgs(),"-fvBuildBalance")>=0;
             bool timing=PlayerSettings.enableFrameTimingStats;
             try{

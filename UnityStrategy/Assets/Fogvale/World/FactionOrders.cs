@@ -66,10 +66,11 @@ namespace Fogvale
         }
         public bool Attack(FriendlyUnit unit,ObservedContact enemy){
             // Resolve the stable ID at dispatch. Attack validates visibility again.
-            int id=enemy.RefId;
-            Contact target=default;
-            if(id>0&&id<=army.Units.Count)target=new Contact(army.Units[id-1]);
-            else if(id<0&&id>=-army.Battle.Posts.Count)target=new Contact(army.Battle.Posts[-id-1]);
+            var id=enemy.Identity;
+            Contact target;
+            if(id.Kind==EntityKind.Unit&&army.FindUnit(id.Value,out var u))target=new Contact(u);
+            else if(id.Kind==EntityKind.Facility&&army.Battle.FindPost(id.Value,out var p))target=new Contact(p);
+            else return false;
             return battle.Attack(actor,unit.Source,target);
         }
     }

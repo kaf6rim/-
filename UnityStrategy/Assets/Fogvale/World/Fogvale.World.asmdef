@@ -11,6 +11,10 @@
     "Fogvale.Construction",
     "Fogvale.Entities",
     "Fogvale.Economy",
-    "Fogvale.Combat"
+    "Fogvale.Combat",
+    "Fogvale.Movement",
+    "Fogvale.Environment",
+    "Fogvale.Perception",
+    "Fogvale.Events"
   ]
 }

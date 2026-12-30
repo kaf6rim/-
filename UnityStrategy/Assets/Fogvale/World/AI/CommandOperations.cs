@@ -12,7 +12,8 @@ namespace Fogvale
             public Role Role;
             public Place Goal,Leg,Last;
             public double Started,Progress;
-            public int Squad,Target,Hp;
+            public int Squad,Hp;
+            public EntityId Target;
             public bool Flank;
         }
         readonly Dictionary<FriendlyUnit,Mission> missions=new Dictionary<FriendlyUnit,Mission>();
@@ -81,7 +82,7 @@ namespace Fogvale
             if(!best.HasValue)return false;
             var chosen=best.Value;
             int hp=chosen.Hp;
-            if(task!=null&&task.Target==chosen.RefId&&u.FocusId==chosen.RefId){
+            if(task!=null&&task.Target==chosen.Identity&&u.FocusId==chosen.Identity){
                 if(task.Hp!=hp||task.Last.Distance(u.Position)>5&&u.Position.Distance(chosen.At)>gun.Range){
                     task.Last=u.Position;task.Progress=now;task.Hp=hp;
                 }
@@ -95,7 +96,7 @@ namespace Fogvale
                 Track(u,Role.Defence,chosen.At,chosen.At,++squadId,false);
                 task=missions[u];
             }
-            task.Target=chosen.RefId;task.Progress=now;task.Hp=hp;
+            task.Target=chosen.Identity;task.Progress=now;task.Hp=hp;
             Attacks++;Record("attack "+chosen.Key);
             return true;
         }
@@ -111,7 +112,7 @@ namespace Fogvale
                 Record("retreat "+u.Key);return true;
             }
             if(task.Role!=Role.Scout&&task.Role!=Role.Survey&&Engage(u,task))return true;
-            if(task.Target!=0){
+            if(task.Target.Assigned){
                 if(Assault(task.Role)&&now-task.Started<100)return Send(u,task.Role,task.Goal,null,task.Squad)||OnCooldown(u);
                 if(u.FocusId.HasValue)orders.Stop(u);
                 return false;

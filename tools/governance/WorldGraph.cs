@@ -23,30 +23,9 @@ static class WorldGraph
     static readonly Dictionary<string,string> TypeOwner = new(Ord);
     static string Responsibility(string file, string type, string member)
     {
-        string fallback = Default[file];
-        if (Owner[file]=="Fogvale.Contracts") return fallback;
-        file=Path.GetFileName(file);
-        if (type is "Place" or "GridPoint" or "Barrier") return "Core";
-        if (type is "UnitSpec" or "Unit" or "Activity" or "Post" or "Troop" or "FacilitySpec" or "Weapon"
-                    or "Armor" or "Fire" or "Targets") return "Entities";
-        if (type == "Force") return "Economy";
-        if (file == "Garrison" && type == "Landscape") return "World";
-        if (file == "Passage" && type == "VoxelWorld") return "Terrain";
-        if (file == "Army" && type == "Army")
-        {
-            if (member is "Step" or "Works" or ".ctor") return "Simulation";
-            if (member is "Spawn" or "Deploy" or "Units") return "Entities";
-        }
-        if (file == "Engagement" && type == "Engagement")
-        {
-            if (member is "Train" or "CancelTraining" or "Produce" or "Upgrade" or "Build" or "Used" or "NeedsRescue") return "Economy";
-            if (member is "AdvancePost" or "Finish" or "Cancel") return "Construction";
-            if (member is "Enlist" or "Register" or "Posts") return "Entities";
-        }
-        if (file == "Construction" && member is "Tick" or "BeforeWork" or "TickBegan" or "TickEnded") return "Simulation";
-        if (file == "Logistics" && member == "Restore") return "Combat";
-        if (file == "Foundations" && member == "Eliminate") return "Simulation";
-        return fallback;
+        // Classify by the owner that compiles the implementation. A facade
+        // forwarding an upgrade command does not own the production rule.
+        return Default[file];
     }
 
     readonly record struct Node(string File, string Type, string Domain)
@@ -305,7 +284,7 @@ static class WorldGraph
         Line("- 使用 Unity 自带 Roslyn，按 C# 9 和 SDK 基础库编译 World 下全部 C# 文件，含生成表。未定义实验条件符号，不含客户端、编辑器、测试宿主。统计无引擎程序集之间和各自内部的命名类型、字段、属性、事件、方法与构造函数引用。包含嵌套类型、基础类型和接口。");
         Line("- 使用绑定后的符号，忽略注释、字符串、未使用的命名空间导入和局部变量自身。局部函数内的引用归入所属成员。反射、运行时委托分派及隐式生成的代码不展开。边只记录存在性，重复调用不增加权重，也不推断读写权限。");
         Line("- 分部类型的成员引用归到实际声明文件。直接引用类型时优先同名文件，其余按文件标识的序数排序取首项。成员按职责细分，例如 Place 和 GridPoint 归 Core，单位状态归 Entities，固定步与 Recon 归 Simulation，训练与升级归 Economy。每个文件可能出现多个领域。分类规则见 [生成器](../../tools/governance/WorldGraph.cs)。");
-        Line("- 在项目根目录运行 ./tools/governance/graph.ps1 更新，附加 -Check 只验证，附加 -Editor 指定 Unity 编辑器目录。[层次配置](../../tools/governance/layers.json) 的 allows 规定各层可直接引用的层，名称省略 Fogvale.。domains 设置程序集默认领域，files 按 World 下去掉 .cs 的相对路径指定例外，混合职责再按成员细分。移除文件时同步移除显式分类。校验统一换行，在文件、类型、领域或其有向边变化时失败。");
+        Line("- 在项目根目录运行 ./tools/governance/graph.ps1 更新，附加 -Check 只验证，附加 -Editor 指定 Unity 编辑器目录。[层次配置](../../tools/governance/layers.json) 的 allows 规定各层可直接引用的层，名称省略 Fogvale.。domains 设置程序集默认领域，files 按 World 下去掉 .cs 的相对路径指定例外，转发方法归适配器文件，不重复归入业务实现。移除文件时同步移除显式分类。校验统一换行，在文件、类型、领域或其有向边变化时失败。");
         Line();
         Line($"## 文件图 · {files.Count} 条边");
         Line();

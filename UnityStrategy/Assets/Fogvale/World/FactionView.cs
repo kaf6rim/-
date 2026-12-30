@@ -7,6 +7,7 @@ namespace Fogvale
     // through a retained target or a former focus after it leaves this view.
     public readonly struct ObservedContact
     {
+        public readonly EntityId Identity;
         public readonly int RefId,Side,Hp;
         public readonly string Key;
         public readonly Place At;
@@ -15,7 +16,7 @@ namespace Fogvale
         public readonly Armor Armor;
         public readonly Facility? Facility;
         internal ObservedContact(Contact t){
-            RefId=t.RefId;Side=t.Side;At=t.At;Class=t.Class;
+            Identity=t.Identity;RefId=t.RefId;Side=t.Side;At=t.At;Class=t.Class;
             Hp=t.U?.Hp??t.P.Hp;Facility=t.P?.Kind;
             Key=t.U?.Spec.Key??t.P.Kind.ToString();
             Armor=t.U?.Type.Armor??default;
@@ -48,7 +49,7 @@ namespace Fogvale
         public string Reason=>Source.Reason;
         public WorkId Job=>Source.Job;
         public long CommandId=>Source.CommandId;
-        public int? FocusId=>Source.Focus?.RefId;
+        public EntityId? FocusId=>Source.Focus?.Identity;
     }
     public sealed class FriendlySite
     {
@@ -67,25 +68,21 @@ namespace Fogvale
         public double Remaining=>Source.Remaining;
     }
 
-    public sealed partial class Engagement
-    {
-        internal void ObserveEnemies(int side,List<ObservedContact> targets){
-            targets.Clear();
-            foreach(var u in army.Units){
-                var t=new Contact(u);
-                if(Seen(side,t))targets.Add(new ObservedContact(t));
-            }
-            foreach(var post in Posts){
-                var t=new Contact(post);
-                if(Seen(side,t))targets.Add(new ObservedContact(t));
-            }
-        }
-    }
-
     // One side per instance. Do not expose Army, Force, the generator's camp
     // layout, mutable Recon arrays or hidden posts to the decision code.
     public sealed class FactionView
     {
+        void ObserveEnemies(int side,List<ObservedContact> targets){
+            targets.Clear();
+            foreach(var u in army.Units){
+                var t=new Contact(u);
+                if(battle.Seen(side,t))targets.Add(new ObservedContact(t));
+            }
+            foreach(var post in battle.Posts){
+                var t=new Contact(post);
+                if(battle.Seen(side,t))targets.Add(new ObservedContact(t));
+            }
+        }
         readonly Army army;
         readonly Engagement battle;
         readonly Force team;
@@ -147,7 +144,7 @@ namespace Fogvale
                 if(u.Side==Side)units.Add(new FriendlyUnit(u));
             }
             SyncSites();
-            battle.ObserveEnemies(Side,contacts);
+            ObserveEnemies(Side,contacts);
             memory.Clear();
             foreach(var pair in sight.Known){
                 if(owned.Contains(pair.Key))continue;

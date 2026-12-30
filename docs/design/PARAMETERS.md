@@ -1,6 +1,6 @@
 # 雾谷战区 · Strategy-1.0 参数表
 
-由 [生成器](../../tools/unity/strategy/DesignTables.cs) 编译并读取 [对战规则](../../UnityStrategy/Assets/Fogvale/World/TrialRules.cs) 与同目录的模拟实现。请在项目根目录运行 ./tools/unity/strategy/tables.ps1 更新，附加 -Check 仅核对文档。
+由 [生成器](../../tools/unity/strategy/DesignTables.cs) 编译并读取 [对战规则](../../UnityStrategy/Assets/Fogvale/World/Rules/TrialRules.cs) 与同目录的模拟实现。请在项目根目录运行 ./tools/unity/strategy/tables.ps1 更新，附加 -Check 仅核对文档。
 时间按模拟秒计算，每步 0.05 秒。表内小数最多显示四位。破折号表示不适用。
 
 ## 经济与人口

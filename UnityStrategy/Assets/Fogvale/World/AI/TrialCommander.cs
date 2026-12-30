@@ -20,13 +20,13 @@ namespace Fogvale
         }
         // Population per sortie, training commitments before each tech step,
         // recurring mixed force after reaching this doctrine's preferred tier.
-        static readonly Plan[] Plans={
-            new Plan(12,new[]{8,2},"apc","lancer","special","lancer","rifle"),
-            new Plan(10,new[]{10,8},"rifle","special","lancer","rifle","special","lancer"),
-            new Plan(10,new[]{8,3},"special","lancer","special","rifle","apc"),
-            new Plan(12,new[]{8,3},"lancer","escort","apc","rifle","lancer"),
-            new Plan(13,new[]{8,2,2},"tank","lancer","special","apc","rifle"),
-            new Plan(12,new[]{8,2,1,1},"bomber","fighter","lancer","special")
+        static readonly IReadOnlyDictionary<Doctrine,Plan> Plans=new Dictionary<Doctrine,Plan>{
+            [Doctrine.Economy]=new Plan(12,new[]{8,2},"apc","lancer","special","lancer","rifle"),
+            [Doctrine.Rush]=new Plan(10,new[]{10,8},"rifle","special","lancer","rifle","special","lancer"),
+            [Doctrine.Recon]=new Plan(10,new[]{8,3},"special","lancer","special","rifle","apc"),
+            [Doctrine.Engineering]=new Plan(12,new[]{8,3},"lancer","escort","apc","rifle","lancer"),
+            [Doctrine.Armor]=new Plan(13,new[]{8,2,2},"tank","lancer","special","apc","rifle"),
+            [Doctrine.Air]=new Plan(12,new[]{8,2,1,1},"bomber","fighter","lancer","special")
         };
         const double Interval=2;
         public readonly int Side;
@@ -68,7 +68,7 @@ namespace Fogvale
 
         public TrialCommander(Army army,int side,Doctrine route):this(new FactionOrders(army,side),route){}
         public TrialCommander(FactionOrders issuer,Doctrine route){
-            orders=issuer;team=issuer.View;Side=team.Side;Route=route;plan=Plans[(int)route];
+            orders=issuer;team=issuer.View;Side=team.Side;Route=route;plan=Plans[route];
             home=team.Get(Facility.Command).At;
             // Public resource locations carry no ownership metadata. Do not use
             // generator order, spawn sites, survey roads or other teams' data.

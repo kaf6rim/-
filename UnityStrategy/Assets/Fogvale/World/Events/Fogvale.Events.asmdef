@@ -1,0 +1,10 @@
+{
+  "name": "Fogvale.Events",
+  "rootNamespace": "Fogvale",
+  "references": [
+    "Fogvale.Contracts",
+    "Fogvale.Entities"
+  ],
+  "noEngineReferences": true,
+  "autoReferenced": false
+}

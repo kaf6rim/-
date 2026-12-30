@@ -2,32 +2,41 @@
   "domains": {
     "terrain": [
       "UnityStrategy/Assets/Fogvale/World/Terrain/",
-      "UnityStrategy/Assets/Fogvale/World/Generation/"
+      "UnityStrategy/Assets/Fogvale/World/Generation/",
+      "UnityStrategy/Assets/Fogvale/World/Environment/",
+      "tools/parallel/tests/terrain/"
     ],
     "navigation": [
-      "UnityStrategy/Assets/Fogvale/World/Navigation/"
+      "UnityStrategy/Assets/Fogvale/World/Navigation/",
+      "UnityStrategy/Assets/Fogvale/World/Movement/",
+      "tools/parallel/tests/navigation/"
     ],
     "construction": [
-      "UnityStrategy/Assets/Fogvale/World/Construction/"
+      "UnityStrategy/Assets/Fogvale/World/Construction/",
+      "tools/parallel/tests/construction/"
     ],
     "combat": [
-      "UnityStrategy/Assets/Fogvale/World/Combat/"
+      "UnityStrategy/Assets/Fogvale/World/Combat/",
+      "tools/parallel/tests/combat/"
     ],
     "economy": [
-      "UnityStrategy/Assets/Fogvale/World/Economy/"
+      "UnityStrategy/Assets/Fogvale/World/Economy/",
+      "tools/parallel/tests/economy/"
     ],
     "ai": [
-      "UnityStrategy/Assets/Fogvale/World/AI/"
+      "UnityStrategy/Assets/Fogvale/World/AI/",
+      "tools/parallel/ai/Isolation.cs",
+      "tools/parallel/tests/ai/"
     ],
     "presentation": [
       "UnityStrategy/Assets/Fogvale/View/Presentation/",
-      "UnityStrategy/Assets/Fogvale/World/Meshing/"
+      "UnityStrategy/Assets/Fogvale/World/Meshing/",
+      "tools/parallel/tests/presentation/"
     ],
     "ui": [
       "UnityStrategy/Assets/Fogvale/View/UI/",
       "UnityStrategy/Assets/Fogvale/Testing/ArtProof.cs",
       "UnityStrategy/Assets/Fogvale/Testing/BalanceProfile.cs",
-      "UnityStrategy/Assets/Fogvale/Testing/CommandCheck.cs",
       "UnityStrategy/Assets/Fogvale/Testing/FeedbackCheck.cs",
       "UnityStrategy/Assets/Fogvale/Testing/FieldCheck.cs",
       "UnityStrategy/Assets/Fogvale/Testing/FieldOrders.cs",
@@ -41,13 +50,15 @@
       "UnityStrategy/Assets/Fogvale/Testing/UnitCheck.cs",
       "UnityStrategy/Assets/Fogvale/Testing/WindowInput.cs",
       "UnityStrategy/Assets/Fogvale/Testing/WorksCheck.cs",
-      "UnityStrategy/Assets/Fogvale/Testing/WorksRange.cs"
+      "tools/parallel/tests/ui/"
     ],
     "tools": [
       "tools/governance/",
       "tools/unity/strategy/",
-      "tools/parallel/",
-      "docs/architecture/CURRENT.md"
+      "docs/architecture/CURRENT.md",
+      "tools/parallel/scope_test.py",
+      "tools/parallel/api/ApiLock.cs",
+      "tools/parallel/tests/tools/"
     ]
   },
   "protected": [
@@ -60,6 +71,10 @@
     "tools/parallel/owners.json",
     "tools/parallel/IdTests.cs",
     "tools/governance/layers.json",
-    "tools/governance/review.py"
+    "tools/governance/review.py",
+    "tools/parallel/api/public.lock",
+    "UnityStrategy/Assets/Fogvale/World/Combat/Field.cs",
+    "UnityStrategy/Assets/Fogvale/View/UI/AssemblyAccess.cs",
+    "UnityStrategy/Assets/Fogvale/World/Environment/LandscapeInputs.cs"
   ]
 }

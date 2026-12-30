@@ -4,7 +4,8 @@
   "references": [
     "Fogvale.Contracts",
     "Fogvale.Rules",
-    "Fogvale.Entities"
+    "Fogvale.Entities",
+    "Fogvale.Events"
   ],
   "noEngineReferences": true,
   "autoReferenced": false

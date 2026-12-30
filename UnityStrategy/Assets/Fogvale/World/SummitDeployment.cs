@@ -15,7 +15,7 @@ namespace Fogvale
                 var type=Array.Find(Roster.All,u=>u.Key==start.key);
                 Spawn(type,new Place(start.x,World.Top(start.x,start.z),start.z),plan.heading);
             }
-            Scene=new Landscape(this);
+            Scene=CreateLandscape();
         }
     }
 }

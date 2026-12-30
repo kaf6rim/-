@@ -16,7 +16,13 @@ namespace Fogvale
         public void Cancel(OrderContext actor,int id)=>match.Journal.Begin(match,actor,"cancelProject",job:id);
         public void End(int side,bool ok,string reason)=>match.Journal.End(side,ok,reason);
         public void Ore(int side,int delta,string reason,int job,string key)=>match.Journal.Ore(match,side,delta,reason,job:job,key:key);
-        public void Job(Project job)=>match.Journal.Job(job);
+        public void Job(Project p){
+            var log=match.Journal;
+            log.Emit("project",p.Side,"job",p.Id,"key",p.Plan.Kind.ToString(),"state",p.State.ToString(),
+                "reason",p.Reason,"steps",p.Plan.Actions.Count,"done",p.Completed,"cost",p.Plan.Cost,
+                "spent",p.Spent,"work",p.Plan.Work,"worked",p.Worked,"grade",p.Plan.Grade.ToString(),
+                "material",p.Plan.Material.ToString(),"crew",p.Crew,"order",log.CurrentOrder,"shot",log.Shot);
+        }
         public void Emit(string kind,int side,params object[] fields)=>match.Journal.Emit(kind,side,fields);
         public void Request(OrderContext actor,ProjectRequest r,string action)
         {

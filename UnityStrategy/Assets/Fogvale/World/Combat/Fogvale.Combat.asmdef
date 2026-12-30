@@ -6,7 +6,8 @@
     "Fogvale.Rules",
     "Fogvale.Terrain",
     "Fogvale.Navigation",
-    "Fogvale.Entities"
+    "Fogvale.Entities",
+    "Fogvale.Events"
   ],
   "noEngineReferences": true,
   "autoReferenced": false

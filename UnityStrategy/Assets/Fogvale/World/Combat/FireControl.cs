@@ -168,11 +168,11 @@ namespace Fogvale
             return damage;
         }
         public static double Net(Fire type,double raw,Contact t)=>raw*(t.P!=null?
-            (type==Fire.AP?1:TrialRules.StructureDamageMultiplier):TrialRules.Hit[(int)type-1,(int)t.U.Type.Armor]);
+            (type==Fire.AP?1:TrialRules.StructureDamageMultiplier):TrialRules.DamageFactor(type,t.U.Type.Armor));
         void ReportDamage(Contact t,Fire type,double raw,int damage,int before,int after){
             if(Journal==null)return;
             affected++;
-            if(resolving!=null&&t.RefId==resolving.Target.RefId)intendedHit=true;
+            if(resolving!=null&&t.Identity==resolving.Target.Identity)intendedHit=true;
             Journal.Emit("damage",t.Side,"shot",Journal.Shot,"source",resolving?.Source.RefId??0,"target",t.RefId,
                 "at",t.At,"weapon",type.ToString(),"raw",raw,"damage",damage,"loss",before-after,"hp",after);
         }

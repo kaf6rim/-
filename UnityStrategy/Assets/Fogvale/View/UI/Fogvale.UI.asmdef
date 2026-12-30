@@ -20,7 +20,10 @@
     "Unity.Collections",
     "Unity.InputSystem",
     "Unity.RenderPipelines.Core.Runtime",
-    "Unity.RenderPipelines.Universal.Runtime"
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Fogvale.Environment",
+    "Fogvale.Perception",
+    "Fogvale.Events"
   ],
   "autoReferenced": false
 }

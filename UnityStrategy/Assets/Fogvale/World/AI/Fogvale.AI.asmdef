@@ -6,10 +6,7 @@
     "Fogvale.Rules",
     "Fogvale.World",
     "Fogvale.Construction",
-    "Fogvale.Terrain",
-    "Fogvale.Entities",
-    "Fogvale.Economy",
-    "Fogvale.Navigation"
+    "Fogvale.Entities"
   ],
   "noEngineReferences": true,
   "autoReferenced": false

@@ -12,6 +12,7 @@ from assemblies import ROOT, FOGVALE, discover, load, require
 
 STRATEGY = ROOT/"tools/unity/strategy"
 RUN = {
+    "Isolation":"System.Console.WriteLine(Isolation.Run());",
     "Contracts":"Contracts.Run(args[0]);", "Crisis":"Crisis.Run(args[0]);",
     "Duels":"Duels.Run(args[0]);", "MapChecks":"MapChecks.Run(args[0],bool.Parse(args[1]));",
     "IdTests":"IdTests.Run();",
@@ -29,17 +30,31 @@ def digest(files):
             for p in sorted(set(files))}
 
 
-def build(editor, dest, test, options):
+def build(editor, dest, test, options, module=None, domain=None):
     sdk = editor/"Data/DotNetSdk"
     dotnet = sdk/"dotnet.exe"
     compiler = sorted((sdk/"sdk").glob("*/Roslyn/bincore/csc.dll"))[-1]
     runtime = load(compiler.with_name("csc.runtimeconfig.json"))["runtimeOptions"]
     pack = sorted((sdk/"packs/Microsoft.NETCore.App.Ref").glob("*/ref/"+runtime["tfm"]))[-1]
     order = [unit for unit in discover() if unit["role"]=="simulation"]
+    if module:
+        names = {"Fogvale."+module}
+        for unit in reversed(order):
+            if unit["name"] in names:
+                names.update(unit["references"])
+        order = [u for u in order if u["name"] in names]
+        require(len(names)==len(order), "Unknown engine-free module")
+        if domain:
+            test = module+"Checks"
     libraries = {}
     fixtures = []
     if test:
         program = (ROOT/"tools/parallel" if test=="IdTests" else STRATEGY)/(test+".cs")
+        if test=="Isolation":
+            program=ROOT/"tools/parallel/ai/Isolation.cs"
+        if domain:
+            require(domain in load(ROOT/"tools/parallel/owners.json")["domains"],"Unknown domain")
+            program=ROOT/"tools/parallel/tests"/domain/(module+"Checks.cs")
         fixtures.append(program)
         if test in FIXTURE:
             fixtures.append(STRATEGY/FIXTURE[test])
@@ -62,7 +77,7 @@ def build(editor, dest, test, options):
             return target
 
         # Friend access is granted only to this runner, never to game layers.
-        if test:
+        if test and not domain:
             friend = scratch/"TestFriend.cs"
             friend.write_text(f'[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("{test}")]',
                               encoding="utf8")
@@ -70,7 +85,7 @@ def build(editor, dest, test, options):
             name = unit["name"]
             files = [ROOT/FOGVALE/p for p in unit["files"]]
             defines = []
-            if test:
+            if test and not domain:
                 files.append(friend)
             if name=="Fogvale.World" and test in FIXTURE:
                 files.append(STRATEGY/FIXTURE[test])
@@ -108,7 +123,10 @@ def main():
     parser.add_argument("--test",choices=[*RUN,"Travel","League"])
     parser.add_argument("--check",action="store_true")
     parser.add_argument("--sweep",action="store_true")
+    parser.add_argument("--module",help="Compile this simulation layer and its direct/transitive prerequisites")
+    parser.add_argument("--domain",help="Run a public API test for the selected module")
     a=parser.parse_args()
+    require(not (a.module and a.test) and (not a.domain or a.module), "Conflicting probe options")
     if a.test=="DesignTables":
         target=ROOT/"docs/design/PARAMETERS.md"
         with tempfile.TemporaryDirectory(prefix="fogvale-tables-") as directory:
@@ -130,7 +148,7 @@ def main():
     opts=[dest]
     if a.test=="MapChecks":
         opts.append(str(a.sweep))
-    build(a.editor,dest,a.test,opts)
+    build(a.editor,dest,a.test,opts,a.module,a.domain)
 
 
 if __name__=="__main__":

@@ -1,0 +1,12 @@
+{
+  "name": "Fogvale.Perception",
+  "rootNamespace": "Fogvale",
+  "references": [
+    "Fogvale.Contracts",
+    "Fogvale.Terrain",
+    "Fogvale.Entities",
+    "Fogvale.Rules"
+  ],
+  "noEngineReferences": true,
+  "autoReferenced": false
+}

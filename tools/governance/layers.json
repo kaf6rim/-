@@ -8,9 +8,13 @@
     "Economy",
     "Editor",
     "Entities",
+    "Environment",
+    "Events",
     "Generation",
     "Meshing",
+    "Movement",
     "Navigation",
+    "Perception",
     "Presentation",
     "Probes",
     "Recording",
@@ -25,10 +29,7 @@
       "Rules",
       "World",
       "Construction",
-      "Terrain",
-      "Entities",
-      "Economy",
-      "Navigation"
+      "Entities"
     ],
     "Client": [
       "World",
@@ -46,26 +47,35 @@
       "Combat",
       "Presentation",
       "UI",
-      "Probes"
+      "Probes",
+      "Environment",
+      "Perception",
+      "Events"
     ],
     "Combat": [
       "Contracts",
       "Rules",
       "Terrain",
       "Navigation",
-      "Entities"
+      "Entities",
+      "Events"
     ],
     "Construction": [
       "Contracts",
       "Rules",
       "Terrain",
-      "Entities"
+      "Entities",
+      "Navigation",
+      "Movement",
+      "Events",
+      "Economy"
     ],
     "Contracts": [],
     "Economy": [
       "Contracts",
       "Rules",
-      "Entities"
+      "Entities",
+      "Events"
     ],
     "Editor": [
       "World",
@@ -83,12 +93,28 @@
       "AI",
       "Combat",
       "Presentation",
-      "UI"
+      "UI",
+      "Environment",
+      "Perception",
+      "Events"
     ],
     "Entities": [
       "Contracts",
       "Rules",
       "Navigation"
+    ],
+    "Environment": [
+      "Contracts",
+      "Terrain",
+      "Navigation",
+      "Rules",
+      "Entities",
+      "Generation",
+      "Construction"
+    ],
+    "Events": [
+      "Contracts",
+      "Entities"
     ],
     "Generation": [
       "Contracts",
@@ -100,10 +126,23 @@
       "Contracts",
       "Terrain"
     ],
+    "Movement": [
+      "Contracts",
+      "Rules",
+      "Terrain",
+      "Navigation",
+      "Entities"
+    ],
     "Navigation": [
       "Contracts",
       "Rules",
       "Terrain"
+    ],
+    "Perception": [
+      "Contracts",
+      "Terrain",
+      "Entities",
+      "Rules"
     ],
     "Presentation": [
       "Contracts",
@@ -116,7 +155,10 @@
       "Economy",
       "Combat",
       "Meshing",
-      "World"
+      "World",
+      "Environment",
+      "Perception",
+      "Events"
     ],
     "Probes": [
       "Contracts",
@@ -133,7 +175,10 @@
       "AI",
       "Recording",
       "Presentation",
-      "UI"
+      "UI",
+      "Environment",
+      "Perception",
+      "Events"
     ],
     "Recording": [
       "Contracts",
@@ -144,7 +189,10 @@
       "World",
       "Entities",
       "Economy",
-      "Combat"
+      "Combat",
+      "Environment",
+      "Perception",
+      "Events"
     ],
     "Rules": [
       "Contracts"
@@ -166,7 +214,10 @@
       "World",
       "AI",
       "Recording",
-      "Presentation"
+      "Presentation",
+      "Environment",
+      "Perception",
+      "Events"
     ],
     "World": [
       "Contracts",
@@ -177,12 +228,16 @@
       "Construction",
       "Entities",
       "Economy",
-      "Combat"
+      "Combat",
+      "Movement",
+      "Environment",
+      "Perception",
+      "Events"
     ]
   },
   "domains": {
     "Contracts": "Core",
-    "Rules": "Economy",
+    "Rules": "Rules",
     "Terrain": "Terrain",
     "Navigation": "Navigation",
     "Generation": "World",
@@ -192,48 +247,26 @@
     "Combat": "Combat",
     "AI": "AI",
     "Recording": "Tools",
-    "Meshing": "Presentation"
+    "Meshing": "Presentation",
+    "Events": "Events",
+    "Movement": "Movement",
+    "Environment": "World",
+    "Perception": "Perception"
   },
   "files": {
-    "World": [
-      "Aftermath",
-      "FieldTerrain",
-      "Landscape",
-      "ValleyCrossings"
-    ],
     "Simulation": [
-      "Engagement",
-      "Recon",
-      "CommandPorts",
+      "Army",
       "CampDeployment",
       "CombatOrders",
+      "CommandPorts",
+      "Engagement",
       "FactionOrders",
       "FactionView",
+      "Logistics",
+      "MapOrders",
+      "Signals",
       "SummitDeployment",
-      "WorkSession",
-      "MapOrders"
-    ],
-    "Navigation": [
-      "Army",
-      "Flight"
-    ],
-    "Entities": [
-      "Garrison",
-      "Logistics"
-    ],
-    "Combat": [
-      "Feedback"
-    ],
-    "Construction": [
-      "Foundations",
-      "Workforce",
-      "WorkInterrupt"
-    ],
-    "Presentation": [
-      "ReconTerrain"
-    ],
-    "Tools": [
-      "ActionJournal"
+      "WorkSession"
     ]
   }
 }

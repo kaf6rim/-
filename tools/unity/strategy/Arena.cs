@@ -12,10 +12,12 @@ namespace Fogvale {
             if(economy){
                 var a=new CampPlan.Site(-63,9,true,1,1,0,0,0);
                 var b=new CampPlan.Site(63,9,false,-1,1,0,0,0);
-                w=new VoxelWorld(size,512,cells,camps:new CampPlan(a,b,Array.Empty<(int,int)>(),0,0));
 #if STRATEGY
+                w=new VoxelWorld(size,512,cells,camps:new CampPlan(a,b,Array.Empty<(int,int)>(),0,0));
                 w.Camps.Mines.Add(new Place(-69,0,-13));w.Camps.Mines.Add(new Place(69,0,-13));
                 w.Camps.Mines.Add(new Place(-23,0,-15));w.Camps.Mines.Add(new Place(23,0,-15));
+#else
+                w=new VoxelWorld(size,512,cells,camps:new CampPlan(a,b,Array.Empty<(int,int)>(),0,0));
 #endif
             }
             var army=new Army(w);

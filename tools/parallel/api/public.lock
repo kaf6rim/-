@@ -1,0 +1,1613 @@
+Fogvale.AI	@assembly
+Fogvale.AI	@ref Fogvale.Construction
+Fogvale.AI	@ref Fogvale.Contracts
+Fogvale.AI	@ref Fogvale.Entities
+Fogvale.AI	@ref Fogvale.Rules
+Fogvale.AI	@ref Fogvale.World
+Fogvale.AI	Fogvale.TrialCommander.Situation.Counterattack = 4
+Fogvale.AI	Fogvale.TrialCommander.Situation.Development = 0
+Fogvale.AI	Fogvale.TrialCommander.Situation.Endgame = 6
+Fogvale.AI	Fogvale.TrialCommander.Situation.Recovery = 5
+Fogvale.AI	Fogvale.TrialCommander.Situation.Shortage = 1
+Fogvale.AI	Fogvale.TrialCommander.Situation.Threat = 2
+Fogvale.AI	Fogvale.TrialCommander.Situation.UnderAttack = 3
+Fogvale.AI	public Fogvale.TrialCommander.Situation Fogvale.TrialCommander.State { get; private set; }
+Fogvale.AI	public Fogvale.TrialCommander.TrialCommander(Fogvale.Army army, int side, Fogvale.Doctrine route)
+Fogvale.AI	public Fogvale.TrialCommander.TrialCommander(Fogvale.FactionOrders issuer, Fogvale.Doctrine route)
+Fogvale.AI	public System.Action<string> Fogvale.TrialCommander.Log
+Fogvale.AI	public double Fogvale.TrialCommander.FirstHeadquarters { get; private set; }
+Fogvale.AI	public double Fogvale.TrialCommander.FirstScout
+Fogvale.AI	public double Fogvale.TrialCommander.FirstSortie
+Fogvale.AI	public double Fogvale.TrialCommander.LastAction { get; private set; }
+Fogvale.AI	public enum Fogvale.TrialCommander.Situation : int
+Fogvale.AI	public int Fogvale.TrialCommander.AirResponses
+Fogvale.AI	public int Fogvale.TrialCommander.Attacks
+Fogvale.AI	public int Fogvale.TrialCommander.Builds
+Fogvale.AI	public int Fogvale.TrialCommander.Claims
+Fogvale.AI	public int Fogvale.TrialCommander.Commands
+Fogvale.AI	public int Fogvale.TrialCommander.Decisions
+Fogvale.AI	public int Fogvale.TrialCommander.DefenceOrders
+Fogvale.AI	public int Fogvale.TrialCommander.FirstContactSide { get; private set; }
+Fogvale.AI	public int Fogvale.TrialCommander.KnownHeadquarters { get; private set; }
+Fogvale.AI	public int Fogvale.TrialCommander.Projects
+Fogvale.AI	public int Fogvale.TrialCommander.Rebuilds
+Fogvale.AI	public int Fogvale.TrialCommander.Recalls
+Fogvale.AI	public int Fogvale.TrialCommander.Reroutes
+Fogvale.AI	public int Fogvale.TrialCommander.Retreats
+Fogvale.AI	public int Fogvale.TrialCommander.Scouts
+Fogvale.AI	public int Fogvale.TrialCommander.Sorties
+Fogvale.AI	public int Fogvale.TrialCommander.Trains
+Fogvale.AI	public int Fogvale.TrialCommander.Upgrades
+Fogvale.AI	public long Fogvale.TrialCommander.DecisionTicks
+Fogvale.AI	public readonly Fogvale.Doctrine Fogvale.TrialCommander.Route
+Fogvale.AI	public readonly int Fogvale.TrialCommander.Side
+Fogvale.AI	public sealed class Fogvale.TrialCommander
+Fogvale.AI	public void Fogvale.TrialCommander.Tick()
+Fogvale.Client	@assembly
+Fogvale.Client	@ref Fogvale.AI
+Fogvale.Client	@ref Fogvale.Combat
+Fogvale.Client	@ref Fogvale.Construction
+Fogvale.Client	@ref Fogvale.Contracts
+Fogvale.Client	@ref Fogvale.Economy
+Fogvale.Client	@ref Fogvale.Entities
+Fogvale.Client	@ref Fogvale.Environment
+Fogvale.Client	@ref Fogvale.Events
+Fogvale.Client	@ref Fogvale.Generation
+Fogvale.Client	@ref Fogvale.Meshing
+Fogvale.Client	@ref Fogvale.Navigation
+Fogvale.Client	@ref Fogvale.Perception
+Fogvale.Client	@ref Fogvale.Presentation
+Fogvale.Client	@ref Fogvale.Probes
+Fogvale.Client	@ref Fogvale.Recording
+Fogvale.Client	@ref Fogvale.Rules
+Fogvale.Client	@ref Fogvale.Terrain
+Fogvale.Client	@ref Fogvale.UI
+Fogvale.Client	@ref Fogvale.World
+Fogvale.Client	@ref Unity.Burst
+Fogvale.Client	@ref Unity.Collections
+Fogvale.Client	@ref Unity.InputSystem
+Fogvale.Client	@ref Unity.RenderPipelines.Core.Runtime
+Fogvale.Client	@ref Unity.RenderPipelines.Universal.Runtime
+Fogvale.Client	public Fogvale.Army Fogvale.FogvaleGame.Troops { get; }
+Fogvale.Client	public Fogvale.ChunkView Fogvale.FogvaleGame.View { get; }
+Fogvale.Client	public Fogvale.Construction Fogvale.FogvaleGame.Works { get; }
+Fogvale.Client	public Fogvale.FogvaleGame.FogvaleGame()
+Fogvale.Client	public Fogvale.MapCamera Fogvale.FogvaleGame.Rig { get; }
+Fogvale.Client	public Fogvale.VoxelWorld Fogvale.FogvaleGame.World { get; }
+Fogvale.Client	public int Fogvale.FogvaleGame.Paint(UnityEngine.Vector3Int cell, bool add, int radius)
+Fogvale.Client	public sealed class Fogvale.FogvaleGame : UnityEngine.MonoBehaviour
+Fogvale.Client	public static int Fogvale.FogvaleGame.Detail { get; }
+Fogvale.Combat	#if BALANCE + void Fogvale.ICombatField.ImpactMetrics(Fogvale.Contact t, int damage)
+Fogvale.Combat	#if BALANCE + void Fogvale.ICombatField.Shot()
+Fogvale.Combat	@assembly
+Fogvale.Combat	@ref Fogvale.Contracts
+Fogvale.Combat	@ref Fogvale.Entities
+Fogvale.Combat	@ref Fogvale.Events
+Fogvale.Combat	@ref Fogvale.Navigation
+Fogvale.Combat	@ref Fogvale.Rules
+Fogvale.Combat	@ref Fogvale.Terrain
+Fogvale.Combat	Fogvale.ICombatLog Fogvale.ICombatField.Log { get; }
+Fogvale.Combat	Fogvale.IWorkInterrupt Fogvale.ICombatField.Interrupt { get; }
+Fogvale.Combat	System.Collections.Generic.IReadOnlyList<Fogvale.Post> Fogvale.ICombatField.Posts { get; }
+Fogvale.Combat	System.Collections.Generic.IReadOnlyList<Fogvale.Post> Fogvale.ICombatField.Sites(int side)
+Fogvale.Combat	System.Collections.Generic.IReadOnlyList<Fogvale.Unit> Fogvale.ICombatField.Units { get; }
+Fogvale.Combat	bool Fogvale.ICombatField.MoveInternal(Fogvale.Unit unit, Fogvale.Place goal)
+Fogvale.Combat	bool Fogvale.ICombatField.Protected(int x, int z)
+Fogvale.Combat	bool Fogvale.ICombatField.StopInternal(Fogvale.Unit unit)
+Fogvale.Combat	bool Fogvale.ICombatField.Visible(int side, int x, int z)
+Fogvale.Combat	int Fogvale.ICombatField.Sides { get; }
+Fogvale.Combat	public Fogvale.Contact Fogvale.Round.Source
+Fogvale.Combat	public Fogvale.Contact Fogvale.Round.Target
+Fogvale.Combat	public Fogvale.Fire Fogvale.Round.Type
+Fogvale.Combat	public Fogvale.FireControl.FireControl(Fogvale.ICombatField field, Fogvale.Passage map)
+Fogvale.Combat	public Fogvale.Place Fogvale.Round.From
+Fogvale.Combat	public Fogvale.Place Fogvale.Round.To
+Fogvale.Combat	public Fogvale.Round.Round()
+Fogvale.Combat	public bool Fogvale.FireControl.Seen(int side, Fogvale.Contact t)
+Fogvale.Combat	public bool Fogvale.Round.Air
+Fogvale.Combat	public double Fogvale.Round.Damage
+Fogvale.Combat	public double Fogvale.Round.Radius
+Fogvale.Combat	public double Fogvale.Round.Time
+Fogvale.Combat	public double Fogvale.Round.Total
+Fogvale.Combat	public interface Fogvale.ICombatField
+Fogvale.Combat	public long Fogvale.Round.ShotId
+Fogvale.Combat	public readonly System.Collections.Generic.List<Fogvale.Round> Fogvale.FireControl.Rounds
+Fogvale.Combat	public sealed class Fogvale.FireControl
+Fogvale.Combat	public sealed class Fogvale.Round
+Fogvale.Combat	public static double Fogvale.FireControl.Net(Fogvale.Fire type, double raw, Fogvale.Contact t)
+Fogvale.Combat	public void Fogvale.FireControl.Bomb(Fogvale.Place point, double damage, double radius)
+Fogvale.Combat	public void Fogvale.FireControl.Fight(double dt)
+Fogvale.Combat	public void Fogvale.FireControl.Hit(Fogvale.Contact t, Fogvale.Fire type, double raw, bool air)
+Fogvale.Combat	public void Fogvale.FireControl.Pursue(Fogvale.Unit u, Fogvale.Contact t)
+Fogvale.Combat	void Fogvale.ICombatField.AirHit(int side)
+Fogvale.Combat	void Fogvale.ICombatField.Destroyed(Fogvale.Post post)
+Fogvale.Combat	void Fogvale.ICombatField.Destroyed(Fogvale.Unit unit)
+Fogvale.Combat	void Fogvale.ICombatField.Explosion(Fogvale.Place at, float radius)
+Fogvale.Combat	void Fogvale.ICombatField.Impact(Fogvale.Place at, Fogvale.Block material)
+Fogvale.Construction	@assembly
+Fogvale.Construction	@ref Fogvale.Contracts
+Fogvale.Construction	@ref Fogvale.Economy
+Fogvale.Construction	@ref Fogvale.Entities
+Fogvale.Construction	@ref Fogvale.Events
+Fogvale.Construction	@ref Fogvale.Movement
+Fogvale.Construction	@ref Fogvale.Navigation
+Fogvale.Construction	@ref Fogvale.Rules
+Fogvale.Construction	@ref Fogvale.Terrain
+Fogvale.Construction	Fogvale.IWorkLog Fogvale.IWorkSession.Log { get; }
+Fogvale.Construction	Fogvale.Post Fogvale.IBuildingHost.Register(int side, Fogvale.Compound site)
+Fogvale.Construction	Fogvale.Project Fogvale.ICrewOrders.Create(Fogvale.OrderContext actor, Fogvale.ProjectRequest request, Fogvale.ProjectPlan approved)
+Fogvale.Construction	Fogvale.ProjectPlan Fogvale.ICrewOrders.Preview(Fogvale.OrderContext actor, Fogvale.ProjectRequest request)
+Fogvale.Construction	Fogvale.ProjectState.Blocked = 3
+Fogvale.Construction	Fogvale.ProjectState.Cancelled = 5
+Fogvale.Construction	Fogvale.ProjectState.Completed = 4
+Fogvale.Construction	Fogvale.ProjectState.Enroute = 0
+Fogvale.Construction	Fogvale.ProjectState.Failed = 6
+Fogvale.Construction	Fogvale.ProjectState.WaitingClear = 2
+Fogvale.Construction	Fogvale.ProjectState.Working = 1
+Fogvale.Construction	System.Collections.Generic.IReadOnlyList<Fogvale.Unit> Fogvale.IBuildingHost.Units { get; }
+Fogvale.Construction	bool Fogvale.IBuildingHost.Move(Fogvale.OrderContext actor, Fogvale.Unit unit, Fogvale.Place goal)
+Fogvale.Construction	bool Fogvale.IBuildingHost.Protected(int x, int z)
+Fogvale.Construction	bool Fogvale.IBuildingHost.Visible(int side, int x, int z)
+Fogvale.Construction	bool Fogvale.ICrewOrders.Cancel(Fogvale.OrderContext actor, int id)
+Fogvale.Construction	bool Fogvale.IWorkSession.CanIssue(Fogvale.OrderContext actor)
+Fogvale.Construction	bool Fogvale.IWorkSession.Visible(int side, int x, int z)
+Fogvale.Construction	bool Fogvale.IWorkforce.Protected(int x, int z)
+Fogvale.Construction	bool Fogvale.IWorkforce.Reachable(Fogvale.OrderContext actor, Fogvale.ProjectPlan plan)
+Fogvale.Construction	bool Fogvale.IWorkforce.Reserve(Fogvale.OrderContext actor, int jobId, Fogvale.ProjectPlan plan, int count)
+Fogvale.Construction	bool Fogvale.IWorkforce.WaitForClearance(int jobId, Fogvale.Operation action)
+Fogvale.Construction	double Fogvale.IBuildingHost.RememberedHeight(int side, int x, int z)
+Fogvale.Construction	double Fogvale.IWorkforce.ArrivedRate(int jobId, Fogvale.Operation action)
+Fogvale.Construction	int Fogvale.IWorkSession.Balance(int side)
+Fogvale.Construction	int Fogvale.IWorkSession.Result { get; }
+Fogvale.Construction	int Fogvale.IWorkforce.Available(Fogvale.OrderContext actor, Fogvale.ProjectPlan plan)
+Fogvale.Construction	public Fogvale.Barrier Fogvale.Foundation.Lot
+Fogvale.Construction	public Fogvale.BuildingWorks.BuildingWorks(Fogvale.IBuildingHost host, Fogvale.Force[] teams, Fogvale.Construction works, Fogvale.Passage map)
+Fogvale.Construction	public Fogvale.Construction.Construction(Fogvale.VoxelWorld map, Fogvale.IWorkforce workers, int ore = 3200, System.Func<Fogvale.OrderContext> player = null)
+Fogvale.Construction	public Fogvale.Foundation Fogvale.BuildingWorks.PreviewBuild(Fogvale.OrderContext actor, Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.Post ruin = null)
+Fogvale.Construction	public Fogvale.Foundation.Foundation()
+Fogvale.Construction	public Fogvale.Grade Fogvale.ProjectRequest.Grade
+Fogvale.Construction	public Fogvale.Operation.Operation(Fogvale.GridPoint p, Fogvale.Piece old, Fogvale.Piece value, int cost, double work)
+Fogvale.Construction	public Fogvale.Piece Fogvale.Operation.Geometry { get; }
+Fogvale.Construction	public Fogvale.Project Fogvale.Construction.Create(Fogvale.OrderContext actor, Fogvale.ProjectRequest request, Fogvale.ProjectPlan approved)
+Fogvale.Construction	public Fogvale.Project Fogvale.Construction.Create(Fogvale.ProjectRequest request, Fogvale.ProjectPlan approved)
+Fogvale.Construction	public Fogvale.ProjectKind Fogvale.ProjectRequest.Kind
+Fogvale.Construction	public Fogvale.ProjectPlan Fogvale.Construction.Preview(Fogvale.OrderContext actor, Fogvale.ProjectRequest request)
+Fogvale.Construction	public Fogvale.ProjectPlan Fogvale.Construction.Preview(Fogvale.ProjectRequest request)
+Fogvale.Construction	public Fogvale.ProjectRequest.ProjectRequest()
+Fogvale.Construction	public Fogvale.ProjectState Fogvale.Project.State { get; internal set; }
+Fogvale.Construction	public Fogvale.Site Fogvale.ProjectRequest.End
+Fogvale.Construction	public Fogvale.Site Fogvale.ProjectRequest.Start
+Fogvale.Construction	public Fogvale.Site.Site()
+Fogvale.Construction	public Fogvale.Site.Site(int x, int z, double y = NaN)
+Fogvale.Construction	public Fogvale.Stock Fogvale.ProjectRequest.Material
+Fogvale.Construction	public Fogvale.WorkInterrupt.WorkInterrupt(Fogvale.Construction terrain, Fogvale.BuildingWorks sites, System.Func<int, Fogvale.Post> resolve)
+Fogvale.Construction	public Fogvale.Workforce.Workforce(System.Collections.Generic.List<Fogvale.Unit> units, Fogvale.Passage map, Fogvale.Movement movement, System.Func<Fogvale.Construction> orders, System.Func<Fogvale.OrderContext> player, System.Action<Fogvale.Unit, Fogvale.Place> assigned)
+Fogvale.Construction	public System.Collections.Generic.IReadOnlyList<Fogvale.Project> Fogvale.Construction.Jobs { get; }
+Fogvale.Construction	public System.Collections.Generic.IReadOnlyList<Fogvale.Site> Fogvale.ProjectRequest.Area
+Fogvale.Construction	public bool Fogvale.BuildingWorks.Build(Fogvale.OrderContext actor, Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.Post ruin = null)
+Fogvale.Construction	public bool Fogvale.BuildingWorks.Cancel(Fogvale.OrderContext actor, Fogvale.Post p)
+Fogvale.Construction	public bool Fogvale.BuildingWorks.Upgrade(Fogvale.OrderContext actor, Fogvale.Post p)
+Fogvale.Construction	public bool Fogvale.Construction.Cancel(Fogvale.OrderContext actor, int id)
+Fogvale.Construction	public bool Fogvale.Construction.Cancel(int id)
+Fogvale.Construction	public bool Fogvale.Operation.Done { get; internal set; }
+Fogvale.Construction	public bool Fogvale.Operation.Matches(Fogvale.Operation b)
+Fogvale.Construction	public bool Fogvale.Project.ExternalChange { get; internal set; }
+Fogvale.Construction	public bool Fogvale.Project.Terminal { get; }
+Fogvale.Construction	public bool Fogvale.ProjectPlan.Matches(Fogvale.ProjectPlan other)
+Fogvale.Construction	public bool Fogvale.ProjectPlan.Reachable { get; internal set; }
+Fogvale.Construction	public bool Fogvale.Workforce.NextAnchor(Fogvale.Unit u)
+Fogvale.Construction	public bool Fogvale.Workforce.Protected(int x, int z)
+Fogvale.Construction	public bool Fogvale.Workforce.Reachable(Fogvale.OrderContext actor, Fogvale.ProjectPlan plan)
+Fogvale.Construction	public bool Fogvale.Workforce.Reachable(Fogvale.ProjectPlan plan)
+Fogvale.Construction	public bool Fogvale.Workforce.Reserve(Fogvale.OrderContext actor, int id, Fogvale.ProjectPlan plan, int count)
+Fogvale.Construction	public bool Fogvale.Workforce.Reserve(int id, Fogvale.ProjectPlan plan, int count)
+Fogvale.Construction	public bool Fogvale.Workforce.WaitForClearance(int id, Fogvale.Operation op)
+Fogvale.Construction	public const double Fogvale.Engineering.DeckThickness = 0.25
+Fogvale.Construction	public const double Fogvale.Engineering.Freeboard = 0.5
+Fogvale.Construction	public const double Fogvale.Engineering.Tick = 0.05
+Fogvale.Construction	public const double Fogvale.Engineering.VehicleFactor = 2.5
+Fogvale.Construction	public const double Fogvale.Engineering.WorkerRate = 25
+Fogvale.Construction	public const int Fogvale.Engineering.Clearance = 4
+Fogvale.Construction	public const int Fogvale.Engineering.InitialOre = 3200
+Fogvale.Construction	public const int Fogvale.Engineering.MaxOperations = 2400
+Fogvale.Construction	public double Fogvale.Construction.Time { get; private set; }
+Fogvale.Construction	public double Fogvale.Foundation.Seconds
+Fogvale.Construction	public double Fogvale.Foundation.Work { get; }
+Fogvale.Construction	public double Fogvale.Operation.Progress { get; internal set; }
+Fogvale.Construction	public double Fogvale.Project.Progress { get; }
+Fogvale.Construction	public double Fogvale.Project.Worked { get; internal set; }
+Fogvale.Construction	public double Fogvale.Workforce.ArrivedRate(int id, Fogvale.Operation op)
+Fogvale.Construction	public double Fogvale.Workforce.EstimatedRate(Fogvale.ProjectPlan plan, int count)
+Fogvale.Construction	public enum Fogvale.ProjectState : int
+Fogvale.Construction	public event System.Action Fogvale.Construction.TickBegan
+Fogvale.Construction	public event System.Action Fogvale.Construction.TickEnded
+Fogvale.Construction	public event System.Action<Fogvale.Project, Fogvale.Operation> Fogvale.Construction.Applied
+Fogvale.Construction	public event System.Action<double> Fogvale.Construction.BeforeWork
+Fogvale.Construction	public int Fogvale.Construction.Ore { get; }
+Fogvale.Construction	public int Fogvale.Foundation.Cost
+Fogvale.Construction	public int Fogvale.Foundation.Extra { get; }
+Fogvale.Construction	public int Fogvale.Foundation.Fill { get; }
+Fogvale.Construction	public int Fogvale.Foundation.Relief
+Fogvale.Construction	public int Fogvale.Project.Completed { get; internal set; }
+Fogvale.Construction	public int Fogvale.Project.Side { get; internal set; }
+Fogvale.Construction	public int Fogvale.Project.Spent { get; internal set; }
+Fogvale.Construction	public int Fogvale.ProjectPlan.Available { get; internal set; }
+Fogvale.Construction	public int Fogvale.ProjectRequest.Crew
+Fogvale.Construction	public int Fogvale.ProjectRequest.Depth
+Fogvale.Construction	public int Fogvale.ProjectRequest.Thickness
+Fogvale.Construction	public int Fogvale.ProjectRequest.Width
+Fogvale.Construction	public int Fogvale.Workforce.Available(Fogvale.OrderContext actor, Fogvale.ProjectPlan plan)
+Fogvale.Construction	public int Fogvale.Workforce.Available(Fogvale.ProjectPlan plan)
+Fogvale.Construction	public interface Fogvale.IBuildingHost : Fogvale.IOrderIssuer
+Fogvale.Construction	public interface Fogvale.ICrewOrders
+Fogvale.Construction	public interface Fogvale.IWorkLog
+Fogvale.Construction	public interface Fogvale.IWorkSession
+Fogvale.Construction	public interface Fogvale.IWorkforce
+Fogvale.Construction	public readonly Fogvale.Grade Fogvale.ProjectPlan.Grade
+Fogvale.Construction	public readonly Fogvale.GridPoint Fogvale.Operation.Point
+Fogvale.Construction	public readonly Fogvale.Piece Fogvale.Operation.Expected
+Fogvale.Construction	public readonly Fogvale.Piece Fogvale.Operation.Value
+Fogvale.Construction	public readonly Fogvale.ProjectKind Fogvale.ProjectPlan.Kind
+Fogvale.Construction	public readonly Fogvale.ProjectPlan Fogvale.Project.Plan
+Fogvale.Construction	public readonly Fogvale.Stock Fogvale.ProjectPlan.Material
+Fogvale.Construction	public readonly System.Collections.Generic.IReadOnlyList<Fogvale.Operation> Fogvale.ProjectPlan.Actions
+Fogvale.Construction	public readonly System.Collections.Generic.List<(Fogvale.Unit u, Fogvale.Place goal)> Fogvale.Foundation.Crew
+Fogvale.Construction	public readonly System.Collections.Generic.List<Fogvale.GridPoint> Fogvale.Foundation.Steps
+Fogvale.Construction	public readonly double Fogvale.Operation.Work
+Fogvale.Construction	public readonly double Fogvale.Project.Created
+Fogvale.Construction	public readonly double Fogvale.ProjectPlan.Work
+Fogvale.Construction	public readonly double Fogvale.Site.Y
+Fogvale.Construction	public readonly int Fogvale.Operation.Cost
+Fogvale.Construction	public readonly int Fogvale.Project.Crew
+Fogvale.Construction	public readonly int Fogvale.Project.Id
+Fogvale.Construction	public readonly int Fogvale.ProjectPlan.Cost
+Fogvale.Construction	public readonly int Fogvale.ProjectPlan.Excavated
+Fogvale.Construction	public readonly int Fogvale.ProjectPlan.SupportSpan
+Fogvale.Construction	public readonly int Fogvale.ProjectPlan.Thickness
+Fogvale.Construction	public readonly int Fogvale.ProjectPlan.Width
+Fogvale.Construction	public readonly int Fogvale.Site.X
+Fogvale.Construction	public readonly int Fogvale.Site.Z
+Fogvale.Construction	public readonly string Fogvale.ProjectPlan.Warning
+Fogvale.Construction	public readonly struct Fogvale.Site
+Fogvale.Construction	public sealed class Fogvale.BuildingWorks
+Fogvale.Construction	public sealed class Fogvale.Construction : Fogvale.ICrewOrders
+Fogvale.Construction	public sealed class Fogvale.Foundation
+Fogvale.Construction	public sealed class Fogvale.Operation
+Fogvale.Construction	public sealed class Fogvale.Project
+Fogvale.Construction	public sealed class Fogvale.ProjectPlan
+Fogvale.Construction	public sealed class Fogvale.ProjectRequest
+Fogvale.Construction	public sealed class Fogvale.WorkInterrupt : Fogvale.IWorkInterrupt
+Fogvale.Construction	public sealed class Fogvale.Workforce : Fogvale.IWorkforce
+Fogvale.Construction	public static Fogvale.ProjectPlan Fogvale.Engineering.Plan(Fogvale.VoxelWorld w, Fogvale.ProjectRequest r, bool battle = false)
+Fogvale.Construction	public static bool Fogvale.Engineering.Dry(Fogvale.VoxelWorld w, Fogvale.Operation a)
+Fogvale.Construction	public static class Fogvale.Engineering
+Fogvale.Construction	public string Fogvale.Foundation.Error
+Fogvale.Construction	public string Fogvale.Project.Reason { get; internal set; }
+Fogvale.Construction	public string Fogvale.ProjectPlan.Reason { get; internal set; }
+Fogvale.Construction	public void Fogvale.BuildingWorks.AdvancePost(Fogvale.Post p, double dt)
+Fogvale.Construction	public void Fogvale.BuildingWorks.Finish(Fogvale.Post p, bool abort, bool refund)
+Fogvale.Construction	public void Fogvale.Construction.Bind(Fogvale.IWorkSession session)
+Fogvale.Construction	public void Fogvale.Construction.Blast(Fogvale.Place center, double radius, System.Collections.Generic.List<Fogvale.Unit> units)
+Fogvale.Construction	public void Fogvale.Construction.Declined(Fogvale.OrderContext actor, Fogvale.ProjectRequest request, string reason)
+Fogvale.Construction	public void Fogvale.Construction.Declined(Fogvale.ProjectRequest request, string reason)
+Fogvale.Construction	public void Fogvale.Construction.Fail(int id)
+Fogvale.Construction	public void Fogvale.Construction.Tick()
+Fogvale.Construction	public void Fogvale.WorkInterrupt.Interrupt(Fogvale.WorkId task)
+Fogvale.Construction	public void Fogvale.Workforce.Release(int id)
+Fogvale.Construction	void Fogvale.IBuildingHost.ReleaseOrder(Fogvale.Unit unit, string reason)
+Fogvale.Construction	void Fogvale.IWorkLog.Cancel(Fogvale.OrderContext actor, int id)
+Fogvale.Construction	void Fogvale.IWorkLog.Emit(string kind, int side, params object[] fields)
+Fogvale.Construction	void Fogvale.IWorkLog.End(int side, bool ok, string reason)
+Fogvale.Construction	void Fogvale.IWorkLog.Job(Fogvale.Project job)
+Fogvale.Construction	void Fogvale.IWorkLog.Ore(int side, int delta, string reason, int job, string key)
+Fogvale.Construction	void Fogvale.IWorkLog.Request(Fogvale.OrderContext actor, Fogvale.ProjectRequest request, string action)
+Fogvale.Construction	void Fogvale.IWorkSession.Credit(int side, int delta)
+Fogvale.Construction	void Fogvale.IWorkSession.Step(double seconds)
+Fogvale.Construction	void Fogvale.IWorkforce.Release(int jobId)
+Fogvale.Contracts	@assembly
+Fogvale.Contracts	Fogvale.Block.Air = 255
+Fogvale.Contracts	Fogvale.Block.Clay = 5
+Fogvale.Contracts	Fogvale.Block.CoarseDirt = 2
+Fogvale.Contracts	Fogvale.Block.Cobble = 13
+Fogvale.Contracts	Fogvale.Block.Dirt = 1
+Fogvale.Contracts	Fogvale.Block.Grass = 0
+Fogvale.Contracts	Fogvale.Block.Gravel = 7
+Fogvale.Contracts	Fogvale.Block.Iron = 14
+Fogvale.Contracts	Fogvale.Block.Moss = 4
+Fogvale.Contracts	Fogvale.Block.Path = 9
+Fogvale.Contracts	Fogvale.Block.Podzol = 3
+Fogvale.Contracts	Fogvale.Block.Sand = 6
+Fogvale.Contracts	Fogvale.Block.Stone = 8
+Fogvale.Contracts	Fogvale.Block.Wood = 12
+Fogvale.Contracts	Fogvale.Cover.Cornflower = 8
+Fogvale.Contracts	Fogvale.Cover.Daisy = 7
+Fogvale.Contracts	Fogvale.Cover.Dandelion = 5
+Fogvale.Contracts	Fogvale.Cover.Fern = 3
+Fogvale.Contracts	Fogvale.Cover.Litter = 4
+Fogvale.Contracts	Fogvale.Cover.None = 0
+Fogvale.Contracts	Fogvale.Cover.Poppy = 6
+Fogvale.Contracts	Fogvale.Cover.Short = 1
+Fogvale.Contracts	Fogvale.Cover.Tall = 2
+Fogvale.Contracts	Fogvale.Doctrine.Air = 5
+Fogvale.Contracts	Fogvale.Doctrine.Armor = 4
+Fogvale.Contracts	Fogvale.Doctrine.Economy = 0
+Fogvale.Contracts	Fogvale.Doctrine.Engineering = 3
+Fogvale.Contracts	Fogvale.Doctrine.Recon = 2
+Fogvale.Contracts	Fogvale.Doctrine.Rush = 1
+Fogvale.Contracts	Fogvale.EntityKind.Facility = 2
+Fogvale.Contracts	Fogvale.EntityKind.None = 0
+Fogvale.Contracts	Fogvale.EntityKind.Unit = 1
+Fogvale.Contracts	Fogvale.Facility.Arsenal = 2
+Fogvale.Contracts	Fogvale.Facility.Battery = 6
+Fogvale.Contracts	Fogvale.Facility.Command = 0
+Fogvale.Contracts	Fogvale.Facility.Depot = 4
+Fogvale.Contracts	Fogvale.Facility.Extractor = 3
+Fogvale.Contracts	Fogvale.Facility.Flak = 5
+Fogvale.Contracts	Fogvale.Facility.MachineGun = 8
+Fogvale.Contracts	Fogvale.Facility.Quarters = 1
+Fogvale.Contracts	Fogvale.Facility.Shield = 7
+Fogvale.Contracts	Fogvale.Facility.Watch = 9
+Fogvale.Contracts	Fogvale.Grade.Light = 0
+Fogvale.Contracts	Fogvale.Grade.Normal = 1
+Fogvale.Contracts	Fogvale.Grade.Reinforced = 2
+Fogvale.Contracts	Fogvale.Part.Deck = 1
+Fogvale.Contracts	Fogvale.Part.None = 0
+Fogvale.Contracts	Fogvale.Part.Support = 2
+Fogvale.Contracts	Fogvale.ProjectKind.Bridge = 4
+Fogvale.Contracts	Fogvale.ProjectKind.Dig = 1
+Fogvale.Contracts	Fogvale.ProjectKind.Fill = 2
+Fogvale.Contracts	Fogvale.ProjectKind.None = 0
+Fogvale.Contracts	Fogvale.ProjectKind.Ramp = 3
+Fogvale.Contracts	Fogvale.ProjectKind.Tunnel = 5
+Fogvale.Contracts	Fogvale.Shape.Cube = 0
+Fogvale.Contracts	Fogvale.Shape.Ramp = 2
+Fogvale.Contracts	Fogvale.Shape.Slab = 1
+Fogvale.Contracts	Fogvale.Stock.Metal = 2
+Fogvale.Contracts	Fogvale.Stock.Stone = 1
+Fogvale.Contracts	Fogvale.Stock.Wood = 0
+Fogvale.Contracts	Fogvale.WorkKind.Building = 2
+Fogvale.Contracts	Fogvale.WorkKind.None = 0
+Fogvale.Contracts	Fogvale.WorkKind.Terrain = 1
+Fogvale.Contracts	public Fogvale.Barrier.Barrier()
+Fogvale.Contracts	public Fogvale.Barrier.Barrier(double x, double z, double width, double length, double y, double height)
+Fogvale.Contracts	public Fogvale.EntityId.EntityId()
+Fogvale.Contracts	public Fogvale.GridPoint.GridPoint()
+Fogvale.Contracts	public Fogvale.GridPoint.GridPoint(int x, int y, int z)
+Fogvale.Contracts	public Fogvale.OrderContext.OrderContext()
+Fogvale.Contracts	public Fogvale.OrderContext.OrderContext(int side, System.Collections.Generic.ICollection<int> workers = null)
+Fogvale.Contracts	public Fogvale.Piece.Piece()
+Fogvale.Contracts	public Fogvale.Piece.Piece(Fogvale.Block material, bool natural = false, Fogvale.ProjectKind kind = Fogvale.ProjectKind.None, Fogvale.Grade grade = Fogvale.Grade.Normal, int hp = 0, Fogvale.Shape shape = Fogvale.Shape.Cube, bool alongX = true, double low = 0, double high = 0, double thickness = 0, Fogvale.Part role = Fogvale.Part.None)
+Fogvale.Contracts	public Fogvale.Place.Place()
+Fogvale.Contracts	public Fogvale.Place.Place(double x, double y, double z)
+Fogvale.Contracts	public Fogvale.WorkId.WorkId()
+Fogvale.Contracts	public bool Fogvale.Barrier.Contains(double x, double z, double r)
+Fogvale.Contracts	public bool Fogvale.EntityId.Assigned { get; }
+Fogvale.Contracts	public bool Fogvale.EntityId.Equals(Fogvale.EntityId other)
+Fogvale.Contracts	public bool Fogvale.GridPoint.Equals(Fogvale.GridPoint p)
+Fogvale.Contracts	public bool Fogvale.OrderContext.Allows(int id)
+Fogvale.Contracts	public bool Fogvale.Piece.Empty { get; }
+Fogvale.Contracts	public bool Fogvale.Piece.InBlast(Fogvale.GridPoint cell, Fogvale.Place p, double radius)
+Fogvale.Contracts	public bool Fogvale.Piece.Matches(Fogvale.Piece b)
+Fogvale.Contracts	public bool Fogvale.Place.Equals(Fogvale.Place q)
+Fogvale.Contracts	public bool Fogvale.Place.Overlaps(int x, int z, double radius)
+Fogvale.Contracts	public bool Fogvale.WorkId.Assigned { get; }
+Fogvale.Contracts	public bool Fogvale.WorkId.Equals(Fogvale.WorkId other)
+Fogvale.Contracts	public bool Fogvale.WorkId.IsTerrain { get; }
+Fogvale.Contracts	public double Fogvale.Piece.Bottom(int row, double dx = 0, double dz = 0)
+Fogvale.Contracts	public double Fogvale.Piece.MaxY(int row)
+Fogvale.Contracts	public double Fogvale.Piece.MinY(int row)
+Fogvale.Contracts	public double Fogvale.Piece.Top(int row, double dx = 0, double dz = 0)
+Fogvale.Contracts	public double Fogvale.Place.Distance(Fogvale.Place q)
+Fogvale.Contracts	public enum Fogvale.Block : byte
+Fogvale.Contracts	public enum Fogvale.Cover : byte
+Fogvale.Contracts	public enum Fogvale.Doctrine : int
+Fogvale.Contracts	public enum Fogvale.EntityKind : byte
+Fogvale.Contracts	public enum Fogvale.Facility : int
+Fogvale.Contracts	public enum Fogvale.Grade : int
+Fogvale.Contracts	public enum Fogvale.Part : int
+Fogvale.Contracts	public enum Fogvale.ProjectKind : int
+Fogvale.Contracts	public enum Fogvale.Shape : int
+Fogvale.Contracts	public enum Fogvale.Stock : int
+Fogvale.Contracts	public enum Fogvale.WorkKind : byte
+Fogvale.Contracts	public int Fogvale.Place.I { get; }
+Fogvale.Contracts	public int Fogvale.Place.J { get; }
+Fogvale.Contracts	public interface Fogvale.IWorkInterrupt
+Fogvale.Contracts	public override bool Fogvale.EntityId.Equals(object obj)
+Fogvale.Contracts	public override bool Fogvale.GridPoint.Equals(object obj)
+Fogvale.Contracts	public override bool Fogvale.WorkId.Equals(object obj)
+Fogvale.Contracts	public override int Fogvale.EntityId.GetHashCode()
+Fogvale.Contracts	public override int Fogvale.GridPoint.GetHashCode()
+Fogvale.Contracts	public override int Fogvale.Place.GetHashCode()
+Fogvale.Contracts	public override int Fogvale.WorkId.GetHashCode()
+Fogvale.Contracts	public override string Fogvale.Place.ToString()
+Fogvale.Contracts	public readonly Fogvale.Block Fogvale.Piece.Material
+Fogvale.Contracts	public readonly Fogvale.EntityKind Fogvale.EntityId.Kind
+Fogvale.Contracts	public readonly Fogvale.Grade Fogvale.Piece.Grade
+Fogvale.Contracts	public readonly Fogvale.Part Fogvale.Piece.Role
+Fogvale.Contracts	public readonly Fogvale.ProjectKind Fogvale.Piece.Kind
+Fogvale.Contracts	public readonly Fogvale.Shape Fogvale.Piece.Shape
+Fogvale.Contracts	public readonly Fogvale.WorkKind Fogvale.WorkId.Kind
+Fogvale.Contracts	public readonly bool Fogvale.Piece.AlongX
+Fogvale.Contracts	public readonly bool Fogvale.Piece.Natural
+Fogvale.Contracts	public readonly double Fogvale.Barrier.Bottom
+Fogvale.Contracts	public readonly double Fogvale.Barrier.HalfX
+Fogvale.Contracts	public readonly double Fogvale.Barrier.HalfZ
+Fogvale.Contracts	public readonly double Fogvale.Barrier.Height
+Fogvale.Contracts	public readonly double Fogvale.Barrier.X
+Fogvale.Contracts	public readonly double Fogvale.Barrier.Z
+Fogvale.Contracts	public readonly double Fogvale.Piece.High
+Fogvale.Contracts	public readonly double Fogvale.Piece.Low
+Fogvale.Contracts	public readonly double Fogvale.Piece.Thickness
+Fogvale.Contracts	public readonly double Fogvale.Place.X
+Fogvale.Contracts	public readonly double Fogvale.Place.Y
+Fogvale.Contracts	public readonly double Fogvale.Place.Z
+Fogvale.Contracts	public readonly int Fogvale.EntityId.Value
+Fogvale.Contracts	public readonly int Fogvale.GridPoint.X
+Fogvale.Contracts	public readonly int Fogvale.GridPoint.Y
+Fogvale.Contracts	public readonly int Fogvale.GridPoint.Z
+Fogvale.Contracts	public readonly int Fogvale.OrderContext.Side
+Fogvale.Contracts	public readonly int Fogvale.Piece.Hp
+Fogvale.Contracts	public readonly int Fogvale.WorkId.Id
+Fogvale.Contracts	public readonly struct Fogvale.Barrier
+Fogvale.Contracts	public readonly struct Fogvale.EntityId : System.IEquatable<Fogvale.EntityId>
+Fogvale.Contracts	public readonly struct Fogvale.GridPoint : System.IEquatable<Fogvale.GridPoint>
+Fogvale.Contracts	public readonly struct Fogvale.OrderContext
+Fogvale.Contracts	public readonly struct Fogvale.Piece
+Fogvale.Contracts	public readonly struct Fogvale.Place : System.IEquatable<Fogvale.Place>
+Fogvale.Contracts	public readonly struct Fogvale.WorkId : System.IEquatable<Fogvale.WorkId>
+Fogvale.Contracts	public static Fogvale.EntityId Fogvale.EntityId.Facility(int id)
+Fogvale.Contracts	public static Fogvale.EntityId Fogvale.EntityId.Unit(int id)
+Fogvale.Contracts	public static Fogvale.WorkId Fogvale.WorkId.Building(int id)
+Fogvale.Contracts	public static Fogvale.WorkId Fogvale.WorkId.None { get; }
+Fogvale.Contracts	public static Fogvale.WorkId Fogvale.WorkId.Terrain(int id)
+Fogvale.Contracts	public static bool Fogvale.EntityId.operator !=(Fogvale.EntityId a, Fogvale.EntityId b)
+Fogvale.Contracts	public static bool Fogvale.EntityId.operator ==(Fogvale.EntityId a, Fogvale.EntityId b)
+Fogvale.Contracts	public static bool Fogvale.WorkId.operator !=(Fogvale.WorkId a, Fogvale.WorkId b)
+Fogvale.Contracts	public static bool Fogvale.WorkId.operator ==(Fogvale.WorkId a, Fogvale.WorkId b)
+Fogvale.Contracts	public static int Fogvale.Place.Cell(double x)
+Fogvale.Contracts	public static readonly Fogvale.Piece Fogvale.Piece.Air
+Fogvale.Contracts	public string Fogvale.OrderContext.CrewIds { get; }
+Fogvale.Contracts	void Fogvale.IWorkInterrupt.Interrupt(Fogvale.WorkId id)
+Fogvale.Economy	#if BALANCE + public double Fogvale.Force.Potential
+Fogvale.Economy	#if BALANCE + public int Fogvale.Force.LostStock
+Fogvale.Economy	#if BALANCE + public int Fogvale.Force.Received
+Fogvale.Economy	@assembly
+Fogvale.Economy	@ref Fogvale.Contracts
+Fogvale.Economy	@ref Fogvale.Entities
+Fogvale.Economy	@ref Fogvale.Events
+Fogvale.Economy	@ref Fogvale.Rules
+Fogvale.Economy	public Fogvale.Force.Force()
+Fogvale.Economy	public Fogvale.Place Fogvale.Force.Mine
+Fogvale.Economy	public Fogvale.Post Fogvale.Force.Get(Fogvale.Facility kind)
+Fogvale.Economy	public Fogvale.Production.Production(Fogvale.IOrderIssuer issuer, Fogvale.Force[] teams, System.Collections.Generic.IReadOnlyList<Fogvale.Unit> units, System.Func<Fogvale.Place, Fogvale.UnitSpec, int, Fogvale.Place?> nearest, System.Func<Fogvale.UnitSpec, Fogvale.Place, double, int, Fogvale.Unit> spawn)
+Fogvale.Economy	public bool Fogvale.Force.Defeated
+Fogvale.Economy	public bool Fogvale.Force.Starter(Fogvale.Post p)
+Fogvale.Economy	public bool Fogvale.Production.CancelTraining(Fogvale.OrderContext actor)
+Fogvale.Economy	public bool Fogvale.Production.NeedsRescue(int side)
+Fogvale.Economy	public bool Fogvale.Production.Train(Fogvale.OrderContext actor, Fogvale.Troop r)
+Fogvale.Economy	public double Fogvale.Force.Fraction
+Fogvale.Economy	public double Fogvale.Force.LastAirHit
+Fogvale.Economy	public double Fogvale.Force.Rescue
+Fogvale.Economy	public double Fogvale.Force.Training
+Fogvale.Economy	public int Fogvale.Force.Capacity { get; }
+Fogvale.Economy	public int Fogvale.Force.Income { get; }
+Fogvale.Economy	public int Fogvale.Force.Level(Fogvale.Facility kind)
+Fogvale.Economy	public int Fogvale.Force.Ore { get; internal set; }
+Fogvale.Economy	public int Fogvale.Force.Population { get; }
+Fogvale.Economy	public int Fogvale.Force.Rate(Fogvale.Post p)
+Fogvale.Economy	public int Fogvale.Production.Used(int side)
+Fogvale.Economy	public readonly System.Collections.Generic.List<Fogvale.Post> Fogvale.Force.Sites
+Fogvale.Economy	public readonly System.Collections.Generic.List<Fogvale.Troop> Fogvale.Force.Queue
+Fogvale.Economy	public sealed class Fogvale.Force
+Fogvale.Economy	public sealed class Fogvale.Production
+Fogvale.Economy	public void Fogvale.Production.Produce(int side, double dt)
+Fogvale.Editor	@assembly
+Fogvale.Editor	@ref Fogvale.AI
+Fogvale.Editor	@ref Fogvale.Client
+Fogvale.Editor	@ref Fogvale.Combat
+Fogvale.Editor	@ref Fogvale.Construction
+Fogvale.Editor	@ref Fogvale.Contracts
+Fogvale.Editor	@ref Fogvale.Economy
+Fogvale.Editor	@ref Fogvale.Entities
+Fogvale.Editor	@ref Fogvale.Environment
+Fogvale.Editor	@ref Fogvale.Events
+Fogvale.Editor	@ref Fogvale.Generation
+Fogvale.Editor	@ref Fogvale.Meshing
+Fogvale.Editor	@ref Fogvale.Navigation
+Fogvale.Editor	@ref Fogvale.Perception
+Fogvale.Editor	@ref Fogvale.Presentation
+Fogvale.Editor	@ref Fogvale.Recording
+Fogvale.Editor	@ref Fogvale.Rules
+Fogvale.Editor	@ref Fogvale.Terrain
+Fogvale.Editor	@ref Fogvale.UI
+Fogvale.Editor	@ref Fogvale.World
+Fogvale.Editor	@ref Unity.RenderPipelines.Core.Runtime
+Fogvale.Editor	@ref Unity.RenderPipelines.Universal.Runtime
+Fogvale.Editor	public Fogvale.Editor.Workshop.Workshop()
+Fogvale.Editor	public override void Fogvale.Editor.Workshop.OnImportAsset(UnityEditor.AssetImporters.AssetImportContext ctx)
+Fogvale.Editor	public sealed class Fogvale.Editor.Workshop : UnityEditor.AssetImporters.ScriptedImporter
+Fogvale.Editor	public static class Fogvale.Editor.ProjectChecks
+Fogvale.Editor	public static class Fogvale.Editor.ProjectSetup
+Fogvale.Editor	public static void Fogvale.Editor.ProjectChecks.Verify()
+Fogvale.Editor	public static void Fogvale.Editor.ProjectSetup.Build()
+Fogvale.Editor	public static void Fogvale.Editor.ProjectSetup.Setup()
+Fogvale.Editor	public static void Fogvale.Editor.Workshop.Build()
+Fogvale.Editor	public static void Fogvale.Editor.Workshop.Check()
+Fogvale.Editor	public static void Fogvale.Editor.Workshop.Sync()
+Fogvale.Entities	@assembly
+Fogvale.Entities	@ref Fogvale.Contracts
+Fogvale.Entities	@ref Fogvale.Navigation
+Fogvale.Entities	@ref Fogvale.Rules
+Fogvale.Entities	Fogvale.Activity.Blocked = 4
+Fogvale.Entities	Fogvale.Activity.Falling = 5
+Fogvale.Entities	Fogvale.Activity.Guarding = 9
+Fogvale.Entities	Fogvale.Activity.Idle = 0
+Fogvale.Entities	Fogvale.Activity.Moving = 2
+Fogvale.Entities	Fogvale.Activity.Patrol = 8
+Fogvale.Entities	Fogvale.Activity.Planning = 1
+Fogvale.Entities	Fogvale.Activity.Stranded = 6
+Fogvale.Entities	Fogvale.Activity.Turning = 3
+Fogvale.Entities	Fogvale.Activity.Working = 7
+Fogvale.Entities	public Fogvale.Activity Fogvale.Unit.State
+Fogvale.Entities	public Fogvale.Compound Fogvale.Post.Site
+Fogvale.Entities	public Fogvale.Compound.Compound()
+Fogvale.Entities	public Fogvale.Compound.Compound(Fogvale.Facility type, Fogvale.Barrier lot, int turns, Fogvale.Place gate, Fogvale.Place link)
+Fogvale.Entities	public Fogvale.Contact.Contact()
+Fogvale.Entities	public Fogvale.Contact.Contact(Fogvale.Post p)
+Fogvale.Entities	public Fogvale.Contact.Contact(Fogvale.Unit u)
+Fogvale.Entities	public Fogvale.Contact? Fogvale.Unit.Focus { get; internal set; }
+Fogvale.Entities	public Fogvale.EntityId Fogvale.Contact.Identity { get; }
+Fogvale.Entities	public Fogvale.Facility Fogvale.Post.Kind { get; }
+Fogvale.Entities	public Fogvale.FacilitySpec Fogvale.Post.Spec { get; }
+Fogvale.Entities	public Fogvale.Grade Fogvale.Post.Grade
+Fogvale.Entities	public Fogvale.Place Fogvale.Contact.Aim { get; }
+Fogvale.Entities	public Fogvale.Place Fogvale.Contact.At { get; }
+Fogvale.Entities	public Fogvale.Place Fogvale.Post.At { get; }
+Fogvale.Entities	public Fogvale.Place Fogvale.Unit.Landing
+Fogvale.Entities	public Fogvale.Place Fogvale.Unit.Position { get; internal set; }
+Fogvale.Entities	public Fogvale.Place Fogvale.Unit.Previous { get; internal set; }
+Fogvale.Entities	public Fogvale.Place? Fogvale.Unit.Assault { get; internal set; }
+Fogvale.Entities	public Fogvale.Place? Fogvale.Unit.Target { get; internal set; }
+Fogvale.Entities	public Fogvale.Post.Post(int side, int id, Fogvale.Compound site)
+Fogvale.Entities	public Fogvale.Targets Fogvale.Contact.Class { get; }
+Fogvale.Entities	public Fogvale.Troop Fogvale.Unit.Type { get; internal set; }
+Fogvale.Entities	public Fogvale.Unit Fogvale.Unit.Transport
+Fogvale.Entities	public Fogvale.WorkId Fogvale.Unit.Job { get; internal set; }
+Fogvale.Entities	public bool Fogvale.Contact.Live { get; }
+Fogvale.Entities	public bool Fogvale.Post.Building
+Fogvale.Entities	public bool Fogvale.Post.Busy { get; }
+Fogvale.Entities	public bool Fogvale.Post.Established
+Fogvale.Entities	public bool Fogvale.Post.Filling { get; }
+Fogvale.Entities	public bool Fogvale.Post.Live { get; }
+Fogvale.Entities	public bool Fogvale.Unit.Arrived { get; }
+Fogvale.Entities	public bool Fogvale.Unit.Attacking { get; }
+Fogvale.Entities	public bool Fogvale.Unit.Ready { get; }
+Fogvale.Entities	public bool Fogvale.Unit.Retreating
+Fogvale.Entities	public bool Fogvale.Unit.Screen { get; }
+Fogvale.Entities	public bool Fogvale.Unit.Sheltered
+Fogvale.Entities	public double Fogvale.Post.Charge
+Fogvale.Entities	public double Fogvale.Post.Cooldown
+Fogvale.Entities	public double Fogvale.Post.Duration
+Fogvale.Entities	public double Fogvale.Post.FillSeconds
+Fogvale.Entities	public double Fogvale.Post.Recharge
+Fogvale.Entities	public double Fogvale.Post.Remainder
+Fogvale.Entities	public double Fogvale.Post.Remaining
+Fogvale.Entities	public double Fogvale.Unit.Acceleration
+Fogvale.Entities	public double Fogvale.Unit.Bank
+Fogvale.Entities	public double Fogvale.Unit.Boost
+Fogvale.Entities	public double Fogvale.Unit.Charge
+Fogvale.Entities	public double Fogvale.Unit.Cooldown
+Fogvale.Entities	public double Fogvale.Unit.Depth
+Fogvale.Entities	public double Fogvale.Unit.Drop
+Fogvale.Entities	public double Fogvale.Unit.Heading
+Fogvale.Entities	public double Fogvale.Unit.Pitch
+Fogvale.Entities	public double Fogvale.Unit.Recharge
+Fogvale.Entities	public double Fogvale.Unit.Reload
+Fogvale.Entities	public double Fogvale.Unit.Reorder { get; internal set; }
+Fogvale.Entities	public double Fogvale.Unit.Secondary
+Fogvale.Entities	public double Fogvale.Unit.Speed
+Fogvale.Entities	public double Fogvale.Unit.Travel
+Fogvale.Entities	public double Fogvale.Unit.Vertical
+Fogvale.Entities	public double Fogvale.Unit.YawRate
+Fogvale.Entities	public enum Fogvale.Activity : int
+Fogvale.Entities	public int Fogvale.Contact.RefId { get; }
+Fogvale.Entities	public int Fogvale.Contact.Side { get; }
+Fogvale.Entities	public int Fogvale.Post.Cost
+Fogvale.Entities	public int Fogvale.Post.FillCost
+Fogvale.Entities	public int Fogvale.Post.Filled
+Fogvale.Entities	public int Fogvale.Post.Hp { get; internal set; }
+Fogvale.Entities	public int Fogvale.Post.Level { get; internal set; }
+Fogvale.Entities	public int Fogvale.Post.MaxHp { get; }
+Fogvale.Entities	public int Fogvale.Unit.Ammo
+Fogvale.Entities	public int Fogvale.Unit.Hp { get; internal set; }
+Fogvale.Entities	public int Fogvale.Unit.Load { get; }
+Fogvale.Entities	public int Fogvale.Unit.Plans { get; internal set; }
+Fogvale.Entities	public int Fogvale.Unit.Side { get; internal set; }
+Fogvale.Entities	public long Fogvale.Unit.CommandId { get; internal set; }
+Fogvale.Entities	public readonly Fogvale.Barrier Fogvale.Compound.Lot
+Fogvale.Entities	public readonly Fogvale.Facility Fogvale.Compound.Type
+Fogvale.Entities	public readonly Fogvale.Place Fogvale.Compound.Gate
+Fogvale.Entities	public readonly Fogvale.Place Fogvale.Compound.Link
+Fogvale.Entities	public readonly Fogvale.Post Fogvale.Contact.P
+Fogvale.Entities	public readonly Fogvale.Unit Fogvale.Contact.U
+Fogvale.Entities	public readonly Fogvale.UnitSpec Fogvale.Unit.Spec
+Fogvale.Entities	public readonly System.Collections.Generic.List<Fogvale.GridPoint> Fogvale.Post.FillSteps
+Fogvale.Entities	public readonly System.Collections.Generic.List<Fogvale.Leg> Fogvale.Unit.Path
+Fogvale.Entities	public readonly System.Collections.Generic.List<Fogvale.Unit> Fogvale.Unit.Cargo
+Fogvale.Entities	public readonly int Fogvale.Compound.Turns
+Fogvale.Entities	public readonly int Fogvale.Post.Id
+Fogvale.Entities	public readonly int Fogvale.Post.Side
+Fogvale.Entities	public readonly int Fogvale.Unit.Id
+Fogvale.Entities	public readonly struct Fogvale.Compound
+Fogvale.Entities	public readonly struct Fogvale.Contact
+Fogvale.Entities	public sealed class Fogvale.Post
+Fogvale.Entities	public sealed class Fogvale.Unit
+Fogvale.Entities	public string Fogvale.Unit.Reason
+Fogvale.Environment	@assembly
+Fogvale.Environment	@ref Fogvale.Construction
+Fogvale.Environment	@ref Fogvale.Contracts
+Fogvale.Environment	@ref Fogvale.Entities
+Fogvale.Environment	@ref Fogvale.Generation
+Fogvale.Environment	@ref Fogvale.Navigation
+Fogvale.Environment	@ref Fogvale.Rules
+Fogvale.Environment	@ref Fogvale.Terrain
+Fogvale.Environment	Fogvale.Cue.Blast = 1
+Fogvale.Environment	Fogvale.Cue.Crack = 3
+Fogvale.Environment	Fogvale.Cue.Fall = 5
+Fogvale.Environment	Fogvale.Cue.Leaves = 4
+Fogvale.Environment	Fogvale.Cue.Splash = 2
+Fogvale.Environment	Fogvale.Cue.Strike = 0
+Fogvale.Environment	Fogvale.TreePhase.Falling = 1
+Fogvale.Environment	Fogvale.TreePhase.Removed = 2
+Fogvale.Environment	Fogvale.TreePhase.Standing = 0
+Fogvale.Environment	public Fogvale.Feedback.Feedback()
+Fogvale.Environment	public Fogvale.Feedback.Feedback(Fogvale.Cue kind, Fogvale.Place at, Fogvale.Block material, float scale)
+Fogvale.Environment	public Fogvale.Landmark.Landmark()
+Fogvale.Environment	public Fogvale.Landmark.Landmark(string model, int x, int y, int z, int turns, float scale, bool small, Fogvale.TreeState tree = null)
+Fogvale.Environment	public Fogvale.Landscape.Landscape(Fogvale.LandscapeInputs a, bool garden = false)
+Fogvale.Environment	public Fogvale.LandscapeInputs.LandscapeInputs(Fogvale.Passage map, System.Collections.Generic.IReadOnlyList<Fogvale.Unit> units, Fogvale.Place origin, Fogvale.SummitPlan summit, System.Action<int, Fogvale.Compound> register, System.Action<Fogvale.Cue, Fogvale.Place, Fogvale.Block, float> emit, System.Action<Fogvale.Place, double, double> splash)
+Fogvale.Environment	public Fogvale.Place Fogvale.TreeState.Tip(double t)
+Fogvale.Environment	public Fogvale.TreePhase Fogvale.TreeState.Phase { get; internal set; }
+Fogvale.Environment	public Fogvale.VoxelWorld Fogvale.LandscapeInputs.World { get; }
+Fogvale.Environment	public System.Collections.Generic.IReadOnlyList<Fogvale.TreeState> Fogvale.Landscape.FallingTrees { get; }
+Fogvale.Environment	public byte[] Fogvale.Landscape.Scorch { get; private set; }
+Fogvale.Environment	public const double Fogvale.TreeState.Duration = 1.65
+Fogvale.Environment	public double Fogvale.TreeState.Angle(double t)
+Fogvale.Environment	public double Fogvale.TreeState.Height { get; }
+Fogvale.Environment	public double Fogvale.TreeState.Progress { get; internal set; }
+Fogvale.Environment	public double Fogvale.TreeState.X { get; internal set; }
+Fogvale.Environment	public double Fogvale.TreeState.Z { get; internal set; }
+Fogvale.Environment	public enum Fogvale.Cue : int
+Fogvale.Environment	public enum Fogvale.TreePhase : int
+Fogvale.Environment	public int Fogvale.Landscape.BreakRoots(Fogvale.Place p, double radius)
+Fogvale.Environment	public int Fogvale.Landscape.BrokenRoad { get; private set; }
+Fogvale.Environment	public int Fogvale.Landscape.Buildings
+Fogvale.Environment	public int Fogvale.Landscape.ShellHoles { get; private set; }
+Fogvale.Environment	public int Fogvale.Landscape.TreeCount
+Fogvale.Environment	public int Fogvale.Landscape.Wrecks { get; private set; }
+Fogvale.Environment	public readonly Fogvale.Barrier Fogvale.TreeState.Foot
+Fogvale.Environment	public readonly Fogvale.Block Fogvale.Feedback.Material
+Fogvale.Environment	public readonly Fogvale.Cue Fogvale.Feedback.Kind
+Fogvale.Environment	public readonly Fogvale.Passage Fogvale.LandscapeInputs.Map
+Fogvale.Environment	public readonly Fogvale.Place Fogvale.Feedback.At
+Fogvale.Environment	public readonly Fogvale.Place Fogvale.LandscapeInputs.Base
+Fogvale.Environment	public readonly Fogvale.Place Fogvale.TreeState.Root
+Fogvale.Environment	public readonly Fogvale.SummitPlan Fogvale.LandscapeInputs.Summit
+Fogvale.Environment	public readonly Fogvale.TreeState Fogvale.Landmark.Tree
+Fogvale.Environment	public readonly System.Action<Fogvale.Cue, Fogvale.Place, Fogvale.Block, float> Fogvale.LandscapeInputs.Emit
+Fogvale.Environment	public readonly System.Action<Fogvale.Place, double, double> Fogvale.LandscapeInputs.Splash
+Fogvale.Environment	public readonly System.Action<int, Fogvale.Compound> Fogvale.LandscapeInputs.Register
+Fogvale.Environment	public readonly System.Collections.Generic.IReadOnlyList<Fogvale.Unit> Fogvale.LandscapeInputs.Units
+Fogvale.Environment	public readonly System.Collections.Generic.List<(Fogvale.Place mine, Fogvale.Place approach)> Fogvale.Landscape.ExternalMines
+Fogvale.Environment	public readonly System.Collections.Generic.List<(Fogvale.ProjectKind kind, Fogvale.Place start, Fogvale.Place end)> Fogvale.Landscape.Spans
+Fogvale.Environment	public readonly System.Collections.Generic.List<Fogvale.Compound> Fogvale.Landscape.Facilities
+Fogvale.Environment	public readonly System.Collections.Generic.List<Fogvale.Landmark> Fogvale.Landscape.Objects
+Fogvale.Environment	public readonly System.Collections.Generic.List<Fogvale.Place> Fogvale.Landscape.Villages
+Fogvale.Environment	public readonly bool Fogvale.Landmark.Small
+Fogvale.Environment	public readonly byte[] Fogvale.Landscape.Roads
+Fogvale.Environment	public readonly float Fogvale.Feedback.Scale
+Fogvale.Environment	public readonly float Fogvale.Landmark.Scale
+Fogvale.Environment	public readonly int Fogvale.Landmark.Turns
+Fogvale.Environment	public readonly int Fogvale.Landmark.X
+Fogvale.Environment	public readonly int Fogvale.Landmark.Y
+Fogvale.Environment	public readonly int Fogvale.Landmark.Z
+Fogvale.Environment	public readonly string Fogvale.Landmark.Model
+Fogvale.Environment	public readonly struct Fogvale.Feedback
+Fogvale.Environment	public readonly struct Fogvale.Landmark
+Fogvale.Environment	public sealed class Fogvale.Landscape
+Fogvale.Environment	public sealed class Fogvale.LandscapeInputs
+Fogvale.Environment	public sealed class Fogvale.TreeState
+Fogvale.Environment	public void Fogvale.Landscape.AdvanceTrees(double dt)
+Fogvale.Events	@assembly
+Fogvale.Events	@ref Fogvale.Contracts
+Fogvale.Events	@ref Fogvale.Entities
+Fogvale.Events	Fogvale.ActionJournal Fogvale.IOrderIssuer.Journal { get; }
+Fogvale.Events	bool Fogvale.IOrderIssuer.CanIssue(Fogvale.OrderContext actor)
+Fogvale.Events	bool Fogvale.IOrderIssuer.Reply(Fogvale.OrderContext actor, bool ok, string reason)
+Fogvale.Events	int Fogvale.IOrderFacts.Active { get; }
+Fogvale.Events	int Fogvale.IOrderFacts.Balance(int side)
+Fogvale.Events	int Fogvale.IOrderFacts.Vision(int side)
+Fogvale.Events	long Fogvale.ICombatLog.Shot { get; set; }
+Fogvale.Events	protected Fogvale.ActionJournal.ActionJournal()
+Fogvale.Events	public abstract class Fogvale.ActionJournal : Fogvale.ICombatLog
+Fogvale.Events	public abstract void Fogvale.ActionJournal.Emit(string kind, int side, params object[] fields)
+Fogvale.Events	public interface Fogvale.ICombatLog
+Fogvale.Events	public interface Fogvale.IOrderFacts
+Fogvale.Events	public interface Fogvale.IOrderIssuer : Fogvale.IOrderFacts
+Fogvale.Events	public long Fogvale.ActionJournal.CurrentOrder { get; private set; }
+Fogvale.Events	public long Fogvale.ActionJournal.Shot { get; internal set; }
+Fogvale.Events	void Fogvale.ICombatLog.Emit(string kind, int side, params object[] fields)
+Fogvale.Generation	@assembly
+Fogvale.Generation	@ref Fogvale.Contracts
+Fogvale.Generation	@ref Fogvale.Navigation
+Fogvale.Generation	@ref Fogvale.Rules
+Fogvale.Generation	@ref Fogvale.Terrain
+Fogvale.Generation	public Fogvale.MapGenerator.MapGenerator(long worldSeed, string landscape = "mixed", int size = 512, int heightRange = 320)
+Fogvale.Generation	public Fogvale.SummitPlan.SiteBox.SiteBox()
+Fogvale.Generation	public Fogvale.SummitPlan.SiteBox[] Fogvale.SummitPlan.sites
+Fogvale.Generation	public Fogvale.SummitPlan.Start.Start()
+Fogvale.Generation	public Fogvale.SummitPlan.Start[] Fogvale.SummitPlan.starters
+Fogvale.Generation	public Fogvale.SummitPlan.Stop.Stop()
+Fogvale.Generation	public Fogvale.SummitPlan.Stop[] Fogvale.SummitPlan.stations
+Fogvale.Generation	public Fogvale.SummitPlan.SummitPlan()
+Fogvale.Generation	public Fogvale.VoxelWorld Fogvale.MapGenerator.Generate(Fogvale.SummitPlan deployment = null)
+Fogvale.Generation	public Fogvale.VoxelWorld Fogvale.MapGenerator.Reference(Fogvale.SummitPlan deployment = null)
+Fogvale.Generation	public bool Fogvale.MapGenerator.OpposingBases
+Fogvale.Generation	public bool Fogvale.SummitPlan.alongZ
+Fogvale.Generation	public const int Fogvale.ArtGarden.Level = 9
+Fogvale.Generation	public double Fogvale.MapGenerator.Angle { get; private set; }
+Fogvale.Generation	public float Fogvale.SummitPlan.SiteBox.d
+Fogvale.Generation	public float Fogvale.SummitPlan.SiteBox.h
+Fogvale.Generation	public float Fogvale.SummitPlan.SiteBox.w
+Fogvale.Generation	public float Fogvale.SummitPlan.SiteBox.x
+Fogvale.Generation	public float Fogvale.SummitPlan.SiteBox.y
+Fogvale.Generation	public float Fogvale.SummitPlan.SiteBox.z
+Fogvale.Generation	public float Fogvale.SummitPlan.Stop.size
+Fogvale.Generation	public float Fogvale.SummitPlan.Stop.x
+Fogvale.Generation	public float Fogvale.SummitPlan.Stop.z
+Fogvale.Generation	public float Fogvale.SummitPlan.heading
+Fogvale.Generation	public float[] Fogvale.SummitPlan.boxes
+Fogvale.Generation	public int Fogvale.MapGenerator.Factions
+Fogvale.Generation	public int Fogvale.MapGenerator.LakeCount { get; private set; }
+Fogvale.Generation	public int Fogvale.MapGenerator.LayoutPass { get; private set; }
+Fogvale.Generation	public int Fogvale.MapGenerator.MaxFactions { get; }
+Fogvale.Generation	public int Fogvale.MapGenerator.RiverNodes { get; private set; }
+Fogvale.Generation	public int Fogvale.SummitPlan.Start.x
+Fogvale.Generation	public int Fogvale.SummitPlan.Start.z
+Fogvale.Generation	public int[] Fogvale.SummitPlan.surface
+Fogvale.Generation	public int[] Fogvale.SummitPlan.voxel
+Fogvale.Generation	public sealed class Fogvale.MapGenerator
+Fogvale.Generation	public sealed class Fogvale.SummitPlan
+Fogvale.Generation	public static Fogvale.VoxelWorld Fogvale.ArtGarden.Create()
+Fogvale.Generation	public static System.Collections.Generic.IEnumerable<(Fogvale.UnitSpec spec, Fogvale.CampPlan.Site site, int x, int z)> Fogvale.Survey.Starts(this Fogvale.CampPlan camp)
+Fogvale.Generation	public static bool Fogvale.Survey.Fits(this Fogvale.CampPlan camp, Fogvale.VoxelWorld w)
+Fogvale.Generation	public static class Fogvale.ArtGarden
+Fogvale.Generation	public static class Fogvale.Survey
+Fogvale.Generation	public static double Fogvale.ArtGarden.River(double z)
+Fogvale.Generation	public string Fogvale.SummitPlan.Start.key
+Fogvale.Generation	public string Fogvale.SummitPlan.Stop.name
+Fogvale.Generation	public struct Fogvale.SummitPlan.SiteBox
+Fogvale.Generation	public struct Fogvale.SummitPlan.Start
+Fogvale.Generation	public struct Fogvale.SummitPlan.Stop
+Fogvale.Generation	public void Fogvale.SummitPlan.Crossing(Fogvale.VoxelWorld world)
+Fogvale.Generation	public void Fogvale.SummitPlan.Grade(Fogvale.Column[] cells, int size)
+Fogvale.Meshing	@assembly
+Fogvale.Meshing	@ref Fogvale.Contracts
+Fogvale.Meshing	@ref Fogvale.Terrain
+Fogvale.Meshing	Fogvale.Face.Down = 1
+Fogvale.Meshing	Fogvale.Face.East = 2
+Fogvale.Meshing	Fogvale.Face.North = 4
+Fogvale.Meshing	Fogvale.Face.South = 5
+Fogvale.Meshing	Fogvale.Face.Up = 0
+Fogvale.Meshing	Fogvale.Face.West = 3
+Fogvale.Meshing	public Fogvale.ChunkMesh.ChunkMesh()
+Fogvale.Meshing	public Fogvale.Face Fogvale.Quad.Face
+Fogvale.Meshing	public Fogvale.Quad.Quad()
+Fogvale.Meshing	public Fogvale.Quad.Quad(int x, int y, int z, int w, int h, Fogvale.Face face, int tile)
+Fogvale.Meshing	public enum Fogvale.Face : byte
+Fogvale.Meshing	public int Fogvale.Quad.H
+Fogvale.Meshing	public int Fogvale.Quad.Tile
+Fogvale.Meshing	public int Fogvale.Quad.W
+Fogvale.Meshing	public int Fogvale.Quad.X
+Fogvale.Meshing	public int Fogvale.Quad.Y
+Fogvale.Meshing	public int Fogvale.Quad.Z
+Fogvale.Meshing	public readonly System.Collections.Generic.List<Fogvale.Quad> Fogvale.ChunkMesh.Solid
+Fogvale.Meshing	public sealed class Fogvale.ChunkMesh
+Fogvale.Meshing	public static Fogvale.ChunkMesh Fogvale.ChunkMesher.Build(Fogvale.VoxelWorld world, int id, bool coarse)
+Fogvale.Meshing	public static class Fogvale.ChunkMesher
+Fogvale.Meshing	public struct Fogvale.Quad
+Fogvale.Movement	@assembly
+Fogvale.Movement	@ref Fogvale.Contracts
+Fogvale.Movement	@ref Fogvale.Entities
+Fogvale.Movement	@ref Fogvale.Navigation
+Fogvale.Movement	@ref Fogvale.Rules
+Fogvale.Movement	@ref Fogvale.Terrain
+Fogvale.Movement	public Fogvale.Movement.Movement(Fogvale.Passage map, System.Collections.Generic.IReadOnlyList<Fogvale.Unit> units, System.Func<double> now, System.Func<Fogvale.Unit, bool> nextAnchor, System.Action<Fogvale.Unit, string> ended, System.Action<Fogvale.Unit, string> blocked)
+Fogvale.Movement	public Fogvale.Place Fogvale.Movement.Orbit(Fogvale.Unit u, Fogvale.Place p)
+Fogvale.Movement	public double Fogvale.Movement.AirFloor(double x, double z)
+Fogvale.Movement	public int Fogvale.Movement.LastExpanded { get; private set; }
+Fogvale.Movement	public sealed class Fogvale.Movement
+Fogvale.Movement	public void Fogvale.Movement.Blocked(Fogvale.Unit u, string why)
+Fogvale.Movement	public void Fogvale.Movement.Drive(Fogvale.Unit u, double dt)
+Fogvale.Movement	public void Fogvale.Movement.Fly(Fogvale.Unit u, double dt)
+Fogvale.Movement	public void Fogvale.Movement.Halt(Fogvale.Unit u, string reason = "replaced")
+Fogvale.Movement	public void Fogvale.Movement.Order(Fogvale.Unit u, Fogvale.Place target)
+Fogvale.Movement	public void Fogvale.Movement.Schedule()
+Fogvale.Navigation	@assembly
+Fogvale.Navigation	@ref Fogvale.Contracts
+Fogvale.Navigation	@ref Fogvale.Rules
+Fogvale.Navigation	@ref Fogvale.Terrain
+Fogvale.Navigation	public Fogvale.Leg.Leg()
+Fogvale.Navigation	public Fogvale.Leg.Leg(Fogvale.Place p, System.Collections.Generic.List<Fogvale.GridPoint> cuts = null)
+Fogvale.Navigation	public Fogvale.Passage.Passage(Fogvale.VoxelWorld w)
+Fogvale.Navigation	public Fogvale.Place Fogvale.Passage.Ground(double x, double z, double hint, System.Collections.Generic.List<Fogvale.GridPoint> cuts = null)
+Fogvale.Navigation	public Fogvale.Place? Fogvale.Passage.Nearest(Fogvale.Place p, Fogvale.UnitSpec s, int limit, System.Predicate<Fogvale.Place> allowed = null)
+Fogvale.Navigation	public Fogvale.Route.Route(Fogvale.Passage map, Fogvale.UnitSpec type, Fogvale.Place start, Fogvale.Place end)
+Fogvale.Navigation	public System.Collections.Generic.IReadOnlyList<Fogvale.Barrier> Fogvale.Passage.Barriers { get; }
+Fogvale.Navigation	public System.Collections.Generic.List<Fogvale.GridPoint> Fogvale.Passage.Crossing(Fogvale.Place a, Fogvale.Place b, Fogvale.UnitSpec s)
+Fogvale.Navigation	public bool Fogvale.Passage.BlocksShot(Fogvale.Place p, Fogvale.Barrier? from, Fogvale.Barrier? to)
+Fogvale.Navigation	public bool Fogvale.Passage.Changed(Fogvale.Place a, Fogvale.Place b, long since)
+Fogvale.Navigation	public bool Fogvale.Passage.Link(Fogvale.Place a, Fogvale.Place b, Fogvale.UnitSpec s)
+Fogvale.Navigation	public bool Fogvale.Passage.Protected(int x, int z)
+Fogvale.Navigation	public bool Fogvale.Passage.Recheck(Fogvale.Place a, Fogvale.Place b, Fogvale.UnitSpec s, System.Collections.Generic.List<Fogvale.GridPoint> cuts)
+Fogvale.Navigation	public bool Fogvale.Passage.Stand(Fogvale.Place p, Fogvale.UnitSpec s, System.Collections.Generic.List<Fogvale.GridPoint> cuts = null)
+Fogvale.Navigation	public bool Fogvale.Passage.Sweep(Fogvale.Place a, Fogvale.Place b, Fogvale.UnitSpec s, System.Collections.Generic.List<Fogvale.GridPoint> cuts = null)
+Fogvale.Navigation	public bool Fogvale.Route.Advance(int limit)
+Fogvale.Navigation	public bool Fogvale.Route.Coarse { get; private set; }
+Fogvale.Navigation	public bool Fogvale.Route.Complete { get; private set; }
+Fogvale.Navigation	public byte[] Fogvale.Passage.Roads
+Fogvale.Navigation	public double Fogvale.Passage.Factor(Fogvale.Place p, Fogvale.UnitSpec spec)
+Fogvale.Navigation	public double Fogvale.Passage.Roof(double x, double z, double h)
+Fogvale.Navigation	public event System.Action<Fogvale.Barrier, bool> Fogvale.Passage.BarrierChanged
+Fogvale.Navigation	public int Fogvale.Route.Expanded { get; private set; }
+Fogvale.Navigation	public readonly Fogvale.Place Fogvale.Leg.End
+Fogvale.Navigation	public readonly Fogvale.VoxelWorld Fogvale.Passage.World
+Fogvale.Navigation	public readonly System.Collections.Generic.List<Fogvale.GridPoint> Fogvale.Leg.Cuts
+Fogvale.Navigation	public readonly System.Collections.Generic.List<Fogvale.Leg> Fogvale.Route.Path
+Fogvale.Navigation	public readonly long Fogvale.Route.Revision
+Fogvale.Navigation	public readonly struct Fogvale.Leg
+Fogvale.Navigation	public sealed class Fogvale.Passage
+Fogvale.Navigation	public sealed class Fogvale.Route
+Fogvale.Navigation	public void Fogvale.Passage.Add(Fogvale.Barrier b)
+Fogvale.Navigation	public void Fogvale.Passage.CommitContact(Fogvale.Place next, Fogvale.UnitSpec s, System.Collections.Generic.List<Fogvale.GridPoint> cuts)
+Fogvale.Navigation	public void Fogvale.Passage.Register(Fogvale.Barrier b)
+Fogvale.Navigation	public void Fogvale.Passage.RemoveTree(Fogvale.Barrier b)
+Fogvale.Navigation	public void Fogvale.Passage.Unregister(Fogvale.Barrier b)
+Fogvale.Perception	@assembly
+Fogvale.Perception	@ref Fogvale.Contracts
+Fogvale.Perception	@ref Fogvale.Entities
+Fogvale.Perception	@ref Fogvale.Rules
+Fogvale.Perception	@ref Fogvale.Terrain
+Fogvale.Perception	Fogvale.Recon[] Fogvale.IObservation.Intel { get; }
+Fogvale.Perception	int Fogvale.IObservation.Active { get; }
+Fogvale.Perception	public Fogvale.Recon.Recon(Fogvale.VoxelWorld world)
+Fogvale.Perception	public Fogvale.ReconTerrain.ReconTerrain(Fogvale.VoxelWorld source, Fogvale.IObservation battle)
+Fogvale.Perception	public Fogvale.VisionOrders.VisionOrders(Fogvale.Recon[] intel)
+Fogvale.Perception	public Fogvale.VoxelWorld Fogvale.ReconTerrain.Active { get; }
+Fogvale.Perception	public System.Collections.Generic.IReadOnlyList<int> Fogvale.Recon.Lit { get; }
+Fogvale.Perception	public bool Fogvale.VisionOrders.Visible(int side, int x, int z)
+Fogvale.Perception	public byte Fogvale.Recon.At(int x, int z)
+Fogvale.Perception	public int Fogvale.Recon.Index(int x, int z)
+Fogvale.Perception	public int Fogvale.Recon.Revision { get; private set; }
+Fogvale.Perception	public interface Fogvale.IObservation
+Fogvale.Perception	public readonly Fogvale.VoxelWorld Fogvale.ReconTerrain.Initial
+Fogvale.Perception	public readonly System.Collections.Generic.Dictionary<int, (Fogvale.Compound site, int level, int hp)> Fogvale.Recon.Known
+Fogvale.Perception	public readonly System.Collections.Generic.List<int> Fogvale.Recon.Explored
+Fogvale.Perception	public readonly bool[] Fogvale.Recon.Water
+Fogvale.Perception	public readonly byte[] Fogvale.Recon.State
+Fogvale.Perception	public readonly float[] Fogvale.Recon.Surface
+Fogvale.Perception	public sealed class Fogvale.Recon
+Fogvale.Perception	public sealed class Fogvale.ReconTerrain : System.IDisposable
+Fogvale.Perception	public sealed class Fogvale.VisionOrders
+Fogvale.Perception	public void Fogvale.ReconTerrain.Dispose()
+Fogvale.Perception	public void Fogvale.ReconTerrain.Refresh()
+Fogvale.Perception	public void Fogvale.VisionOrders.Observe(System.Collections.Generic.IReadOnlyList<Fogvale.Unit> units, System.Collections.Generic.IReadOnlyList<Fogvale.Post> Posts, System.Func<int, System.Collections.Generic.IReadOnlyList<Fogvale.Post>> sites)
+Fogvale.Presentation	@assembly
+Fogvale.Presentation	@ref Fogvale.Combat
+Fogvale.Presentation	@ref Fogvale.Construction
+Fogvale.Presentation	@ref Fogvale.Contracts
+Fogvale.Presentation	@ref Fogvale.Economy
+Fogvale.Presentation	@ref Fogvale.Entities
+Fogvale.Presentation	@ref Fogvale.Environment
+Fogvale.Presentation	@ref Fogvale.Events
+Fogvale.Presentation	@ref Fogvale.Generation
+Fogvale.Presentation	@ref Fogvale.Meshing
+Fogvale.Presentation	@ref Fogvale.Navigation
+Fogvale.Presentation	@ref Fogvale.Perception
+Fogvale.Presentation	@ref Fogvale.Rules
+Fogvale.Presentation	@ref Fogvale.Terrain
+Fogvale.Presentation	@ref Fogvale.World
+Fogvale.Presentation	@ref Unity.Burst
+Fogvale.Presentation	@ref Unity.Collections
+Fogvale.Presentation	@ref Unity.InputSystem
+Fogvale.Presentation	@ref Unity.RenderPipelines.Core.Runtime
+Fogvale.Presentation	@ref Unity.RenderPipelines.Universal.Runtime
+Fogvale.Presentation	protected void Fogvale.SurfaceMesh.Quad(UnityEngine.Vector3 a, UnityEngine.Vector3 b, UnityEngine.Vector3 c, UnityEngine.Vector3 d, UnityEngine.Vector3 ta, UnityEngine.Vector3 tb, UnityEngine.Vector3 tc, UnityEngine.Vector3 td)
+Fogvale.Presentation	public Fogvale.ArmyView.ArmyView(Fogvale.Army world, UnityEngine.Material template, UnityEngine.Material outline)
+Fogvale.Presentation	public Fogvale.ChunkView Fogvale.MapCamera.Observations
+Fogvale.Presentation	public Fogvale.ChunkView.ChunkView(Fogvale.VoxelWorld world, UnityEngine.Transform root, UnityEngine.Material land, UnityEngine.Material water, UnityEngine.Material cover)
+Fogvale.Presentation	public Fogvale.MapCamera Fogvale.ArmyView.RigView
+Fogvale.Presentation	public Fogvale.MapCamera Fogvale.ChunkView.RigView
+Fogvale.Presentation	public Fogvale.MapCamera.MapCamera(UnityEngine.Camera camera, Fogvale.VoxelWorld map)
+Fogvale.Presentation	public Fogvale.MapCamera.ViewSettings.ViewSettings()
+Fogvale.Presentation	public Fogvale.SurfaceMesh.SurfaceMesh()
+Fogvale.Presentation	public Fogvale.Unit Fogvale.ArmyView.Pick(UnityEngine.Ray ray, UnityEngine.Camera camera, UnityEngine.Vector2 mouse, float limit)
+Fogvale.Presentation	public Fogvale.VoxelWorld Fogvale.ChunkView.ObservedMap { get; }
+Fogvale.Presentation	public UnityEngine.Mesh Fogvale.SurfaceMesh.Finish(string label)
+Fogvale.Presentation	public UnityEngine.Mesh Fogvale.SurfaceMesh.Structures(Fogvale.VoxelWorld world, int id)
+Fogvale.Presentation	public UnityEngine.Vector3 Fogvale.MapCamera.Focus { get; }
+Fogvale.Presentation	public bool Fogvale.ArmyView.BoundsFit()
+Fogvale.Presentation	public bool Fogvale.ArmyView.EffectsOn
+Fogvale.Presentation	public bool Fogvale.MapCamera.Garden
+Fogvale.Presentation	public bool Fogvale.MapCamera.Pick(UnityEngine.Ray ray, out UnityEngine.Vector3Int hit, out UnityEngine.Vector3Int prior)
+Fogvale.Presentation	public bool Fogvale.MapCamera.Strategy { get; private set; }
+Fogvale.Presentation	public byte[] Fogvale.ChunkView.roads
+Fogvale.Presentation	public class Fogvale.SurfaceMesh
+Fogvale.Presentation	public const int Fogvale.ArmyView.ExhibitLayer = 30
+Fogvale.Presentation	public float Fogvale.MapCamera.Distance { get; }
+Fogvale.Presentation	public float Fogvale.MapCamera.Elevation
+Fogvale.Presentation	public float Fogvale.MapCamera.EyeHeightAboveFocus { get; }
+Fogvale.Presentation	public float Fogvale.MapCamera.Heading { get; }
+Fogvale.Presentation	public float Fogvale.MapCamera.HeadingDegrees { get; }
+Fogvale.Presentation	public float Fogvale.MapCamera.Overview { get; }
+Fogvale.Presentation	public float Fogvale.MapCamera.PitchDegrees { get; private set; }
+Fogvale.Presentation	public float Fogvale.MapCamera.Slope
+Fogvale.Presentation	public float Fogvale.MapCamera.Span { get; }
+Fogvale.Presentation	public float Fogvale.MapCamera.ViewSettings.headingFromPositiveZDegrees
+Fogvale.Presentation	public float Fogvale.MapCamera.ViewSettings.pitchDegrees
+Fogvale.Presentation	public int Fogvale.ArmyView.Alive { get; private set; }
+Fogvale.Presentation	public int Fogvale.ArmyView.Bends { get; private set; }
+Fogvale.Presentation	public int Fogvale.ArmyView.Bundles { get; private set; }
+Fogvale.Presentation	public int Fogvale.ArmyView.Bursts
+Fogvale.Presentation	public int Fogvale.ArmyView.Chips
+Fogvale.Presentation	public int Fogvale.ArmyView.Largest { get; private set; }
+Fogvale.Presentation	public int Fogvale.ArmyView.Marked { get; private set; }
+Fogvale.Presentation	public int Fogvale.ArmyView.NumberOf(Fogvale.Unit u)
+Fogvale.Presentation	public int Fogvale.ArmyView.Peak { get; private set; }
+Fogvale.Presentation	public int Fogvale.ArmyView.Splashes
+Fogvale.Presentation	public int Fogvale.ArmyView.Submitted { get; private set; }
+Fogvale.Presentation	public int Fogvale.ArmyView.Tier { get; private set; }
+Fogvale.Presentation	public int Fogvale.ChunkView.CoarseQuads { get; private set; }
+Fogvale.Presentation	public int Fogvale.ChunkView.Count { get; }
+Fogvale.Presentation	public int Fogvale.ChunkView.Detailed { get; private set; }
+Fogvale.Presentation	public int Fogvale.ChunkView.Rebuilt { get; private set; }
+Fogvale.Presentation	public int Fogvale.ChunkView.WaterRebuilt { get; private set; }
+Fogvale.Presentation	public int Fogvale.MapCamera.ViewSettings.aiCount
+Fogvale.Presentation	public sealed class Fogvale.ArmyView : System.IDisposable
+Fogvale.Presentation	public sealed class Fogvale.ChunkView
+Fogvale.Presentation	public sealed class Fogvale.MapCamera
+Fogvale.Presentation	public sealed class Fogvale.MapCamera.ViewSettings
+Fogvale.Presentation	public static Fogvale.MapCamera.ViewSettings Fogvale.MapCamera.FactorySettings { get; private set; }
+Fogvale.Presentation	public static Fogvale.MapCamera.ViewSettings Fogvale.MapCamera.LoadViewSettings()
+Fogvale.Presentation	public static Fogvale.MapCamera.ViewSettings Fogvale.MapCamera.ReadSavedViewSettings()
+Fogvale.Presentation	public static System.Collections.Generic.IEnumerable<Fogvale.Landmark> Fogvale.StreetPlan.Edges(Fogvale.Army army)
+Fogvale.Presentation	public static UnityEngine.Color Fogvale.Livery.ColorFor(int side)
+Fogvale.Presentation	public static UnityEngine.Color32 Fogvale.StreetPlan.Pavement(Fogvale.VoxelWorld w, Fogvale.Place p, int dx, int dz, int road)
+Fogvale.Presentation	public static UnityEngine.Texture2DArray Fogvale.Meadow.Species(UnityEngine.Material terrain)
+Fogvale.Presentation	public static bool Fogvale.ArmyView.CheckRoutes()
+Fogvale.Presentation	public static class Fogvale.Livery
+Fogvale.Presentation	public static class Fogvale.Meadow
+Fogvale.Presentation	public static class Fogvale.ReconDisplay
+Fogvale.Presentation	public static class Fogvale.StreetPlan
+Fogvale.Presentation	public static class Fogvale.VisualQuality
+Fogvale.Presentation	public static event System.Action Fogvale.ReconDisplay.Sync
+Fogvale.Presentation	public static int Fogvale.MapCamera.PreferredCount { get; }
+Fogvale.Presentation	public static int Fogvale.ReconDisplay.Mode { get; set; }
+Fogvale.Presentation	public static int Fogvale.VisualQuality.Detail { get; set; }
+Fogvale.Presentation	public static string Fogvale.Livery.Label(int side)
+Fogvale.Presentation	public static string Fogvale.MapCamera.ViewSettingsPath { get; private set; }
+Fogvale.Presentation	public static void Fogvale.ArmyView.Insignia(UnityEngine.Renderer renderer, int side)
+Fogvale.Presentation	public static void Fogvale.MapCamera.SaveViewSettings(float degrees, float pitch, Fogvale.Doctrine? strategy, int count)
+Fogvale.Presentation	public static void Fogvale.ReconDisplay.BeforeDraw()
+Fogvale.Presentation	public string Fogvale.MapCamera.ViewSettings.aiStrategy
+Fogvale.Presentation	public void Fogvale.ArmyView.Catalogue(Fogvale.Facility type, float degrees)
+Fogvale.Presentation	public void Fogvale.ArmyView.Dispose()
+Fogvale.Presentation	public void Fogvale.ArmyView.DrawScenery(UnityEngine.Camera cam)
+Fogvale.Presentation	public void Fogvale.ArmyView.HideCatalogue()
+Fogvale.Presentation	public void Fogvale.ArmyView.Present(float alpha, float dt, float distance, System.Collections.Generic.HashSet<Fogvale.Unit> selection)
+Fogvale.Presentation	public void Fogvale.ArmyView.ProbeCanopy()
+Fogvale.Presentation	public void Fogvale.ArmyView.ProbeSides(int cull)
+Fogvale.Presentation	public void Fogvale.ArmyView.TierView(int level)
+Fogvale.Presentation	public void Fogvale.ChunkView.BindRecon(Fogvale.Engagement battle)
+Fogvale.Presentation	public void Fogvale.ChunkView.Dispose()
+Fogvale.Presentation	public void Fogvale.ChunkView.Flush()
+Fogvale.Presentation	public void Fogvale.ChunkView.Focus(UnityEngine.Vector3 eye, int budget = 4)
+Fogvale.Presentation	public void Fogvale.ChunkView.Load()
+Fogvale.Presentation	public void Fogvale.ChunkView.SetPlants(Fogvale.Landscape scene, Fogvale.Passage lots = null)
+Fogvale.Presentation	public void Fogvale.MapCamera.Frame(float x, float z, float size, float angle)
+Fogvale.Presentation	public void Fogvale.MapCamera.FrameHome(float x, float z)
+Fogvale.Presentation	public void Fogvale.MapCamera.Move(float x, float z, float range, float azimuth, float dt)
+Fogvale.Presentation	public void Fogvale.MapCamera.PreviewView(float degrees, float pitch)
+Fogvale.Presentation	public void Fogvale.MapCamera.ReadInput(float dt)
+Fogvale.Presentation	public void Fogvale.MapCamera.Rotate(float radians)
+Fogvale.Presentation	public void Fogvale.MapCamera.Snap(float x, float z, float range, float azimuth)
+Fogvale.Presentation	public void Fogvale.MapCamera.StrategyInput(float dt, bool pointer)
+Fogvale.Presentation	public void Fogvale.MapCamera.StrategyMode(UniversalRenderPipelineAsset pipeline)
+Fogvale.Presentation	public void Fogvale.MapCamera.Zoom(float factor)
+Fogvale.Presentation	public void Fogvale.SurfaceMesh.Add(Fogvale.GridPoint p, Fogvale.Piece value, bool preview = false)
+Fogvale.Probes	@assembly
+Fogvale.Probes	@ref Fogvale.AI
+Fogvale.Probes	@ref Fogvale.Combat
+Fogvale.Probes	@ref Fogvale.Construction
+Fogvale.Probes	@ref Fogvale.Contracts
+Fogvale.Probes	@ref Fogvale.Economy
+Fogvale.Probes	@ref Fogvale.Entities
+Fogvale.Probes	@ref Fogvale.Environment
+Fogvale.Probes	@ref Fogvale.Events
+Fogvale.Probes	@ref Fogvale.Generation
+Fogvale.Probes	@ref Fogvale.Meshing
+Fogvale.Probes	@ref Fogvale.Navigation
+Fogvale.Probes	@ref Fogvale.Perception
+Fogvale.Probes	@ref Fogvale.Presentation
+Fogvale.Probes	@ref Fogvale.Recording
+Fogvale.Probes	@ref Fogvale.Rules
+Fogvale.Probes	@ref Fogvale.Terrain
+Fogvale.Probes	@ref Fogvale.UI
+Fogvale.Probes	@ref Fogvale.World
+Fogvale.Probes	@ref Unity.Burst
+Fogvale.Probes	@ref Unity.Collections
+Fogvale.Probes	@ref Unity.InputSystem
+Fogvale.Probes	@ref Unity.RenderPipelines.Core.Runtime
+Fogvale.Probes	@ref Unity.RenderPipelines.Universal.Runtime
+Fogvale.Probes	public static System.Collections.Generic.IEnumerable<string> Fogvale.Testing.RulesSortie.Run(Fogvale.Army a)
+Fogvale.Probes	public static class Fogvale.Testing.FieldOrders
+Fogvale.Probes	public static class Fogvale.Testing.RulesSortie
+Fogvale.Probes	public static void Fogvale.Testing.FieldOrders.Act(Fogvale.Army a, int step)
+Fogvale.Probes	public static void Fogvale.Testing.FieldOrders.Probe(Fogvale.Army a, int step, System.IO.TextWriter output)
+Fogvale.Recording	@assembly
+Fogvale.Recording	@ref Fogvale.Combat
+Fogvale.Recording	@ref Fogvale.Construction
+Fogvale.Recording	@ref Fogvale.Contracts
+Fogvale.Recording	@ref Fogvale.Economy
+Fogvale.Recording	@ref Fogvale.Entities
+Fogvale.Recording	@ref Fogvale.Environment
+Fogvale.Recording	@ref Fogvale.Events
+Fogvale.Recording	@ref Fogvale.Navigation
+Fogvale.Recording	@ref Fogvale.Perception
+Fogvale.Recording	@ref Fogvale.Rules
+Fogvale.Recording	@ref Fogvale.Terrain
+Fogvale.Recording	@ref Fogvale.World
+Fogvale.Recording	public Fogvale.MatchRecord.MatchRecord(Fogvale.Army a, string path, string game, string engine, long seed, string landscape, int range, int pass, double angle, string blue, string red, string run, string[] identities = null)
+Fogvale.Recording	public int Fogvale.MatchRecord.Blocks { get; }
+Fogvale.Recording	public int Fogvale.MatchRecord.QueueWaits { get; }
+Fogvale.Recording	public int Fogvale.MatchRecord.Tick { get; private set; }
+Fogvale.Recording	public long Fogvale.MatchRecord.BytesWritten { get; }
+Fogvale.Recording	public long Fogvale.MatchRecord.UncompressedBytes { get; }
+Fogvale.Recording	public override void Fogvale.MatchRecord.Emit(string kind, int side, params object[] fields)
+Fogvale.Recording	public sealed class Fogvale.MatchRecord : Fogvale.ActionJournal, System.IDisposable
+Fogvale.Recording	public string Fogvale.MatchRecord.Error { get; }
+Fogvale.Recording	public string Fogvale.MatchRecord.Filename { get; }
+Fogvale.Recording	public void Fogvale.MatchRecord.Dispose()
+Fogvale.Recording	public void Fogvale.MatchRecord.Finish(string reason)
+Fogvale.Rules	@assembly
+Fogvale.Rules	@ref Fogvale.Contracts
+Fogvale.Rules	Fogvale.Armor.Air = 4
+Fogvale.Rules	Fogvale.Armor.Heavy = 3
+Fogvale.Rules	Fogvale.Armor.Light = 1
+Fogvale.Rules	Fogvale.Armor.Medium = 2
+Fogvale.Rules	Fogvale.Armor.Personnel = 0
+Fogvale.Rules	Fogvale.Fire.AP = 2
+Fogvale.Rules	Fogvale.Fire.Bullet = 1
+Fogvale.Rules	Fogvale.Fire.HE = 3
+Fogvale.Rules	Fogvale.Fire.None = 0
+Fogvale.Rules	Fogvale.Targets.Aircraft = 4
+Fogvale.Rules	Fogvale.Targets.All = Fogvale.Targets.Aircraft | Fogvale.Targets.Ground
+Fogvale.Rules	Fogvale.Targets.Buildings = 8
+Fogvale.Rules	Fogvale.Targets.Ground = Fogvale.Targets.Land | Fogvale.Targets.Buildings
+Fogvale.Rules	Fogvale.Targets.Land = Fogvale.Targets.People | Fogvale.Targets.Vehicles
+Fogvale.Rules	Fogvale.Targets.None = 0
+Fogvale.Rules	Fogvale.Targets.People = 1
+Fogvale.Rules	Fogvale.Targets.Vehicles = 2
+Fogvale.Rules	public Fogvale.FacilitySpec.FacilitySpec(string name, int tier, int hp, int cost, int seconds, int limit, int half, int sight, Fogvale.Weapon gun = null)
+Fogvale.Rules	public Fogvale.Troop.Troop(Fogvale.UnitSpec s, int tier, Fogvale.Armor armor, int hp, int cost, double time, int pop, int sight, Fogvale.Weapon gun = null, int seats = 0, int load = 1, Fogvale.Weapon second = null)
+Fogvale.Rules	public Fogvale.UnitSpec.UnitSpec()
+Fogvale.Rules	public Fogvale.Weapon.Weapon(Fogvale.Fire type, Fogvale.Targets targets, int damage, double delay, double range, double radius = 0)
+Fogvale.Rules	public bool Fogvale.UnitSpec.Air
+Fogvale.Rules	public bool Fogvale.UnitSpec.Crush
+Fogvale.Rules	public bool Fogvale.UnitSpec.Guard
+Fogvale.Rules	public bool Fogvale.UnitSpec.Mobile
+Fogvale.Rules	public const double Fogvale.TrialRules.AmmoPeriod = 12
+Fogvale.Rules	public const double Fogvale.TrialRules.BoostSeconds = 32
+Fogvale.Rules	public const double Fogvale.TrialRules.CraterFactor = 0.48
+Fogvale.Rules	public const double Fogvale.TrialRules.CraterThreshold = 65
+Fogvale.Rules	public const double Fogvale.TrialRules.DropTime = 2.5
+Fogvale.Rules	public const double Fogvale.TrialRules.FoundationSeconds = 2.4
+Fogvale.Rules	public const double Fogvale.TrialRules.Recovery = 18
+Fogvale.Rules	public const double Fogvale.TrialRules.RetreatSpeed = 1.35
+Fogvale.Rules	public const double Fogvale.TrialRules.ShieldDelay = 12
+Fogvale.Rules	public const double Fogvale.TrialRules.StructureDamageMultiplier = 0.33
+Fogvale.Rules	public const double Fogvale.TrialRules.Survival = 0.5
+Fogvale.Rules	public const double Fogvale.TrialRules.VisionInterval = 0.35
+Fogvale.Rules	public const int Fogvale.TrialRules.BoostCost = 35
+Fogvale.Rules	public const int Fogvale.TrialRules.CutOre = 1
+Fogvale.Rules	public const int Fogvale.TrialRules.DigOre = 1
+Fogvale.Rules	public const int Fogvale.TrialRules.DigWork = 85
+Fogvale.Rules	public const int Fogvale.TrialRules.DomeHealth = 650
+Fogvale.Rules	public const int Fogvale.TrialRules.DomeRadius = 14
+Fogvale.Rules	public const int Fogvale.TrialRules.EmergencyIncome = 68
+Fogvale.Rules	public const int Fogvale.TrialRules.FieldRadius = 12
+Fogvale.Rules	public const int Fogvale.TrialRules.FoundationOre = 3
+Fogvale.Rules	public const int Fogvale.TrialRules.MaxFill = 114
+Fogvale.Rules	public const int Fogvale.TrialRules.MaxLevel = 5
+Fogvale.Rules	public const int Fogvale.TrialRules.MaxRelief = 4
+Fogvale.Rules	public const int Fogvale.TrialRules.MobileShield = 440
+Fogvale.Rules	public const int Fogvale.TrialRules.QueueLimit = 14
+Fogvale.Rules	public const int Fogvale.TrialRules.ReserveCapacity = 480
+Fogvale.Rules	public const int Fogvale.TrialRules.SoilWork = 60
+Fogvale.Rules	public const int Fogvale.TrialRules.StartOre = 1080
+Fogvale.Rules	public const int Fogvale.TrialRules.StoneWork = 100
+Fogvale.Rules	public const string Fogvale.TrialRules.Version = "Strategy-1.0"
+Fogvale.Rules	public double Fogvale.UnitSpec.Acceleration
+Fogvale.Rules	public double Fogvale.UnitSpec.Altitude
+Fogvale.Rules	public double Fogvale.UnitSpec.Cooldown
+Fogvale.Rules	public double Fogvale.UnitSpec.Damage
+Fogvale.Rules	public double Fogvale.UnitSpec.Height
+Fogvale.Rules	public double Fogvale.UnitSpec.Length
+Fogvale.Rules	public double Fogvale.UnitSpec.Offroad
+Fogvale.Rules	public double Fogvale.UnitSpec.Offset
+Fogvale.Rules	public double Fogvale.UnitSpec.Radius
+Fogvale.Rules	public double Fogvale.UnitSpec.Range
+Fogvale.Rules	public double Fogvale.UnitSpec.Rate
+Fogvale.Rules	public double Fogvale.UnitSpec.Reach
+Fogvale.Rules	public double Fogvale.UnitSpec.Slope
+Fogvale.Rules	public double Fogvale.UnitSpec.Speed
+Fogvale.Rules	public double Fogvale.UnitSpec.Step
+Fogvale.Rules	public double Fogvale.UnitSpec.Track
+Fogvale.Rules	public double Fogvale.UnitSpec.Turn
+Fogvale.Rules	public double Fogvale.UnitSpec.Wade
+Fogvale.Rules	public double Fogvale.UnitSpec.Water
+Fogvale.Rules	public double Fogvale.UnitSpec.Wheelbase
+Fogvale.Rules	public double Fogvale.UnitSpec.Width
+Fogvale.Rules	public enum Fogvale.Armor : int
+Fogvale.Rules	public enum Fogvale.Fire : int
+Fogvale.Rules	public enum Fogvale.Targets : int
+Fogvale.Rules	public int Fogvale.UnitSpec.Ammo
+Fogvale.Rules	public int Fogvale.UnitSpec.Cost
+Fogvale.Rules	public readonly Fogvale.Armor Fogvale.Troop.Armor
+Fogvale.Rules	public readonly Fogvale.Fire Fogvale.Weapon.Type
+Fogvale.Rules	public readonly Fogvale.Targets Fogvale.Weapon.Targets
+Fogvale.Rules	public readonly Fogvale.UnitSpec Fogvale.Troop.Spec
+Fogvale.Rules	public readonly Fogvale.Weapon Fogvale.FacilitySpec.Gun
+Fogvale.Rules	public readonly Fogvale.Weapon Fogvale.Troop.Gun
+Fogvale.Rules	public readonly Fogvale.Weapon Fogvale.Troop.Second
+Fogvale.Rules	public readonly double Fogvale.Troop.Seconds
+Fogvale.Rules	public readonly double Fogvale.Weapon.Delay
+Fogvale.Rules	public readonly double Fogvale.Weapon.Radius
+Fogvale.Rules	public readonly double Fogvale.Weapon.Range
+Fogvale.Rules	public readonly int Fogvale.FacilitySpec.Cost
+Fogvale.Rules	public readonly int Fogvale.FacilitySpec.Half
+Fogvale.Rules	public readonly int Fogvale.FacilitySpec.Health
+Fogvale.Rules	public readonly int Fogvale.FacilitySpec.Level
+Fogvale.Rules	public readonly int Fogvale.FacilitySpec.Limit
+Fogvale.Rules	public readonly int Fogvale.FacilitySpec.Seconds
+Fogvale.Rules	public readonly int Fogvale.FacilitySpec.Sight
+Fogvale.Rules	public readonly int Fogvale.Troop.Cost
+Fogvale.Rules	public readonly int Fogvale.Troop.Health
+Fogvale.Rules	public readonly int Fogvale.Troop.Level
+Fogvale.Rules	public readonly int Fogvale.Troop.Load
+Fogvale.Rules	public readonly int Fogvale.Troop.Pop
+Fogvale.Rules	public readonly int Fogvale.Troop.Seats
+Fogvale.Rules	public readonly int Fogvale.Troop.Sight
+Fogvale.Rules	public readonly int Fogvale.Weapon.Damage
+Fogvale.Rules	public readonly string Fogvale.FacilitySpec.Name
+Fogvale.Rules	public sealed class Fogvale.FacilitySpec
+Fogvale.Rules	public sealed class Fogvale.Troop
+Fogvale.Rules	public sealed class Fogvale.UnitSpec
+Fogvale.Rules	public sealed class Fogvale.Weapon
+Fogvale.Rules	public static (Fogvale.Block tile, int cost, int work, int hp, int span) Fogvale.TrialRules.Material(Fogvale.Stock material)
+Fogvale.Rules	public static Fogvale.Troop Fogvale.TrialRules.Find(string key)
+Fogvale.Rules	public static System.Collections.Generic.IReadOnlyDictionary<Fogvale.Facility, Fogvale.FacilitySpec> Fogvale.TrialRules.ValidateBuildings(System.Collections.Generic.IDictionary<Fogvale.Facility, Fogvale.FacilitySpec> entries)
+Fogvale.Rules	public static class Fogvale.Roster
+Fogvale.Rules	public static class Fogvale.TrialRules
+Fogvale.Rules	public static double Fogvale.TrialRules.DamageFactor(Fogvale.Fire fire, Fogvale.Armor armor)
+Fogvale.Rules	public static double Fogvale.TrialRules.GunPower(int level)
+Fogvale.Rules	public static double Fogvale.TrialRules.GunRate(int level)
+Fogvale.Rules	public static double Fogvale.TrialRules.HealthBonus(Fogvale.Facility type, int level)
+Fogvale.Rules	public static double Fogvale.TrialRules.UpgradeTime(Fogvale.FacilitySpec s, int level)
+Fogvale.Rules	public static int Fogvale.TrialRules.PlacedCost(int cost, Fogvale.Grade grade)
+Fogvale.Rules	public static int Fogvale.TrialRules.ShieldMax(int level)
+Fogvale.Rules	public static int Fogvale.TrialRules.Sight(Fogvale.FacilitySpec spec, int level)
+Fogvale.Rules	public static int Fogvale.TrialRules.Stage(int level)
+Fogvale.Rules	public static int Fogvale.TrialRules.UpgradeCost(Fogvale.FacilitySpec s, int level)
+Fogvale.Rules	public static readonly Fogvale.Troop[] Fogvale.TrialRules.Units
+Fogvale.Rules	public static readonly Fogvale.UnitSpec Fogvale.Roster.apc
+Fogvale.Rules	public static readonly Fogvale.UnitSpec Fogvale.Roster.artillery
+Fogvale.Rules	public static readonly Fogvale.UnitSpec Fogvale.Roster.bomber
+Fogvale.Rules	public static readonly Fogvale.UnitSpec Fogvale.Roster.car
+Fogvale.Rules	public static readonly Fogvale.UnitSpec Fogvale.Roster.dozer
+Fogvale.Rules	public static readonly Fogvale.UnitSpec Fogvale.Roster.mg
+Fogvale.Rules	public static readonly Fogvale.UnitSpec Fogvale.Roster.spotter
+Fogvale.Rules	public static readonly Fogvale.UnitSpec Fogvale.Roster.tank
+Fogvale.Rules	public static readonly Fogvale.UnitSpec Fogvale.Roster.worker
+Fogvale.Rules	public static readonly Fogvale.UnitSpec[] Fogvale.Roster.All
+Fogvale.Rules	public static readonly System.Collections.Generic.IReadOnlyDictionary<Fogvale.Facility, Fogvale.FacilitySpec> Fogvale.TrialRules.Buildings
+Fogvale.Rules	public static readonly double[,] Fogvale.TrialRules.Hit
+Fogvale.Rules	public static readonly double[] Fogvale.TrialRules.Strength
+Fogvale.Rules	public static readonly double[] Fogvale.TrialRules.UnlockPrice
+Fogvale.Rules	public static readonly int[] Fogvale.TrialRules.Cap
+Fogvale.Rules	public static readonly int[] Fogvale.TrialRules.FrontIncome
+Fogvale.Rules	public static readonly int[] Fogvale.TrialRules.Headquarters
+Fogvale.Rules	public static readonly int[] Fogvale.TrialRules.Income
+Fogvale.Rules	public static readonly int[] Fogvale.TrialRules.Population
+Fogvale.Rules	public string Fogvale.UnitSpec.Key
+Fogvale.Rules	public string Fogvale.UnitSpec.Name
+Fogvale.Terrain	@assembly
+Fogvale.Terrain	@ref Fogvale.Contracts
+Fogvale.Terrain	double Fogvale.IHeightQuery.Top(int x, int z)
+Fogvale.Terrain	public (double bottom, double top) Fogvale.VoxelWorld.FluidRange(int x, int y, int z)
+Fogvale.Terrain	public Fogvale.Block Fogvale.Column.Natural(int y)
+Fogvale.Terrain	public Fogvale.Block Fogvale.VoxelWorld.At(int x, int y, int z, bool display = false)
+Fogvale.Terrain	public Fogvale.Block Fogvale.VoxelWorld.CubeAt(int x, int y, int z, bool display = false)
+Fogvale.Terrain	public Fogvale.CampPlan Fogvale.VoxelWorld.Camps { get; }
+Fogvale.Terrain	public Fogvale.CampPlan.CampPlan(Fogvale.CampPlan.Site a, Fogvale.CampPlan.Site b, (int, int)[] road, int first, int last, Fogvale.CampPlan.Site[] sites = null, (int, int)[][] routes = null)
+Fogvale.Terrain	public Fogvale.CampPlan.Site.Site(int x, int z, bool main, int east, int south, int floor, int gunX, int gunZ)
+Fogvale.Terrain	public Fogvale.Column Fogvale.VoxelWorld.Original(int x, int z)
+Fogvale.Terrain	public Fogvale.Column.Column()
+Fogvale.Terrain	public Fogvale.Column.Column(int height, Fogvale.Block skin, Fogvale.Cover cover = Fogvale.Cover.None, int water = -32768, byte forest = 0, byte humidity = 128)
+Fogvale.Terrain	public Fogvale.Piece Fogvale.VoxelWorld.Get(int x, int y, int z)
+Fogvale.Terrain	public Fogvale.Piece Fogvale.VoxelWorld.Plane(int x, int z, double y, double dx, double dz)
+Fogvale.Terrain	public Fogvale.Place Fogvale.CampPlan.Point(Fogvale.IHeightQuery w, int index)
+Fogvale.Terrain	public Fogvale.Place Fogvale.CampPlan.Site.At(Fogvale.IHeightQuery w, int dx = 0, int dz = 0)
+Fogvale.Terrain	public Fogvale.VoxelWorld.VoxelWorld(Fogvale.VoxelWorld source, bool initial)
+Fogvale.Terrain	public Fogvale.VoxelWorld.VoxelWorld(int size, int maxY, Fogvale.Column[] initial, int landscapeSeed = 0, Fogvale.CampPlan camps = null)
+Fogvale.Terrain	public Fogvale.WaterCell Fogvale.WaterSimulation.Get(int x, int y, int z)
+Fogvale.Terrain	public Fogvale.WaterCell.WaterCell()
+Fogvale.Terrain	public Fogvale.WaterSimulation Fogvale.VoxelWorld.Water { get; }
+Fogvale.Terrain	public System.Collections.Generic.IEnumerable<(int row, Fogvale.Piece value)> Fogvale.VoxelWorld.Shapes(int x, int z)
+Fogvale.Terrain	public System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<int, Fogvale.WaterCell>> Fogvale.WaterSimulation.Cells(int x, int z)
+Fogvale.Terrain	public System.Collections.Generic.IEnumerable<double> Fogvale.VoxelWorld.Surfaces(int x, int z, double dx = 0, double dz = 0)
+Fogvale.Terrain	public System.Func<int, int, int, bool> Fogvale.VoxelWorld.RootSupport { private get; set; }
+Fogvale.Terrain	public bool Fogvale.CampPlan.Site.Foundation(Fogvale.Column[] cells, int size)
+Fogvale.Terrain	public bool Fogvale.VoxelWorld.CanFill(int x, int y, int z)
+Fogvale.Terrain	public bool Fogvale.VoxelWorld.Dig(int x, int y, int z)
+Fogvale.Terrain	public bool Fogvale.VoxelWorld.Edited(int chunk)
+Fogvale.Terrain	public bool Fogvale.VoxelWorld.Fill(int x, int y, int z, Fogvale.Block block)
+Fogvale.Terrain	public bool Fogvale.VoxelWorld.HasEdits(int x, int z)
+Fogvale.Terrain	public bool Fogvale.VoxelWorld.Inside(int x, int z)
+Fogvale.Terrain	public bool Fogvale.VoxelWorld.Obstructed(int x, int z, double dx, double dz, double lo, double hi)
+Fogvale.Terrain	public bool Fogvale.VoxelWorld.Set(int x, int y, int z, Fogvale.Block block)
+Fogvale.Terrain	public bool Fogvale.VoxelWorld.Set(int x, int y, int z, Fogvale.Piece piece)
+Fogvale.Terrain	public bool Fogvale.VoxelWorld.SolidAt(int x, double y, int z, double dx = 0, double dz = 0)
+Fogvale.Terrain	public bool Fogvale.VoxelWorld.SurfaceIntact(int x, int z)
+Fogvale.Terrain	public bool Fogvale.VoxelWorld.SurveyTrial(System.Collections.Generic.IReadOnlyList<(Fogvale.GridPoint Point, Fogvale.Piece Value)> changes, System.Func<bool> canTraverse)
+Fogvale.Terrain	public bool Fogvale.WaterCell.Wet { get; }
+Fogvale.Terrain	public bool Fogvale.WaterSimulation.IsSource(int x, int y, int z)
+Fogvale.Terrain	public const int Fogvale.VoxelWorld.ChunkSize = 32
+Fogvale.Terrain	public const int Fogvale.VoxelWorld.FloorY = -64
+Fogvale.Terrain	public const int Fogvale.WaterSimulation.HorizontalRange = 7
+Fogvale.Terrain	public const int Fogvale.WaterSimulation.PerTick = 450
+Fogvale.Terrain	public const int Fogvale.WorldLimits.FloorY = -64
+Fogvale.Terrain	public const short Fogvale.Column.Dry = -32768
+Fogvale.Terrain	public const string Fogvale.Baseline.Version = "temperate-macro-4"
+Fogvale.Terrain	public const ulong Fogvale.Baseline.LayoutHi = 5921246740674373613
+Fogvale.Terrain	public const ulong Fogvale.Baseline.LayoutLo = 13145917443033033788
+Fogvale.Terrain	public double Fogvale.VoxelWorld.GroundAt(int x, int z, double referenceY)
+Fogvale.Terrain	public double Fogvale.VoxelWorld.NearestFloor(int x, int z, double dx, double dz, double hint, double ceiling = Infinity)
+Fogvale.Terrain	public double Fogvale.VoxelWorld.Top(int x, int z)
+Fogvale.Terrain	public double Fogvale.VoxelWorld.WaterTop(int x, int z)
+Fogvale.Terrain	public double Fogvale.WaterSimulation.Depth(int x, int z, double foot)
+Fogvale.Terrain	public double Fogvale.WaterSimulation.DesignLevel(int x, int z)
+Fogvale.Terrain	public double Fogvale.WaterSimulation.Top(int x, int z)
+Fogvale.Terrain	public event System.Action<Fogvale.GridPoint, Fogvale.Piece, Fogvale.Piece> Fogvale.VoxelWorld.PieceChanged
+Fogvale.Terrain	public event System.Action<Fogvale.GridPoint> Fogvale.WaterSimulation.FluidChanged
+Fogvale.Terrain	public event System.Action<int, int, int, Fogvale.Block, Fogvale.Block> Fogvale.VoxelWorld.BlockChanged
+Fogvale.Terrain	public event System.Action<int> Fogvale.VoxelWorld.ChunkChanged
+Fogvale.Terrain	public event System.Action<int> Fogvale.VoxelWorld.WaterChanged
+Fogvale.Terrain	public int Fogvale.VoxelWorld.Across { get; }
+Fogvale.Terrain	public int Fogvale.VoxelWorld.ChunkAt(int x, int z)
+Fogvale.Terrain	public int Fogvale.VoxelWorld.MaxXZ { get; }
+Fogvale.Terrain	public int Fogvale.WaterSimulation.Count { get; private set; }
+Fogvale.Terrain	public int Fogvale.WaterSimulation.Pending { get; }
+Fogvale.Terrain	public int Fogvale.WaterSimulation.Settle(int limit = 1000)
+Fogvale.Terrain	public int Fogvale.WaterSimulation.SourceCount { get; private set; }
+Fogvale.Terrain	public int Fogvale.WaterSimulation.Step(int budget = 450)
+Fogvale.Terrain	public interface Fogvale.IHeightQuery
+Fogvale.Terrain	public long Fogvale.VoxelWorld.LandRevision { get; private set; }
+Fogvale.Terrain	public long Fogvale.VoxelWorld.Revision { get; private set; }
+Fogvale.Terrain	public long Fogvale.VoxelWorld.Version(int chunk)
+Fogvale.Terrain	public long Fogvale.WaterSimulation.Revision { get; private set; }
+Fogvale.Terrain	public long Fogvale.WaterSimulation.Updates { get; private set; }
+Fogvale.Terrain	public readonly (int x, int z)[] Fogvale.CampPlan.Road
+Fogvale.Terrain	public readonly (int x, int z)[][] Fogvale.CampPlan.Routes
+Fogvale.Terrain	public readonly Fogvale.Barrier Fogvale.CampPlan.Site.House
+Fogvale.Terrain	public readonly Fogvale.Block Fogvale.Column.Skin
+Fogvale.Terrain	public readonly Fogvale.CampPlan.Site Fogvale.CampPlan.Front
+Fogvale.Terrain	public readonly Fogvale.CampPlan.Site Fogvale.CampPlan.Main
+Fogvale.Terrain	public readonly Fogvale.CampPlan.Site[] Fogvale.CampPlan.Sites
+Fogvale.Terrain	public readonly Fogvale.Cover Fogvale.Column.Cover
+Fogvale.Terrain	public readonly System.Collections.Generic.Dictionary<Fogvale.GridPoint, (int length, int offset, int side)> Fogvale.VoxelWorld.CableEdges
+Fogvale.Terrain	public readonly System.Collections.Generic.List<Fogvale.Place> Fogvale.CampPlan.Mines
+Fogvale.Terrain	public readonly bool Fogvale.CampPlan.Strategic
+Fogvale.Terrain	public readonly bool Fogvale.WaterCell.Falling
+Fogvale.Terrain	public readonly bool Fogvale.WaterCell.Source
+Fogvale.Terrain	public readonly byte Fogvale.Column.Forest
+Fogvale.Terrain	public readonly byte Fogvale.Column.Humidity
+Fogvale.Terrain	public readonly double Fogvale.WaterCell.Bottom
+Fogvale.Terrain	public readonly double Fogvale.WaterCell.Height
+Fogvale.Terrain	public readonly int Fogvale.CampPlan.First
+Fogvale.Terrain	public readonly int Fogvale.CampPlan.Last
+Fogvale.Terrain	public readonly int Fogvale.CampPlan.Site.GunX
+Fogvale.Terrain	public readonly int Fogvale.CampPlan.Site.GunZ
+Fogvale.Terrain	public readonly int Fogvale.CampPlan.Site.RadiusX
+Fogvale.Terrain	public readonly int Fogvale.CampPlan.Site.RadiusZ
+Fogvale.Terrain	public readonly int Fogvale.CampPlan.Site.X
+Fogvale.Terrain	public readonly int Fogvale.CampPlan.Site.Z
+Fogvale.Terrain	public readonly int Fogvale.VoxelWorld.LandscapeSeed
+Fogvale.Terrain	public readonly int Fogvale.VoxelWorld.MaxY
+Fogvale.Terrain	public readonly int Fogvale.VoxelWorld.MinXZ
+Fogvale.Terrain	public readonly int Fogvale.VoxelWorld.Size
+Fogvale.Terrain	public readonly int Fogvale.WaterCell.Dx
+Fogvale.Terrain	public readonly int Fogvale.WaterCell.Dz
+Fogvale.Terrain	public readonly int Fogvale.WaterCell.Level
+Fogvale.Terrain	public readonly short Fogvale.Column.Base
+Fogvale.Terrain	public readonly short Fogvale.Column.Water
+Fogvale.Terrain	public readonly struct Fogvale.Column
+Fogvale.Terrain	public readonly struct Fogvale.WaterCell
+Fogvale.Terrain	public sealed class Fogvale.CampPlan
+Fogvale.Terrain	public sealed class Fogvale.CampPlan.Site
+Fogvale.Terrain	public sealed class Fogvale.VoxelWorld : Fogvale.IHeightQuery
+Fogvale.Terrain	public sealed class Fogvale.WaterSimulation
+Fogvale.Terrain	public static (double gain, double lowland, double incision, double valley, int lakes) Fogvale.Baseline.Profile(string name)
+Fogvale.Terrain	public static class Fogvale.Baseline
+Fogvale.Terrain	public static class Fogvale.Noise
+Fogvale.Terrain	public static class Fogvale.WorldLimits
+Fogvale.Terrain	public static double Fogvale.Noise.Clip(double x, double lo = 0, double hi = 1)
+Fogvale.Terrain	public static double Fogvale.Noise.Field(double x, double z, int seed, double spread, int salt, int octaves = 3, double persist = 0.45)
+Fogvale.Terrain	public static double Fogvale.Noise.Hash(int x, int z, int seed)
+Fogvale.Terrain	public static double Fogvale.Noise.LayoutAngle(long seed)
+Fogvale.Terrain	public static double Fogvale.Noise.Length(double x, double z)
+Fogvale.Terrain	public static double Fogvale.Noise.Mix(double a, double b, double t)
+Fogvale.Terrain	public static double Fogvale.Noise.Smooth(double a, double b, double x)
+Fogvale.Terrain	public static double Fogvale.Noise.Variation(double x, double y, double z, int seed, int octaves)
+Fogvale.Terrain	public static int Fogvale.Noise.RoundJS(double x)
+Fogvale.Terrain	public static int Fogvale.VoxelWorld.AtlasTile(int layer)
+Fogvale.Terrain	public static readonly int[] Fogvale.Baseline.Tiles
+Fogvale.Terrain	public static readonly string[] Fogvale.Baseline.Covers
+Fogvale.Terrain	public static readonly string[] Fogvale.Baseline.Rows
+Fogvale.Terrain	public void Fogvale.VoxelWorld.ExistingEdits(System.Action<Fogvale.GridPoint, Fogvale.Piece> send)
+Fogvale.Terrain	public void Fogvale.VoxelWorld.Extent(int x, int z, out int low, out int high)
+Fogvale.Terrain	public void Fogvale.VoxelWorld.RememberColumn(Fogvale.VoxelWorld source, int index, bool solid)
+Fogvale.Terrain	public void Fogvale.VoxelWorld.Touch(int x, int z, bool land)
+Fogvale.Terrain	public void Fogvale.WaterSimulation.ExistingWater(System.Action<Fogvale.GridPoint> send)
+Fogvale.Terrain	public void Fogvale.WaterSimulation.SetSource(int x, int y, int z, bool enabled = true)
+Fogvale.UI	@assembly
+Fogvale.UI	@ref Fogvale.AI
+Fogvale.UI	@ref Fogvale.Combat
+Fogvale.UI	@ref Fogvale.Construction
+Fogvale.UI	@ref Fogvale.Contracts
+Fogvale.UI	@ref Fogvale.Economy
+Fogvale.UI	@ref Fogvale.Entities
+Fogvale.UI	@ref Fogvale.Environment
+Fogvale.UI	@ref Fogvale.Events
+Fogvale.UI	@ref Fogvale.Generation
+Fogvale.UI	@ref Fogvale.Meshing
+Fogvale.UI	@ref Fogvale.Navigation
+Fogvale.UI	@ref Fogvale.Perception
+Fogvale.UI	@ref Fogvale.Presentation
+Fogvale.UI	@ref Fogvale.Recording
+Fogvale.UI	@ref Fogvale.Rules
+Fogvale.UI	@ref Fogvale.Terrain
+Fogvale.UI	@ref Fogvale.World
+Fogvale.UI	@ref Unity.Burst
+Fogvale.UI	@ref Unity.Collections
+Fogvale.UI	@ref Unity.InputSystem
+Fogvale.UI	@ref Unity.RenderPipelines.Core.Runtime
+Fogvale.UI	@ref Unity.RenderPipelines.Universal.Runtime
+Fogvale.UI	public static (Fogvale.Site start, Fogvale.Site end) Fogvale.WorksRange.Points(Fogvale.ProjectKind kind)
+Fogvale.UI	public static Fogvale.VoxelWorld Fogvale.WorksRange.Create()
+Fogvale.UI	public static class Fogvale.WorksRange
+Fogvale.World	#if BALANCE + public double Fogvale.Engagement.FirstHit
+Fogvale.World	#if BALANCE + public double Fogvale.Engagement.FirstShot
+Fogvale.World	#if BALANCE + public double Fogvale.Engagement.Skirmish
+Fogvale.World	#if BALANCE + public int Fogvale.Engagement.Impacts
+Fogvale.World	#if BALANCE + public int Fogvale.Engagement.Shots
+Fogvale.World	#if BALANCE + public long Fogvale.Army.PathTicks
+Fogvale.World	#if BALANCE + public long Fogvale.Engagement.FightTicks
+Fogvale.World	#if BALANCE + public long Fogvale.Engagement.VisionTicks
+Fogvale.World	#if BALANCE + public readonly double[] Fogvale.Engagement.BaseHit
+Fogvale.World	#if BALANCE + public readonly double[] Fogvale.Engagement.Threat
+Fogvale.World	@assembly
+Fogvale.World	@ref Fogvale.Combat
+Fogvale.World	@ref Fogvale.Construction
+Fogvale.World	@ref Fogvale.Contracts
+Fogvale.World	@ref Fogvale.Economy
+Fogvale.World	@ref Fogvale.Entities
+Fogvale.World	@ref Fogvale.Environment
+Fogvale.World	@ref Fogvale.Events
+Fogvale.World	@ref Fogvale.Generation
+Fogvale.World	@ref Fogvale.Movement
+Fogvale.World	@ref Fogvale.Navigation
+Fogvale.World	@ref Fogvale.Perception
+Fogvale.World	@ref Fogvale.Rules
+Fogvale.World	@ref Fogvale.Terrain
+Fogvale.World	Fogvale.Foundation Fogvale.IFactionOrders.PreviewBuild(Fogvale.OrderContext actor, Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.Post ruin = null)
+Fogvale.World	bool Fogvale.IFactionOrders.Attack(Fogvale.OrderContext actor, Fogvale.Unit unit, Fogvale.Contact target)
+Fogvale.World	bool Fogvale.IFactionOrders.Build(Fogvale.OrderContext actor, Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.Post ruin = null)
+Fogvale.World	bool Fogvale.IFactionOrders.Cancel(Fogvale.OrderContext actor, Fogvale.Post site)
+Fogvale.World	bool Fogvale.IFactionOrders.CancelTraining(Fogvale.OrderContext actor)
+Fogvale.World	bool Fogvale.IFactionOrders.DeployResident(Fogvale.OrderContext actor)
+Fogvale.World	bool Fogvale.IFactionOrders.March(Fogvale.OrderContext actor, Fogvale.Unit unit, Fogvale.Place destination)
+Fogvale.World	bool Fogvale.IFactionOrders.Retreat(Fogvale.OrderContext actor, Fogvale.Unit unit)
+Fogvale.World	bool Fogvale.IFactionOrders.Train(Fogvale.OrderContext actor, Fogvale.Troop type)
+Fogvale.World	bool Fogvale.IFactionOrders.Upgrade(Fogvale.OrderContext actor, Fogvale.Post site)
+Fogvale.World	bool Fogvale.IMovementOrders.Stop(Fogvale.OrderContext actor, Fogvale.Unit unit)
+Fogvale.World	int Fogvale.IMovementOrders.MoveGroup(Fogvale.OrderContext actor, System.Collections.Generic.IEnumerable<Fogvale.Unit> group, Fogvale.Place goal)
+Fogvale.World	public Fogvale.ActionJournal Fogvale.Army.Journal
+Fogvale.World	public Fogvale.Activity Fogvale.FriendlyUnit.State { get; }
+Fogvale.World	public Fogvale.Army.Army(Fogvale.VoxelWorld world)
+Fogvale.World	public Fogvale.Engagement Fogvale.Army.Battle { get; private set; }
+Fogvale.World	public Fogvale.EntityId? Fogvale.FriendlyUnit.FocusId { get; }
+Fogvale.World	public Fogvale.Facility Fogvale.FriendlySite.Kind { get; }
+Fogvale.World	public Fogvale.FacilitySpec Fogvale.FriendlySite.Spec { get; }
+Fogvale.World	public Fogvale.FactionOrders.FactionOrders(Fogvale.Army a, int side)
+Fogvale.World	public Fogvale.FactionView Fogvale.FactionOrders.View { get; }
+Fogvale.World	public Fogvale.Force Fogvale.Engagement.Current { get; }
+Fogvale.World	public Fogvale.Foundation Fogvale.Engagement.PreviewBuild(Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.Post ruin = null)
+Fogvale.World	public Fogvale.Foundation Fogvale.Engagement.PreviewBuild(Fogvale.OrderContext actor, Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.Post ruin = null)
+Fogvale.World	public Fogvale.FriendlySite Fogvale.FactionView.FindSite(System.Predicate<Fogvale.FriendlySite> match)
+Fogvale.World	public Fogvale.FriendlySite Fogvale.FactionView.Get(Fogvale.Facility kind)
+Fogvale.World	public Fogvale.Landscape Fogvale.Army.Scene { get; private set; }
+Fogvale.World	public Fogvale.ObservedContact.ObservedContact()
+Fogvale.World	public Fogvale.Place Fogvale.Army.Base { get; private set; }
+Fogvale.World	public Fogvale.Place Fogvale.FriendlySite.At { get; }
+Fogvale.World	public Fogvale.Place Fogvale.FriendlyUnit.Position { get; }
+Fogvale.World	public Fogvale.Project Fogvale.FactionOrders.Create(Fogvale.ProjectRequest request, Fogvale.ProjectPlan plan)
+Fogvale.World	public Fogvale.ProjectPlan Fogvale.FactionOrders.Preview(Fogvale.ProjectRequest request)
+Fogvale.World	public Fogvale.Recon Fogvale.Engagement.Sight { get; }
+Fogvale.World	public Fogvale.Recon[] Fogvale.Engagement.Intel { get; }
+Fogvale.World	public Fogvale.SiteOffer Fogvale.FactionOrders.PreviewBuild(Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.FriendlySite ruin)
+Fogvale.World	public Fogvale.SiteOffer.SiteOffer()
+Fogvale.World	public Fogvale.SummitPlan Fogvale.Army.Summit { get; private set; }
+Fogvale.World	public Fogvale.Unit Fogvale.Army.Spawn(Fogvale.UnitSpec s, Fogvale.Place target, double yaw = 1.5707963267948966, int side = 0)
+Fogvale.World	public Fogvale.VoxelWorld Fogvale.Army.World { get; }
+Fogvale.World	public Fogvale.Weapon Fogvale.FriendlyUnit.Gun { get; }
+Fogvale.World	public Fogvale.WorkId Fogvale.FriendlyUnit.Job { get; }
+Fogvale.World	public System.Collections.Generic.IReadOnlyList<(Fogvale.Place at, Fogvale.Facility kind)> Fogvale.FactionView.Known { get; }
+Fogvale.World	public System.Collections.Generic.IReadOnlyList<Fogvale.FriendlySite> Fogvale.FactionView.Sites { get; }
+Fogvale.World	public System.Collections.Generic.IReadOnlyList<Fogvale.FriendlyUnit> Fogvale.FactionView.Units { get; }
+Fogvale.World	public System.Collections.Generic.IReadOnlyList<Fogvale.ObservedContact> Fogvale.FactionView.Contacts { get; }
+Fogvale.World	public System.Collections.Generic.IReadOnlyList<Fogvale.Place> Fogvale.FactionView.Mines { get; }
+Fogvale.World	public System.Collections.Generic.IReadOnlyList<Fogvale.Round> Fogvale.Engagement.Rounds { get; }
+Fogvale.World	public bool Fogvale.Army.Move(Fogvale.Unit u, Fogvale.Place target)
+Fogvale.World	public bool Fogvale.Army.Protected(int x, int z)
+Fogvale.World	public bool Fogvale.Army.Reachable(Fogvale.ProjectPlan plan)
+Fogvale.World	public bool Fogvale.Army.Stop(Fogvale.OrderContext actor, Fogvale.Unit u)
+Fogvale.World	public bool Fogvale.Army.Stop(Fogvale.Unit u)
+Fogvale.World	public bool Fogvale.Engagement.Attack(Fogvale.OrderContext actor, Fogvale.Unit u, Fogvale.Contact t)
+Fogvale.World	public bool Fogvale.Engagement.Attack(Fogvale.Unit u, Fogvale.Contact t)
+Fogvale.World	public bool Fogvale.Engagement.Boost(Fogvale.Unit u)
+Fogvale.World	public bool Fogvale.Engagement.Build(Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.Post ruin = null)
+Fogvale.World	public bool Fogvale.Engagement.Build(Fogvale.OrderContext actor, Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.Post ruin = null)
+Fogvale.World	public bool Fogvale.Engagement.Cancel(Fogvale.OrderContext actor, Fogvale.Post post)
+Fogvale.World	public bool Fogvale.Engagement.Cancel(Fogvale.Post p)
+Fogvale.World	public bool Fogvale.Engagement.CancelTraining()
+Fogvale.World	public bool Fogvale.Engagement.CancelTraining(Fogvale.OrderContext actor)
+Fogvale.World	public bool Fogvale.Engagement.DeployResident()
+Fogvale.World	public bool Fogvale.Engagement.DeployResident(Fogvale.OrderContext actor)
+Fogvale.World	public bool Fogvale.Engagement.Load(Fogvale.Unit vehicle, Fogvale.Unit passenger)
+Fogvale.World	public bool Fogvale.Engagement.March(Fogvale.OrderContext actor, Fogvale.Unit u, Fogvale.Place goal)
+Fogvale.World	public bool Fogvale.Engagement.March(Fogvale.Unit u, Fogvale.Place goal)
+Fogvale.World	public bool Fogvale.Engagement.NeedsRescue(int side)
+Fogvale.World	public bool Fogvale.Engagement.Retreat(Fogvale.OrderContext actor, Fogvale.Unit u)
+Fogvale.World	public bool Fogvale.Engagement.Retreat(Fogvale.Unit u)
+Fogvale.World	public bool Fogvale.Engagement.See(Fogvale.Unit u)
+Fogvale.World	public bool Fogvale.Engagement.Train(Fogvale.OrderContext actor, Fogvale.Troop type)
+Fogvale.World	public bool Fogvale.Engagement.Train(Fogvale.Troop r)
+Fogvale.World	public bool Fogvale.Engagement.Unload(Fogvale.Unit vehicle)
+Fogvale.World	public bool Fogvale.Engagement.Upgrade(Fogvale.OrderContext actor, Fogvale.Post post)
+Fogvale.World	public bool Fogvale.Engagement.Upgrade(Fogvale.Post p)
+Fogvale.World	public bool Fogvale.Engagement.Visible(int side, int x, int z)
+Fogvale.World	public bool Fogvale.FactionOrders.Attack(Fogvale.FriendlyUnit unit, Fogvale.ObservedContact enemy)
+Fogvale.World	public bool Fogvale.FactionOrders.Build(Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.FriendlySite ruin, System.Collections.Generic.ICollection<int> crew)
+Fogvale.World	public bool Fogvale.FactionOrders.Cancel(Fogvale.FriendlySite site)
+Fogvale.World	public bool Fogvale.FactionOrders.Cancel(int job)
+Fogvale.World	public bool Fogvale.FactionOrders.CancelTraining()
+Fogvale.World	public bool Fogvale.FactionOrders.DeployResident()
+Fogvale.World	public bool Fogvale.FactionOrders.Recording { get; }
+Fogvale.World	public bool Fogvale.FactionOrders.Retreat(Fogvale.FriendlyUnit unit)
+Fogvale.World	public bool Fogvale.FactionOrders.Stop(Fogvale.FriendlyUnit unit)
+Fogvale.World	public bool Fogvale.FactionOrders.Train(Fogvale.Troop type)
+Fogvale.World	public bool Fogvale.FactionOrders.Upgrade(Fogvale.FriendlySite site)
+Fogvale.World	public bool Fogvale.FactionView.Finished { get; }
+Fogvale.World	public bool Fogvale.FactionView.NeedsRescue { get; }
+Fogvale.World	public bool Fogvale.FactionView.Queued(Fogvale.Troop type)
+Fogvale.World	public bool Fogvale.FactionView.Water(int x, int z)
+Fogvale.World	public bool Fogvale.FriendlySite.Building { get; }
+Fogvale.World	public bool Fogvale.FriendlySite.Busy { get; }
+Fogvale.World	public bool Fogvale.FriendlySite.Established { get; }
+Fogvale.World	public bool Fogvale.FriendlySite.Live { get; }
+Fogvale.World	public bool Fogvale.FriendlyUnit.Air { get; }
+Fogvale.World	public bool Fogvale.FriendlyUnit.Arrived { get; }
+Fogvale.World	public bool Fogvale.FriendlyUnit.Ready { get; }
+Fogvale.World	public bool Fogvale.FriendlyUnit.Retreating { get; }
+Fogvale.World	public bool Fogvale.FriendlyUnit.Sheltered { get; }
+Fogvale.World	public bool Fogvale.SiteOffer.CanAssign(int unitId)
+Fogvale.World	public byte Fogvale.FactionView.At(int x, int z)
+Fogvale.World	public double Fogvale.Army.EstimatedRate(Fogvale.ProjectPlan plan, int count)
+Fogvale.World	public double Fogvale.FactionView.FirstDuration { get; }
+Fogvale.World	public double Fogvale.FactionView.LastAirHit { get; }
+Fogvale.World	public double Fogvale.FactionView.Rescue { get; }
+Fogvale.World	public double Fogvale.FactionView.Time { get; }
+Fogvale.World	public double Fogvale.FactionView.Training { get; }
+Fogvale.World	public double Fogvale.FriendlySite.Remaining { get; }
+Fogvale.World	public double Fogvale.FriendlyUnit.Radius { get; }
+Fogvale.World	public double Fogvale.FriendlyUnit.Rate { get; }
+Fogvale.World	public double Fogvale.FriendlyUnit.Speed { get; }
+Fogvale.World	public event System.Action<Fogvale.Feedback> Fogvale.Army.Signal
+Fogvale.World	public float Fogvale.FactionView.Surface(int x, int z)
+Fogvale.World	public int Fogvale.Army.Available(Fogvale.ProjectPlan plan)
+Fogvale.World	public int Fogvale.Army.Explosion(Fogvale.Place p, float radius)
+Fogvale.World	public int Fogvale.Army.LastExpanded { get; }
+Fogvale.World	public int Fogvale.Army.MoveGroup(Fogvale.OrderContext actor, System.Collections.Generic.IEnumerable<Fogvale.Unit> group, Fogvale.Place target)
+Fogvale.World	public int Fogvale.Army.MoveGroup(System.Collections.Generic.IEnumerable<Fogvale.Unit> group, Fogvale.Place target)
+Fogvale.World	public int Fogvale.Army.SelectedCount { get; }
+Fogvale.World	public int Fogvale.Engagement.Active { get; private set; }
+Fogvale.World	public int Fogvale.Engagement.Result { get; private set; }
+Fogvale.World	public int Fogvale.Engagement.Used(int side)
+Fogvale.World	public int Fogvale.FactionOrders.MoveGroup(System.Collections.Generic.IReadOnlyList<Fogvale.FriendlyUnit> units, Fogvale.Place goal)
+Fogvale.World	public int Fogvale.FactionView.Capacity { get; }
+Fogvale.World	public int Fogvale.FactionView.Income { get; }
+Fogvale.World	public int Fogvale.FactionView.Level(Fogvale.Facility kind)
+Fogvale.World	public int Fogvale.FactionView.MaxXZ { get; }
+Fogvale.World	public int Fogvale.FactionView.MinXZ { get; }
+Fogvale.World	public int Fogvale.FactionView.Ore { get; }
+Fogvale.World	public int Fogvale.FactionView.Population { get; }
+Fogvale.World	public int Fogvale.FactionView.QueueCount { get; }
+Fogvale.World	public int Fogvale.FactionView.Revision { get; }
+Fogvale.World	public int Fogvale.FactionView.Side { get; }
+Fogvale.World	public int Fogvale.FactionView.Size { get; }
+Fogvale.World	public int Fogvale.FactionView.Used { get; }
+Fogvale.World	public int Fogvale.FriendlySite.Hp { get; }
+Fogvale.World	public int Fogvale.FriendlySite.Id { get; }
+Fogvale.World	public int Fogvale.FriendlySite.Level { get; }
+Fogvale.World	public int Fogvale.FriendlyUnit.Health { get; }
+Fogvale.World	public int Fogvale.FriendlyUnit.Hp { get; }
+Fogvale.World	public int Fogvale.FriendlyUnit.Id { get; }
+Fogvale.World	public int Fogvale.FriendlyUnit.Pop { get; }
+Fogvale.World	public int Fogvale.SiteOffer.Cost { get; }
+Fogvale.World	public interface Fogvale.IFactionOrders
+Fogvale.World	public interface Fogvale.IMovementOrders
+Fogvale.World	public long Fogvale.FriendlyUnit.CommandId { get; }
+Fogvale.World	public readonly Fogvale.Armor Fogvale.ObservedContact.Armor
+Fogvale.World	public readonly Fogvale.Construction Fogvale.Army.Works
+Fogvale.World	public readonly Fogvale.EntityId Fogvale.ObservedContact.Identity
+Fogvale.World	public readonly Fogvale.Facility? Fogvale.ObservedContact.Facility
+Fogvale.World	public readonly Fogvale.Force[] Fogvale.Engagement.Teams
+Fogvale.World	public readonly Fogvale.Passage Fogvale.Army.Map
+Fogvale.World	public readonly Fogvale.Place Fogvale.ObservedContact.At
+Fogvale.World	public readonly Fogvale.Targets Fogvale.ObservedContact.Class
+Fogvale.World	public readonly Fogvale.Weapon Fogvale.ObservedContact.Gun
+Fogvale.World	public readonly System.Collections.Generic.List<Fogvale.Post> Fogvale.Engagement.Posts
+Fogvale.World	public readonly System.Collections.Generic.List<Fogvale.Unit> Fogvale.Army.Units
+Fogvale.World	public readonly int Fogvale.ObservedContact.Hp
+Fogvale.World	public readonly int Fogvale.ObservedContact.RefId
+Fogvale.World	public readonly int Fogvale.ObservedContact.Side
+Fogvale.World	public readonly string Fogvale.ObservedContact.Key
+Fogvale.World	public readonly struct Fogvale.ObservedContact
+Fogvale.World	public readonly struct Fogvale.SiteOffer
+Fogvale.World	public sealed class Fogvale.Army : Fogvale.IMovementOrders
+Fogvale.World	public sealed class Fogvale.Engagement : Fogvale.IBuildingHost, Fogvale.ICombatField, Fogvale.IFactionOrders, Fogvale.IObservation
+Fogvale.World	public sealed class Fogvale.FactionOrders
+Fogvale.World	public sealed class Fogvale.FactionView
+Fogvale.World	public sealed class Fogvale.FriendlySite
+Fogvale.World	public sealed class Fogvale.FriendlyUnit
+Fogvale.World	public static class Fogvale.MapOrders
+Fogvale.World	public static double Fogvale.Engagement.Net(Fogvale.Fire type, double raw, Fogvale.Contact t)
+Fogvale.World	public static int Fogvale.MapOrders.Paint(this Fogvale.Army owner, int cx, int cy, int cz, bool add, int radius, Fogvale.Block brush)
+Fogvale.World	public string Fogvale.Engagement.Message { get; private set; }
+Fogvale.World	public string Fogvale.FactionOrders.Message { get; }
+Fogvale.World	public string Fogvale.FriendlyUnit.Key { get; }
+Fogvale.World	public string Fogvale.FriendlyUnit.Reason { get; }
+Fogvale.World	public string Fogvale.SiteOffer.Error { get; }
+Fogvale.World	public void Fogvale.Army.Deploy(bool range = false, bool garden = false)
+Fogvale.World	public void Fogvale.Army.DeployRules()
+Fogvale.World	public void Fogvale.Army.DeploySummit(Fogvale.SummitPlan plan)
+Fogvale.World	public void Fogvale.Army.Impact(Fogvale.Place p, Fogvale.Block material)
+Fogvale.World	public void Fogvale.Army.SelectWorkers(System.Collections.Generic.IEnumerable<Fogvale.Unit> selection)
+Fogvale.World	public void Fogvale.Army.Splash(Fogvale.Place point, double width, double speed)
+Fogvale.World	public void Fogvale.Engagement.Observe()
+Fogvale.World	public void Fogvale.Engagement.Switch()
+Fogvale.World	public void Fogvale.FactionOrders.BeginDecision(int id)
+Fogvale.World	public void Fogvale.FactionOrders.Declined(Fogvale.ProjectRequest request, string reason)
+Fogvale.World	public void Fogvale.FactionOrders.Emit(string kind, params object[] values)
+Fogvale.World	public void Fogvale.FactionOrders.EndDecision()

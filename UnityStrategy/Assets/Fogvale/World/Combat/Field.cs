@@ -3,10 +3,6 @@ using System.Collections.Generic;
 using static System.Math;
 namespace Fogvale
 {
-    public interface ICombatLog {
-        void Emit(string kind,int side,params object[] fields);
-        long Shot {get;set;}
-    }
     // Synchronous effects. Path edits, construction cancellation and defeat
     // belong to their owners. A weapon never opens the economic ledger.
     public interface ICombatField {

@@ -22,7 +22,10 @@
     "Fogvale.AI",
     "Fogvale.Combat",
     "Fogvale.Presentation",
-    "Fogvale.UI"
+    "Fogvale.UI",
+    "Fogvale.Environment",
+    "Fogvale.Perception",
+    "Fogvale.Events"
   ],
   "autoReferenced": false
 }

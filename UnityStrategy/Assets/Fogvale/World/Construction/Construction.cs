@@ -43,6 +43,8 @@ namespace Fogvale
         readonly VoxelWorld world;
         readonly IWorkforce workforce;
         readonly List<Project> jobs=new List<Project>();
+        readonly Dictionary<int,Project> byId=new Dictionary<int,Project>();
+        internal Project Find(int id)=>byId[id];
         public IReadOnlyList<Project> Jobs {get;}
         int ore;
         readonly Func<OrderContext> selected;
@@ -127,7 +129,7 @@ namespace Fogvale
             if(plan.Reason.Length!=0) throw new ArgumentException(plan.Reason);
             var job=new Project(jobs.Count+1,request.Crew,plan,Time){Side=actor.Side};
             if(!workforce.Reserve(actor,job.Id,plan,job.Crew)) throw new ArgumentException("施工人员已被占用");
-            Credit(job.Side,-plan.Cost); jobs.Add(job);
+            Credit(job.Side,-plan.Cost); jobs.Add(job);byId.Add(job.Id,job);
             if(Journal!=null){
                 Journal.Ore(job.Side,-plan.Cost,"project",job:job.Id,key:plan.Kind.ToString());
                 Journal.Job(job);
@@ -148,8 +150,8 @@ namespace Fogvale
         {
             if(!Valid(actor))return false;
             Journal?.Cancel(actor,id);
-            if(id<1||id>jobs.Count){Journal?.End(actor.Side,false,"unknownJob");return false;}
-            var job=jobs[id-1];
+            if(!byId.ContainsKey(id)){Journal?.End(actor.Side,false,"unknownJob");return false;}
+            var job=Find(id);
             if(job.Terminal||Battle!=null&&job.Side!=actor.Side){
                 Journal?.End(actor.Side,false,job.Terminal?"alreadyTerminal":"wrongSide");return false;
             }
@@ -162,7 +164,7 @@ namespace Fogvale
             return true;
         }
         public void Fail(int id){
-            var job=jobs[id-1];
+            var job=Find(id);
             if(job.Terminal)return;
             job.State=ProjectState.Failed;job.Reason="受击中断，材料不退";workforce.Release(id);
             Journal?.Job(job);

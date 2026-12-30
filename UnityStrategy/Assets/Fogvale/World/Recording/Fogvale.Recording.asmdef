@@ -10,7 +10,10 @@
     "Fogvale.World",
     "Fogvale.Entities",
     "Fogvale.Economy",
-    "Fogvale.Combat"
+    "Fogvale.Combat",
+    "Fogvale.Environment",
+    "Fogvale.Perception",
+    "Fogvale.Events"
   ],
   "noEngineReferences": true,
   "autoReferenced": false

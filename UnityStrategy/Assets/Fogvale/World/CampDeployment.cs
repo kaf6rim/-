@@ -10,7 +10,7 @@ namespace Fogvale
             Map.Register(plan.Main.House);
             Map.Register(plan.Front.House);
             foreach(var (spec,site,x,z) in plan.Starts())Spawn(spec,site.At(World,x,z));
-            Scene=new Landscape(this);
+            Scene=CreateLandscape();
         }
     }
 }

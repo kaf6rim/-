@@ -9,6 +9,7 @@ namespace Fogvale
         public readonly Post P;
         public Contact(Unit u){U=u;P=null;}
         public Contact(Post p){P=p;U=null;}
+        public EntityId Identity=>U!=null?EntityId.Unit(U.Id):P!=null?EntityId.Facility(P.Id):default;
         // Positive unit and negative facility identifiers share one target column.
         public int RefId=>U?.Id??-(P?.Id??0);
         public int Side=>U?.Side??P.Side;

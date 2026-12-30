@@ -1,0 +1,13 @@
+{
+  "name": "Fogvale.Movement",
+  "rootNamespace": "Fogvale",
+  "references": [
+    "Fogvale.Contracts",
+    "Fogvale.Rules",
+    "Fogvale.Terrain",
+    "Fogvale.Navigation",
+    "Fogvale.Entities"
+  ],
+  "noEngineReferences": true,
+  "autoReferenced": false
+}

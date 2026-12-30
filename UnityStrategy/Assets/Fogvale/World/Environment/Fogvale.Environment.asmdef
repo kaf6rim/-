@@ -1,0 +1,15 @@
+{
+  "name": "Fogvale.Environment",
+  "rootNamespace": "Fogvale",
+  "references": [
+    "Fogvale.Contracts",
+    "Fogvale.Terrain",
+    "Fogvale.Navigation",
+    "Fogvale.Rules",
+    "Fogvale.Entities",
+    "Fogvale.Generation",
+    "Fogvale.Construction"
+  ],
+  "noEngineReferences": true,
+  "autoReferenced": false
+}

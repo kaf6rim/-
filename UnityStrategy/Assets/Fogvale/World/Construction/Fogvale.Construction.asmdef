@@ -5,7 +5,11 @@
     "Fogvale.Contracts",
     "Fogvale.Rules",
     "Fogvale.Terrain",
-    "Fogvale.Entities"
+    "Fogvale.Entities",
+    "Fogvale.Navigation",
+    "Fogvale.Movement",
+    "Fogvale.Events",
+    "Fogvale.Economy"
   ],
   "noEngineReferences": true,
   "autoReferenced": false

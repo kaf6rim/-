@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using static System.Math;
 namespace Fogvale
 {
-    public enum Armor { Personnel,Light,Medium,Heavy,Air }
-    public enum Fire { None,Bullet,AP,HE }
+    public enum Armor { Personnel=0,Light=1,Medium=2,Heavy=3,Air=4 }
+    public enum Fire { None=0,Bullet=1,AP=2,HE=3 }
     [Flags] public enum Targets { None=0,People=1,Vehicles=2,Aircraft=4,Buildings=8,Land=3,Ground=11,All=15 }
     public sealed class Weapon
     {
@@ -65,6 +65,16 @@ namespace Fogvale
         public const int EmergencyIncome=68,MobileShield=440,FieldRadius=12,DomeRadius=14,DomeHealth=650;
         public static readonly double[] Strength={.75,1,1.6};
         public static readonly double[,] Hit={{1,.68,.36,.09,1},{1,1,1,1.35,1},{1,.9,.7,.45,0}};
+        public static double DamageFactor(Fire fire,Armor armor){
+            int row=fire switch {
+                Fire.Bullet=>0,Fire.AP=>1,Fire.HE=>2,_=>throw new ArgumentException("Unknown fire type")
+            };
+            int column=armor switch {
+                Armor.Personnel=>0,Armor.Light=>1,Armor.Medium=>2,Armor.Heavy=>3,Armor.Air=>4,
+                _=>throw new ArgumentException("Unknown armor")
+            };
+            return Hit[row,column];
+        }
         static Weapon B(Targets t,int d,double delay,double range)=>new Weapon(Fire.Bullet,t,d,delay,range);
         static Weapon AP(Targets t,int d,double delay,double range)=>new Weapon(Fire.AP,t,d,delay,range);
         static UnitSpec Variant(UnitSpec body,string key,string name,double speed){

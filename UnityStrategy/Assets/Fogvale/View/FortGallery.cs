@@ -53,8 +53,17 @@ namespace Fogvale
             return ok;
         }
     }
-    public sealed partial class FogvaleGame
+    internal sealed class FortGallery
     {
+        readonly HudCanvas canvas;
+        readonly BattleSession session;
+        readonly UnitOrders unitOrders;
+        internal FortGallery(HudCanvas canvas, BattleSession session, UnitOrders unitOrders){
+            this.canvas=canvas;
+            this.session=session;
+            this.unitOrders=unitOrders;
+        }
+
         readonly string[] labels={"指挥基地","兵营","兵工厂","资源采集器","资源仓库","高射炮","对地阵地炮","防空保护罩"};
         readonly string[] captions={
             "野战指挥所    /    通信站    /    联合指挥塔","单拱营房    /    双栋营舍    /    连廊营区",
@@ -62,34 +71,37 @@ namespace Fogvale
             "储料棚    /    装卸库    /    双跨仓储站","单管炮座    /    双联炮座    /    四联防空台",
             "沙袋炮位    /    环形炮垒    /    装甲炮堡","发射桩    /    三柱环阵    /    悬浮核心"
         };
-        bool catalogue,wasPaused,wasHidden;
-        static readonly Facility[] galleryTypes={Facility.Command,Facility.Quarters,Facility.Arsenal,Facility.Extractor,Facility.Depot,Facility.Flak,Facility.Battery,Facility.Shield};
-        int currentType,oldMask;
-        float oldAngle,oldSize,displayAngle;
+        internal bool catalogue {get;private set;}
+        bool wasPaused,wasHidden;
+        internal static readonly Facility[] galleryTypes={Facility.Command,Facility.Quarters,Facility.Arsenal,Facility.Extractor,Facility.Depot,Facility.Flak,Facility.Battery,Facility.Shield};
+        internal int currentType;
+        int oldMask;
+        float oldAngle,oldSize;
+        internal float displayAngle {get;private set;}
         Vector3 oldFocus;
-        void ShowCatalogue(){
+        internal void ShowCatalogue(){
             if(!catalogue){
-                oldFocus=Rig.Focus;oldSize=Rig.Span;oldAngle=Rig.Heading;oldMask=mapCamera.cullingMask;
-                wasPaused=paused;paused=true;wasHidden=hidden;catalogue=true;
-                mapCamera.cullingMask=1<<ArmyView.ExhibitLayer;displayAngle=0;
+                oldFocus=session.Rig.Focus;oldSize=session.Rig.Span;oldAngle=session.Rig.Heading;oldMask=session.mapCamera.cullingMask;
+                wasPaused=session.paused;session.paused=true;wasHidden=canvas.hidden;catalogue=true;
+                session.mapCamera.cullingMask=1<<ArmyView.ExhibitLayer;displayAngle=0;
             }
-            float span=Mathf.Max(10,22.7f/mapCamera.aspect);
-            Rig.Frame(0,0,span,0);
-            float d=Vector3.Distance(mapCamera.transform.position,Rig.Focus);
+            float span=Mathf.Max(10,22.7f/session.mapCamera.aspect);
+            session.Rig.Frame(0,0,span,0);
+            float d=Vector3.Distance(session.mapCamera.transform.position,session.Rig.Focus);
             var rot=Quaternion.Euler(32,180,0);
-            mapCamera.transform.SetPositionAndRotation(new Vector3(0,1252.32f,0)-rot*Vector3.forward*d,rot);
-            bodies.Catalogue(galleryTypes[currentType],displayAngle-(galleryTypes[currentType]==Facility.Flak||galleryTypes[currentType]==Facility.Battery?52:28));
+            session.mapCamera.transform.SetPositionAndRotation(new Vector3(0,1252.32f,0)-rot*Vector3.forward*d,rot);
+            session.bodies.Catalogue(galleryTypes[currentType],displayAngle-(galleryTypes[currentType]==Facility.Flak||galleryTypes[currentType]==Facility.Battery?52:28));
         }
-        void EndCatalogue(){
-            bodies.HideCatalogue();mapCamera.cullingMask=oldMask;
-            catalogue=false;paused=wasPaused;hidden=wasHidden;
-            Rig.Frame(oldFocus.x,oldFocus.z,oldSize,oldAngle);
+        internal void EndCatalogue(){
+            session.bodies.HideCatalogue();session.mapCamera.cullingMask=oldMask;
+            catalogue=false;session.paused=wasPaused;canvas.hidden=wasHidden;
+            session.Rig.Frame(oldFocus.x,oldFocus.z,oldSize,oldAngle);
         }
-        bool ArtInput(Keyboard k,float dt){
-            if(Troops.Scene?.Facilities.Count==0||World.Camps==null)return false;
+        internal bool ArtInput(Keyboard k,float dt){
+            if(session.Troops.Scene?.Facilities.Count==0||session.World.Camps==null)return false;
             if(k.f10Key.wasPressedThisFrame||catalogue&&k.escapeKey.wasPressedThisFrame){
                 if(catalogue)EndCatalogue();
-                else {ShowCatalogue();hidden=false;}
+                else {ShowCatalogue();canvas.hidden=false;}
                 return true;
             }
             if(catalogue){
@@ -99,27 +111,27 @@ namespace Fogvale
                 ShowCatalogue();return true;
             }
             if(k.f7Key.wasPressedThisFrame){
-                bodies.TierView(bodies.Tier%3+1);
-                feedback=$"聚落外观  {bodies.Tier} 级     F8 逐栋查看    F10 三级对照";return true;
+                session.bodies.TierView(session.bodies.Tier%3+1);
+                unitOrders.feedback=$"聚落外观  {session.bodies.Tier} 级     F8 逐栋查看    F10 三级对照";return true;
             }
             if(k.f8Key.wasPressedThisFrame){
                 int step=0;
                 do{
                     currentType=(currentType+1)%8;
-                    var match=Troops.Scene.Facilities.Find(f=>f.Type==galleryTypes[currentType]);
+                    var match=session.Troops.Scene.Facilities.Find(f=>f.Type==galleryTypes[currentType]);
                     if(match.Lot.Height==0)continue;
-                    Rig.Frame((float)match.Lot.X,(float)match.Lot.Z,10,(30+90*match.Turns)*Mathf.Deg2Rad);
-                    feedback=labels[currentType]+"    "+bodies.Tier+" 级    F10 对照";break;
+                    session.Rig.Frame((float)match.Lot.X,(float)match.Lot.Z,10,(30+90*match.Turns)*Mathf.Deg2Rad);
+                    unitOrders.feedback=labels[currentType]+"    "+session.bodies.Tier+" 级    F10 对照";break;
                 }while(++step<8);
                 return true;
             }
             return false;
         }
-        void GalleryHud(){
+        internal void GalleryHud(){
             float w=Screen.width,h=Screen.height;
             float s=Mathf.Min(w/1440,h/810);
             void Text(string label,float y,int size,Color c){
-                var style=new GUIStyle(hud){alignment=TextAnchor.MiddleCenter,fontSize=Mathf.RoundToInt(size*s)};
+                var style=new GUIStyle(canvas.hud){alignment=TextAnchor.MiddleCenter,fontSize=Mathf.RoundToInt(size*s)};
                 style.normal.textColor=c;
                 GUI.Label(new Rect(0,y-size*s,w,2*size*s),label,style);
             }
@@ -127,8 +139,8 @@ namespace Fogvale
             Text(labels[currentType],h*.124f,37,Color.white);
             var sides=captions[currentType].Split('/');
             for(int j=0;j<3;j++){
-                float shift=(j-1)*14.4f*h/(Rig.Span*2);
-                var style=new GUIStyle(hud){alignment=TextAnchor.MiddleCenter,fontSize=Mathf.RoundToInt(22*s)};
+                float shift=(j-1)*14.4f*h/(session.Rig.Span*2);
+                var style=new GUIStyle(canvas.hud){alignment=TextAnchor.MiddleCenter,fontSize=Mathf.RoundToInt(22*s)};
                 style.normal.textColor=new Color(1,.85f,.62f);
                 GUI.Label(new Rect(shift,h*.835f-24*s,w,48*s),$"0{j+1}    {sides[j].Trim()}",style);
             }

@@ -7,8 +7,19 @@ using UnityEngine;
 using Debug=UnityEngine.Debug;
 namespace Fogvale
 {
-    public sealed partial class FogvaleGame
+    internal sealed class FeedbackCheckProbe
     {
+        readonly LaunchOptions options;
+        readonly BattleSession session;
+        readonly UnitOrders unitOrders;
+        readonly UnitCheckProbe unitProbe;
+        internal FeedbackCheckProbe(LaunchOptions options, BattleSession session, UnitOrders unitOrders, UnitCheckProbe unitProbe){
+            this.options=options;
+            this.session=session;
+            this.unitOrders=unitOrders;
+            this.unitProbe=unitProbe;
+        }
+
         [Serializable] sealed class EffectsRun {
             public string seed,gpu,backend,mode;
             public int densePaths,denseLargest,denseOrdered;
@@ -16,10 +27,10 @@ namespace Fogvale
             public long threadProbe,heapProbe;
             public double p95,mean,worst,cpu,cpu95,gc,viewGc;
         }
-        IEnumerator CheckFeedback(RenderTexture target,Func<int> count,Action submit,Action cleanup){
-            var a=Troops;var w=World;int bx=a.Base.I,bz=a.Base.J;
-            var mode=Arg("-fvFeedback","show");bool record=mode=="record";
-            var r=new EffectsRun{seed=seed,mode=mode,gpu=SystemInfo.graphicsDeviceName,backend=SystemInfo.graphicsDeviceType.ToString(),units=a.Units.Count};
+        internal IEnumerator CheckFeedback(RenderTexture target,Func<int> count,Action submit,Action cleanup){
+            var a=session.Troops;var w=session.World;int bx=a.Base.I,bz=a.Base.J;
+            var mode=LaunchOptions.Arg("-fvFeedback","show");bool record=mode=="record";
+            var r=new EffectsRun{seed=options.seed,mode=mode,gpu=SystemInfo.graphicsDeviceName,backend=SystemInfo.graphicsDeviceType.ToString(),units=a.Units.Count};
             var end=new WaitForEndOfFrame();
             int number=0;
             void Test(bool ok,string what){
@@ -27,13 +38,13 @@ namespace Fogvale
                 if(!ok)r.errors++;
             }
             void Lens(float x,float z,float d,float yaw){
-                Rig.Snap(x,z,d,yaw);View.Focus(mapCamera.transform.position,View.Count);View.Flush();
+                session.Rig.Snap(x,z,d,yaw);session.View.Focus(session.mapCamera.transform.position,session.View.Count);session.View.Flush();
             }
             void Draw(float dt,float alpha=1){
-                bodies.DrawScenery(mapCamera);bodies.Present(alpha,dt,Rig.Distance,selection);
+                session.bodies.DrawScenery(session.mapCamera);session.bodies.Present(alpha,dt,session.Rig.Distance,unitOrders.selection);
                 submit();
-                r.peak=Math.Max(r.peak,bodies.Alive);
-                r.groups=Math.Max(r.groups,bodies.Bundles);r.marks=Math.Max(r.marks,bodies.Marked);r.largest=Math.Max(r.largest,bodies.Largest);
+                r.peak=Math.Max(r.peak,session.bodies.Alive);
+                r.groups=Math.Max(r.groups,session.bodies.Bundles);r.marks=Math.Max(r.marks,session.bodies.Marked);r.largest=Math.Max(r.largest,session.bodies.Largest);
                 r.frames++;
             }
             var tex=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
@@ -41,10 +52,10 @@ namespace Fogvale
                 if(!record&&label==null)return;
                 var tmp=RenderTexture.active;RenderTexture.active=target;
                 tex.ReadPixels(new Rect(0,0,target.width,target.height),0,0,false);tex.Apply();RenderTexture.active=tmp;
-                if(record)File.WriteAllBytes(Path.Combine(capture,$"frame{number++:0000}.jpg"),tex.EncodeToJPG(92));
+                if(record)File.WriteAllBytes(Path.Combine(options.capture,$"frame{number++:0000}.jpg"),tex.EncodeToJPG(92));
                 if(label!=null){
-                    File.WriteAllBytes(Path.Combine(capture,label+".png"),tex.EncodeToPNG());
-                    Debug.Log($"Shot {label}, groups {bodies.Bundles}, largest {bodies.Largest}, tags {bodies.Marked}, particles {bodies.Alive}");
+                    File.WriteAllBytes(Path.Combine(options.capture,label+".png"),tex.EncodeToPNG());
+                    Debug.Log($"Shot {label}, groups {session.bodies.Bundles}, largest {session.bodies.Largest}, tags {session.bodies.Marked}, particles {session.bodies.Alive}");
                 }
             }
             Place Ground(int x,int z)=>new Place(x,w.Top(x,z),z);
@@ -58,24 +69,24 @@ namespace Fogvale
             }
             void March(bool split){
                 for(int i=0;i<4;i++)Stage(people[i],-11+i%2*2,(i<2?-1:1)*(split?6:1));
-                a.MoveGroup(people,Ground(bx+12,bz+1));Works.Tick();
+                a.MoveGroup(people,Ground(bx+12,bz+1));session.Works.Tick();
             }
             int initial=count();
-            selection.Clear();
+            unitOrders.selection.Clear();
             if(mode=="dense"){
                 var column=new List<Unit>();
-                foreach(var pair in convoys){
+                foreach(var pair in unitProbe.convoys){
                     var u=pair.Key;int j=column.Count;
                     Stage(u,-12+j%4*2,j/4%6-3);column.Add(u);
                 }
                 r.denseOrdered=a.MoveGroup(column,Ground(bx+11,bz));
                 Lens(bx,bz,60,172);
                 for(int i=0;i<24;i++){
-                    if(i<8)Works.Tick();
+                    if(i<8)session.Works.Tick();
                     Draw(.05f);yield return end;
-                    if(i==20){Save("concentrated");r.densePaths=bodies.Bundles;r.denseLargest=bodies.Largest;}
+                    if(i==20){Save("concentrated");r.densePaths=session.bodies.Bundles;r.denseLargest=session.bodies.Largest;}
                 }
-                Test(r.denseOrdered==48&&bodies.Marked==48&&r.denseLargest>=8&&r.densePaths<15,"dense orders "+r.denseOrdered+" / "+r.densePaths+" groups, largest "+r.denseLargest);
+                Test(r.denseOrdered==48&&session.bodies.Marked==48&&r.denseLargest>=8&&r.densePaths<15,"dense orders "+r.denseOrdered+" / "+r.densePaths+" groups, largest "+r.denseLargest);
                 int m=0;
                 foreach(var u in column){
                     Stage(u,-24+(m%8)*6,18+m/8*4);m++;
@@ -85,17 +96,17 @@ namespace Fogvale
                 Stage(one,-8,1);Stage(two,-8,1);var common=Ground(bx+9,bz);
                 Lens(bx,bz,32,188);
                 a.Move(one,common);a.Move(two,common);
-                for(int i=0;i<5;i++)Works.Tick();
+                for(int i=0;i<5;i++)session.Works.Tick();
                 for(int i=0;i<13;i++){Draw(.05f);yield return end;}
                 Save("coincident");
-                Test(bodies.Bundles==2&&bodies.NumberOf(one)!=bodies.NumberOf(two),"overlapping tickets");
-                int prev=bodies.NumberOf(one);
+                Test(session.bodies.Bundles==2&&session.bodies.NumberOf(one)!=session.bodies.NumberOf(two),"overlapping tickets");
+                int prev=session.bodies.NumberOf(one);
                 a.Move(one,Ground(bx-2,bz+5));Draw(.033f);yield return end;
-                Test(bodies.NumberOf(one)>0&&bodies.NumberOf(one)!=prev,"reassignment");
+                Test(session.bodies.NumberOf(one)>0&&session.bodies.NumberOf(one)!=prev,"reassignment");
                 a.Stop(two);
-                for(int i=0;i<170;i++)Works.Tick();
+                for(int i=0;i<170;i++)session.Works.Tick();
                 Draw(.033f);yield return end;
-                Test(one.Arrived&&bodies.Marked==0&&bodies.Bundles==0,"completion releases badge");
+                Test(one.Arrived&&session.bodies.Marked==0&&session.bodies.Bundles==0,"completion releases badge");
                 Test(ArmyView.CheckRoutes(),"separate detours and levels, split hysteresis");
             }else if(mode=="show"||record){
                 // Fixed cameras with the same world simulation used by play.
@@ -128,7 +139,7 @@ namespace Fogvale
                         hits=a.Explosion(origin,2.16f);
                         Test(hits==1&&tree.X>.92&&a.Explosion(origin,.5f)==0,"one blast, outward fall");
                     }
-                    if(i>=19&&i%3!=0)Works.Tick();
+                    if(i>=19&&i%3!=0)session.Works.Tick();
                     if(i==43)Test(tree.Phase==TreePhase.Falling&&!a.Map.Stand(root,Roster.worker)&&a.Map.Protected(root.I,root.J),"fall retains root");
                     Draw(1f/30);yield return end;
                     Save(i==3?"tree":i==23?"blast":i==52?"falling":i==62?"timber":i==93?"cleared":null);
@@ -139,20 +150,20 @@ namespace Fogvale
                 Lens(root.I+5,root.J,14,78);
                 for(int i=0;i<51;i++){
                     if(i==4)a.Explosion(Ground(root.I+5,root.J),3.75f);
-                    Works.Tick();Draw(1f/30);yield return end;Save(i==8?"explosion":i==22?"smoke":null);
+                    session.Works.Tick();Draw(1f/30);yield return end;Save(i==8?"explosion":i==22?"smoke":null);
                 }
                 int x=bx+1,z=bz+3,y=(int)w.Top(x,z);
                 Lens(x,z,10,152);
                 for(int k=-2;k<=2;k++)w.Set(x+k,y-1,z,k<0?Block.Stone:k==0?Block.Dirt:Block.Sand);
-                View.Flush();
+                session.View.Flush();
                 for(int i=0;i<76;i++){
                     if(i==10||i==12||i==14||i==16||i==18)w.Dig(x+(i-14)/2,y-1,z);
                     if(i==36)for(int j=-2;j<=2;j++)w.Fill(x+j,y-1,z,j<0?Block.Stone:j==0?Block.Dirt:Block.Sand);
                     if(i==59)a.Impact(new Place(x,y,z),Block.Stone);
-                    View.Flush();Draw(1f/30);yield return end;
+                    session.View.Flush();Draw(1f/30);yield return end;
                     Save(i==20?"dig":i==40?"fill":i==61?"impact":null);
                 }
-                Test(bodies.Chips>0&&bodies.Bursts>=2,"material fragments and flashes");
+                Test(session.bodies.Chips>0&&session.bodies.Bursts>=2,"material fragments and flashes");
                 // A shallow strip fed by actual water sources, driven across via Army.Move.
                 Stage(tank,-11,-9);
                 Stage(car,-11,0);a.Move(car,Ground(bx+12,bz));
@@ -160,21 +171,21 @@ namespace Fogvale
                 for(int j=-4;j<=4;j++)for(int i=-5;i<=5;i++){
                     w.Dig(bx+i,h-1,bz+j);w.Water.SetSource(bx+i,h-1,bz+j);
                 }
-                w.Water.Settle();View.Flush();
-                int before=bodies.Splashes;bool wet=false;
+                w.Water.Settle();session.View.Flush();
+                int before=session.bodies.Splashes;bool wet=false;
                 for(int i=0;i<112;i++){
-                    if(i%3!=0)Works.Tick();
+                    if(i%3!=0)session.Works.Tick();
                     var q=car.Position;Lens((float)q.X+1,(float)q.Z,12,149);
                     Draw(1f/30);yield return end;
                     if(car.Depth>.045)wet=true;
                     Save(i==66?"splash":i==77?"wake":null);
                 }
-                Test(wet&&bodies.Splashes-before>=2&&bodies.Splashes-before<30,"vehicle enters and wakes "+(bodies.Splashes-before));
+                Test(wet&&session.bodies.Splashes-before>=2&&session.bodies.Splashes-before<30,"vehicle enters and wakes "+(session.bodies.Splashes-before));
                 // Restore the staging lane before testing vegetation and orders.
                 for(int j=-4;j<=4;j++)for(int i=-5;i<=5;i++){
                     w.Water.SetSource(bx+i,h-1,bz+j,false);w.Fill(bx+i,h-1,bz+j,Block.Grass);
                 }
-                w.Water.Settle();View.Flush();
+                w.Water.Settle();session.View.Flush();
                 Landmark shrub=default;bool found=false;
                 foreach(var item in a.Scene.Objects){
                     if(item.Model!="bush"&&item.Model!="tuft"||Math.Abs(item.X-bx)>50||Math.Abs(item.Z-bz)>50||w.HasEdits(item.X,item.Z))continue;
@@ -187,12 +198,12 @@ namespace Fogvale
                 a.Move(scout,Ground(shrub.X+5,shrub.Z));Lens(shrub.X,shrub.Z,9,156);
                 int bend=0;
                 for(int i=0;i<112;i++){
-                    if(i%3!=0)Works.Tick();
+                    if(i%3!=0)session.Works.Tick();
                     Draw(1f/30);yield return end;
-                    bend=Math.Max(bend,bodies.Bends);
+                    bend=Math.Max(bend,session.bodies.Bends);
                     Save(i==0?"plant":i==44?"brush":i==104?"recover":null);
                 }
-                Test(bend>0&&bodies.Bends==0&&scout.Arrived,"brush recovers without collision");
+                Test(bend>0&&session.bodies.Bends==0&&scout.Arrived,"brush recovers without collision");
                 int barriers=a.Map.Barriers.Count;
                 int peakBrush=0;
                 for(int i=0;i<142;i++){
@@ -201,10 +212,10 @@ namespace Fogvale
                         Stage(walker,shrub.X-4-bx,shrub.Z-bz);
                         a.Move(walker,Ground(shrub.X+5,shrub.Z));
                     }
-                    Works.Tick();Draw(.05f);yield return end;
-                    peakBrush=Math.Max(peakBrush,bodies.Bends);
+                    session.Works.Tick();Draw(.05f);yield return end;
+                    peakBrush=Math.Max(peakBrush,session.bodies.Bends);
                 }
-                Test(peakBrush>0&&bodies.Bends==0&&a.Map.Barriers.Count==barriers&&
+                Test(peakBrush>0&&session.bodies.Bends==0&&a.Map.Barriers.Count==barriers&&
                     people.TrueForAll(u=>u.Arrived&&u.Position.Distance(Ground(shrub.X+5,shrub.Z))<.05),
                     "four walkers cross same cover and share destination");
                 // Clear the line of sight without altering any command under test.
@@ -213,45 +224,45 @@ namespace Fogvale
                 Stage(a.Units.Find(u=>u.Spec==Roster.dozer),-11,9);
                 March(false);Lens(bx,bz,33,188);
                 for(int i=0;i<25;i++){Draw(1f/30);yield return end;Save(i==21?"combined":null);}
-                Test(bodies.Bundles==1&&bodies.Largest==4,"four clustered");
+                Test(session.bodies.Bundles==1&&session.bodies.Largest==4,"four clustered");
                 int flips=0;
                 for(int i=0;i<44;i++){
                     Lens(bx,bz,33+Mathf.Sin(i*.23f)*6,188+i*.31f);
-                    if(i%3!=0)Works.Tick();
+                    if(i%3!=0)session.Works.Tick();
                     Draw(1f/30);yield return end;Save(null);
-                    if(bodies.Bundles!=1)flips++;
+                    if(session.bodies.Bundles!=1)flips++;
                 }
                 Test(flips==0,"camera jitter "+flips);
                 March(true);Lens(bx,bz,33,188);
                 for(int i=0;i<41;i++){Draw(1f/30);yield return end;Save(i==27?"split":null);}
-                Test(bodies.Bundles==2,"two separated groups");
+                Test(session.bodies.Bundles==2,"two separated groups");
                 Stage(tank,-13,-3);Stage(car,-12,3);
                 var apc=a.Units.Find(u=>u.Spec==Roster.apc);Stage(apc,-10,-8);
                 a.Move(tank,Ground(bx+11,bz-3));a.Move(car,Ground(bx+11,bz+4));a.Move(apc,Ground(bx+11,bz-7));
-                for(int i=0;i<5;i++)Works.Tick();
+                for(int i=0;i<5;i++)session.Works.Tick();
                 for(int i=0;i<60;i++){
-                    Lens(bx,bz,38,192);if(i>30&&i%3!=0)Works.Tick();
+                    Lens(bx,bz,38,192);if(i>30&&i%3!=0)session.Works.Tick();
                     Draw(1f/30);yield return end;Save(i==18?"batches":null);
                 }
-                Test(bodies.NumberOf(tank)!=bodies.NumberOf(car)&&bodies.NumberOf(apc)!=bodies.NumberOf(tank),"separate tickets");
+                Test(session.bodies.NumberOf(tank)!=session.bodies.NumberOf(car)&&session.bodies.NumberOf(apc)!=session.bodies.NumberOf(tank),"separate tickets");
                 for(int i=0;i<43;i++){
                     Lens((float)tank.Position.X,(float)tank.Position.Z,11,156+i*.47f);Draw(1f/30);yield return end;Save(i==12?"plate":null);
                 }
                 var bomber=a.Units.Find(u=>u.Spec==Roster.bomber);
                 a.Move(bomber,Ground(bx+9,bz+5));
                 for(int i=0;i<31;i++){
-                    if(i%3!=0)Works.Tick();
-                    var pos=Center(bomber);
+                    if(i%3!=0)session.Works.Tick();
+                    var pos=unitOrders.Center(bomber);
                     Lens(pos.x,pos.z,23,(float)bomber.Heading*Mathf.Rad2Deg+115);
-                    mapCamera.transform.position+=Vector3.up*(pos.y-Rig.Focus.y);
+                    session.mapCamera.transform.position+=Vector3.up*(pos.y-session.Rig.Focus.y);
                     Draw(1f/30);yield return end;Save(i==16?"air":null);
                 }
                 foreach(var u in a.Units)a.Stop(u);
                 Draw(.033f);yield return end;
-                Test(bodies.Bundles==0&&bodies.Marked==0,"stop clears ribbons");
+                Test(session.bodies.Bundles==0&&session.bodies.Marked==0,"stop clears ribbons");
             }else{
-                bool enabled=Arg("-fx","on")=="on";bodies.EffectsOn=enabled;
-                Lens(bx,bz,CrowdCapture?72:38,177);
+                bool enabled=LaunchOptions.Arg("-fx","on")=="on";session.bodies.EffectsOn=enabled;
+                Lens(bx,bz,unitProbe.CrowdCapture?72:38,177);
                 for(int i=0;i<40;i++){Draw(.016f);yield return end;}
                 long used=UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong();
                 long thread=GC.GetAllocatedBytesForCurrentThread();
@@ -264,9 +275,9 @@ namespace Fogvale
                 int samples=420;
                 var frame=new double[samples];var cpu=new double[samples];var gc=new long[samples];
                 var viewGc=new long[samples];var particles=new int[samples];
-                if(CrowdCapture){
+                if(unitProbe.CrowdCapture){
                     var group=new List<Unit>();
-                    foreach(var lane in convoys){
+                    foreach(var lane in unitProbe.convoys){
                         group.Add(lane.Key);
                         if(group.Count==12){a.MoveGroup(group,lane.Value);group.Clear();}
                     }
@@ -276,28 +287,28 @@ namespace Fogvale
                 for(int i=0;i<samples;i++){
                     clock.Restart();
                     long mem=Bytes();
-                    if(i%3==0)Works.Tick();
+                    if(i%3==0)session.Works.Tick();
                     if(i%5==0)for(int k=0;k<4;k++){
                         int dx=(i/5+k*5)%17-8,dz=k*3-5;
                         a.Impact(Ground(bx+dx,bz+dz),k%2==0?Block.Stone:Block.Wood);
                     }
                     if(i%23==0)a.Explosion(Ground(bx+2,bz),2.5f);
                     if(i%9==0)a.Splash(Ground(bx+6,bz-6),2.5,5);
-                    Rig.Move(bx+Mathf.Sin(i*.015f)*4,bz,CrowdCapture?72:38,177+i*.15f,.0166f);
-                    View.Focus(mapCamera.transform.position);View.Flush();
+                    session.Rig.Move(bx+Mathf.Sin(i*.015f)*4,bz,unitProbe.CrowdCapture?72:38,177+i*.15f,.0166f);
+                    session.View.Focus(session.mapCamera.transform.position);session.View.Flush();
                     long startView=Bytes();
-                    bodies.DrawScenery(mapCamera);bodies.Present((i%3)/3f,1f/60,Rig.Distance,selection);
+                    session.bodies.DrawScenery(session.mapCamera);session.bodies.Present((i%3)/3f,1f/60,session.Rig.Distance,unitOrders.selection);
                     long after=Bytes();
-                    gc[i]=Math.Max(0,after-mem);viewGc[i]=Math.Max(0,after-startView);particles[i]=bodies.Alive;
-                    r.peak=Math.Max(r.peak,particles[i]);r.groups=Math.Max(r.groups,bodies.Bundles);
-                    r.marks=Math.Max(r.marks,bodies.Marked);r.largest=Math.Max(r.largest,bodies.Largest);
+                    gc[i]=Math.Max(0,after-mem);viewGc[i]=Math.Max(0,after-startView);particles[i]=session.bodies.Alive;
+                    r.peak=Math.Max(r.peak,particles[i]);r.groups=Math.Max(r.groups,session.bodies.Bundles);
+                    r.marks=Math.Max(r.marks,session.bodies.Marked);r.largest=Math.Max(r.largest,session.bodies.Largest);
                     cpu[i]=clock.Elapsed.TotalMilliseconds;
                     submit();yield return end;
                     frame[i]=clock.Elapsed.TotalMilliseconds;r.frames++;
                     if(i==40)Save("load");
                 }
                 r.collections=GC.CollectionCount(0)-collections;
-                using(var csv=new StreamWriter(Path.Combine(capture,"frames.csv"))){
+                using(var csv=new StreamWriter(Path.Combine(options.capture,"frames.csv"))){
                     csv.WriteLine("frame,frameMs,cpuMs,allocB,viewAllocB,particles");
                     for(int i=0;i<samples;i++){
                         csv.WriteLine(FormattableString.Invariant($"{i},{frame[i]:F5},{cpu[i]:F5},{gc[i]},{viewGc[i]},{particles[i]}"));
@@ -306,13 +317,13 @@ namespace Fogvale
                 }
                 Array.Sort(frame);Array.Sort(cpu);
                 r.p95=frame[(int)(samples*.95)];r.worst=frame[samples-1];r.cpu95=cpu[(int)(samples*.95)];
-                Test(r.units==(CrowdCapture?61:13)&&r.marks>0&&r.groups>0,"real orders");
+                Test(r.units==(unitProbe.CrowdCapture?61:13)&&r.marks>0&&r.groups>0,"real orders");
                 Test(enabled?r.peak>60&&r.peak<=1110:r.peak==0,"particle budget");
             }
-            r.splashes=bodies.Splashes;r.bursts=bodies.Bursts;r.rendered=count()-initial;
+            r.splashes=session.bodies.Splashes;r.bursts=session.bodies.Bursts;r.rendered=count()-initial;
             Test(r.rendered==r.frames,"camera callbacks");
-            Destroy(tex);cleanup();
-            string json=JsonUtility.ToJson(r,true);File.WriteAllText(Path.Combine(capture,"metrics.json"),json);
+            UnityEngine.Object.Destroy(tex);cleanup();
+            string json=JsonUtility.ToJson(r,true);File.WriteAllText(Path.Combine(options.capture,"metrics.json"),json);
             Debug.Log(json);Application.Quit(r.errors==0?0:7);
         }
     }

@@ -6,8 +6,8 @@ from pathlib import Path
 import re
 import stat
 import subprocess
-import sys
 import zipfile
+from assemblies import discover
 
 
 DATA = "FogvaleStrategy_Data/"
@@ -57,6 +57,16 @@ def player_files(folder):
             yield entry
 
 
+def check_assemblies(units, assemblies, files):
+    """The player and Unity manifest must ship exactly the declared runtime layers."""
+    expected = {u["name"]+".dll" for u in units if u["role"]!="editor"}
+    shipped = {Path(path).name for path in files if path.startswith(DATA+"Managed/Fogvale.") and path.endswith(".dll")}
+    listed = {name for name in assemblies if name.startswith("Fogvale.")}
+    for source, actual in (("ScriptingAssemblies", listed), ("Managed", shipped)):
+        check(expected == actual, f"{source} layers differ. Missing {sorted(expected-actual)}, "
+              f"unexpected {sorted(actual-expected)}")
+
+
 def validate(root, files, version):
     required = {
         "FogvaleStrategy.exe", "UnityPlayer.dll", "UnityCrashHandler64.exe",
@@ -78,8 +88,8 @@ def validate(root, files, version):
     required.update(STREAM + path.relative_to(source).as_posix() for path in player_files(source))
     assemblies = json.loads(files[DATA + "ScriptingAssemblies.json"].read_bytes())["names"]
     required.update(DATA + "Managed/" + name for name in assemblies)
-    client = "Fogvale.Client.dll" if "Fogvale.Client.dll" in assemblies else "Assembly-CSharp.dll"
-    check(client in assemblies and "Fogvale.World.dll" in assemblies, "Missing game assemblies")
+    check_assemblies(discover(root), assemblies, files)
+    client = "Fogvale.Client.dll"
     missing = sorted(name for name in required if name not in files or not files[name].stat().st_size)
     check(not missing, "Missing or empty player files: " + ", ".join(missing))
     for name in ("FogvaleStrategy.exe", "UnityPlayer.dll"):
@@ -130,10 +140,6 @@ def package(root, output):
             "File sizes and SHA-256 hashes are in manifest.json (excluding itself).\r\n"
             f"See {STREAM}Notices, Meadow and Units for asset notices and licenses.\r\n"
             "Source document links refer to the corresponding checkout.\r\n")
-    if client == "Assembly-CSharp.dll":
-        warning = "Legacy client detected. Do not treat this as a verified Fogvale.Client build."
-        print(warning, file=sys.stderr)
-        note += warning + "\r\n"
     extras = {LAUNCH: CMD, "LOCAL_ALPHA.txt": note.encode("utf-8")}
     if (root / "THIRD_PARTY.md").is_file():
         extras["THIRD_PARTY.md"] = (root / "THIRD_PARTY.md").read_bytes()

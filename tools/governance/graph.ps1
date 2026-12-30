@@ -16,6 +16,9 @@ $dotnet=Join-Path $sdk 'dotnet.exe'
 $temp=[IO.Directory]::CreateDirectory((Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())))
 $app=Join-Path $temp.FullName 'WorldGraph.dll'
 try {
+    $manifest=Join-Path $temp.FullName 'assemblies.json'
+    & python -B "$PSScriptRoot/assemblies.py" | Set-Content -LiteralPath $manifest -Encoding utf8
+    if ($LASTEXITCODE) { throw 'Assembly discovery failed' }
     # Run against the SDK's own Roslyn binaries. No NuGet or project restore.
     $refs=Get-ChildItem -LiteralPath $pack -File -Filter '*.dll' | ForEach-Object { "/reference:$($_.FullName)" }
     foreach ($lib in 'Microsoft.CodeAnalysis.dll','Microsoft.CodeAnalysis.CSharp.dll') {
@@ -25,10 +28,10 @@ try {
     & $dotnet $compiler /nologo /noconfig /nostdlib+ /optimize+ /target:exe "/out:$app" $refs "$PSScriptRoot/WorldGraph.cs"
     if ($LASTEXITCODE) { throw 'WorldGraph compilation failed' }
     $mode=if ($Check) { '--check' } else { '--write' }
-    & $dotnet exec --runtimeconfig $config $app $root $pack $mode
+    & $dotnet exec --runtimeconfig $config $app $root $pack $mode $manifest
     if ($LASTEXITCODE) { throw 'World dependency check failed' }
 } finally {
-    foreach ($name in 'WorldGraph.dll','Microsoft.CodeAnalysis.dll','Microsoft.CodeAnalysis.CSharp.dll') {
+    foreach ($name in 'assemblies.json','WorldGraph.dll','Microsoft.CodeAnalysis.dll','Microsoft.CodeAnalysis.CSharp.dll') {
         $path=Join-Path $temp.FullName $name
         if (Test-Path -LiteralPath $path -PathType Leaf) { Remove-Item -LiteralPath $path }
     }

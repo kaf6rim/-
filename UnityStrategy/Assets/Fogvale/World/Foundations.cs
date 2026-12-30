@@ -19,19 +19,21 @@ namespace Fogvale
     }
     public sealed partial class Engagement
     {
-        public Foundation PreviewBuild(Facility kind,int x,int z,Grade grade,Post ruin=null){
+        public Foundation PreviewBuild(Facility kind,int x,int z,Grade grade,Post ruin=null)
+            =>PreviewBuild(PlayerCrew,kind,x,z,grade,ruin);
+        public Foundation PreviewBuild(OrderContext actor,Facility kind,int x,int z,Grade grade,Post ruin=null){
             var s=TrialRules.Buildings[kind];var q=new Foundation();
             Foundation No(string why){q.Error=why;return q;}
-            if(Result!=0||Current.Defeated||Current.Level(Facility.Command)<s.Level)return No("指挥基地等级不足");
-            if(ruin!=null&&(ruin.Side!=Active||ruin.Kind!=kind||ruin.Hp>0||ruin.At.I!=x||ruin.At.J!=z||!ruin.Established))return No("遗址无效");
+            if(!CanIssue(actor)||Teams[actor.Side].Level(Facility.Command)<s.Level)return No("指挥基地等级不足");
+            if(ruin!=null&&(!Owns(actor,ruin)||ruin.Kind!=kind||ruin.Hp>0||ruin.At.I!=x||ruin.At.J!=z||!ruin.Established))return No("遗址无效");
             int count=0;
-            foreach(var p in Current.Sites)if(p.Kind==kind&&p!=ruin&&(p.Hp>0||p.Established&&kind!=Facility.Extractor))count++;
+            foreach(var p in Teams[actor.Side].Sites)if(p.Kind==kind&&p!=ruin&&(p.Hp>0||p.Established&&kind!=Facility.Extractor))count++;
             if(count>=s.Limit)return No("已达上限，请选原址重建");
             if(kind==Facility.Extractor&&!w.Camps.Mines.Exists(p=>p.I==x&&p.J==z))return No("采集器需对准矿点");
             int r=s.Half,low=int.MaxValue,high=int.MinValue;
             if(kind!=Facility.Extractor&&w.Camps.Mines.Exists(p=>Abs(p.I-x)<=r+4&&Abs(p.J-z)<=r+4))return No("占用矿点开采区");
             for(int i=x-r;i<=x+r;i++)for(int j=z-r;j<=z+r;j++){
-                if(!Visible(Active,i,j))return No("需看清完整施工区");
+                if(!Visible(actor.Side,i,j))return No("需看清完整施工区");
                 if(army.Protected(i,j))return No("占用建筑或障碍物");
                 if(w.WaterTop(i,j)!=Column.Dry)return No("地基有水");
                 int y=(int)w.Top(i,j);
@@ -57,7 +59,7 @@ namespace Fogvale
             foreach(var u in army.Units){
                 if(!u.Ready||u.Spec.Air)continue;
                 if(lot.Contains(u.Position.X,u.Position.Z,u.Spec.Radius))return No("先移开地基内的人员车辆");
-                if(u.Side!=Active||u.Job.Assigned||u.Spec.Rate<=0||army.SelectedCrew.Count>0&&!army.SelectedCrew.Contains(u.Id))continue;
+                if(u.Side!=actor.Side||u.Job.Assigned||u.Spec.Rate<=0||!actor.Allows(u.Id))continue;
                 var gate=army.Map.Nearest(center,u.Spec,r+4,g=>!lot.Contains(g.X,g.Z,u.Spec.Radius+.05)&&Abs(g.Y-high)<=3&&lot.Contains(g.X,g.Z,u.Spec.Reach));
                 if(gate.HasValue){q.Crew.Add((u,gate.Value));rate+=u.Spec.Rate/Roster.worker.Rate;}
             }

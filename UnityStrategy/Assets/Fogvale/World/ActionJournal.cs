@@ -7,17 +7,27 @@ namespace Fogvale
         public abstract void Emit(string kind,int side,params object[] fields);
         public long CurrentOrder {get;private set;}
         public long Shot {get;internal set;}
-        internal int Decision;
+        // Decision numbers are local to each issuer. A player order on a different
+        // side must never inherit the previous commander's decision number.
+        readonly System.Collections.Generic.Dictionary<int,int> decisions=new System.Collections.Generic.Dictionary<int,int>();
+        internal void Decision(int side,int id){
+            if(id==0)decisions.Remove(side);else decisions[side]=id;
+        }
         internal bool Resolving;
         internal bool External=>CurrentOrder==0&&!Resolving;
         long serial;
 
         internal void Begin(Engagement b,string action,int unit=0,int post=0,int job=0,
             string key=null,int target=0,Place? goal=null,Place? at=null,string grade=null){
+            Begin(b,new OrderContext(b.Active),action,unit,post,job,key,target,goal,at,grade);
+        }
+        internal void Begin(Engagement b,OrderContext actor,string action,int unit=0,int post=0,int job=0,
+            string key=null,int target=0,Place? goal=null,Place? at=null,string grade=null){
+            decisions.TryGetValue(actor.Side,out int decision);
             CurrentOrder=++serial;
-            Emit("order",b.Active,"id",CurrentOrder,"actor",Decision==0?"player":"ai","decision",Decision,
-                "vision",b.Sight.Revision,"action",action,"unit",unit,"post",post,"job",job,"key",key,
-                "target",target,"goal",goal,"at",at,"grade",grade,"ore",b.Current.Ore);
+            Emit("order",actor.Side,"id",CurrentOrder,"actor",decision==0?"player":"ai","decision",decision,
+                "vision",b.Intel[actor.Side].Revision,"action",action,"unit",unit,"post",post,"job",job,"key",key,
+                "target",target,"goal",goal,"at",at,"grade",grade,"ore",b.Teams[actor.Side].Ore);
         }
         internal void End(int side,bool ok,string reason,int count=0){
             Emit("outcome",side,"id",CurrentOrder,"ok",ok,"reason",reason,"count",count);

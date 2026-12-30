@@ -7,35 +7,6 @@ namespace Fogvale
 {
     public enum Doctrine { Economy, Rush, Recon, Engineering, Armor, Air }
 
-    public sealed partial class Engagement
-    {
-        // Commands execute synchronously between simulation ticks. Keep the human
-        // player's view, selected construction crew and feedback intact.
-        internal void CommanderTurn(TrialCommander ai,List<int> saved,List<Contact> targets){
-            int previous=Active;
-            string notice=Message;
-            saved.Clear();saved.AddRange(army.SelectedCrew);
-            army.SelectedCrew.Clear();
-            try{
-                Active=ai.Side;
-                targets.Clear();
-                foreach(var u in army.Units){
-                    var t=new Contact(u);
-                    if(Seen(Active,t))targets.Add(t);
-                }
-                foreach(var post in Posts){
-                    var t=new Contact(post);
-                    if(Seen(Active,t))targets.Add(t);
-                }
-                ai.Decide();
-            }finally{
-                Active=previous;Message=notice;
-                army.SelectedCrew.Clear();army.SelectedCrew.UnionWith(saved);
-                targets.Clear();
-            }
-        }
-    }
-
     // One controller per side, called before Works.Tick(). No units, ore, orders
     // or construction progress are injected. The normal game handles all costs.
     public sealed partial class TrialCommander
@@ -66,9 +37,8 @@ namespace Fogvale
         public double FirstScout=-1,FirstSortie=-1;
         public long DecisionTicks;
         public Action<string> Log;
-        readonly Army army;
-        readonly Engagement battle;
-        readonly Force team;
+        readonly FactionOrders orders;
+        readonly FactionView team;
         readonly Plan plan;
         public enum Situation { Development, Shortage, Threat, UnderAttack, Counterattack, Recovery, Endgame }
         public Situation State {get;private set;}
@@ -79,17 +49,15 @@ namespace Fogvale
         public double LastAction {get;private set;}=-1;
 
         readonly Place home;
-        readonly List<int> saved=new List<int>();
-        readonly List<Contact> targets=new List<Contact>();
-        readonly List<Unit> reserves=new List<Unit>(),detachment=new List<Unit>();
-        readonly List<Unit> labour=new List<Unit>();
+        IReadOnlyList<ObservedContact> targets=>team.Contacts;
+        readonly List<FriendlyUnit> reserves=new List<FriendlyUnit>(),detachment=new List<FriendlyUnit>();
+        readonly List<FriendlyUnit> labour=new List<FriendlyUnit>();
         readonly int[] ordered=new int[TrialRules.MaxLevel+1];
-        readonly HashSet<int> ourSites=new HashSet<int>();
         readonly List<Place> mines=new List<Place>();
         readonly Dictionary<Place,double> surveyed=new Dictionary<Place,double>();
-        readonly List<(Place at,Facility kind)> memory=new List<(Place,Facility)>();
+        IReadOnlyList<(Place at,Facility kind)> memory=>team.Known;
         readonly Queue<(Place at,double range,double seen)> flightPath=new Queue<(Place,double,double)>();
-        readonly List<Post> incomeSites=new List<Post>();
+        readonly List<FriendlySite> incomeSites=new List<FriendlySite>();
         readonly Dictionary<int,int> priorHp=new Dictionary<int,int>();
         double now,next,nextWave,nextSurvey,lastVehicle=-1000,lastAir=-1000,lastScout=-1000,lastAttack=-1000;
         int pattern,workers,scouts,free,hq,tier,antiAir,fighters,heavy,armed,groundGuns;
@@ -100,13 +68,13 @@ namespace Fogvale
         int gunsAtTarget;
         string spending;
 
-        public TrialCommander(Army army,int side,Doctrine route){
-            this.army=army;Side=side;Route=route;plan=Plans[(int)route];
-            battle=army.Battle??throw new InvalidOperationException("Commander requires DeployRules");
-            team=battle.Teams[side];home=team.Get(Facility.Command).At;
+        public TrialCommander(Army army,int side,Doctrine route):this(new FactionOrders(army,side),route){}
+        public TrialCommander(FactionOrders issuer,Doctrine route){
+            orders=issuer;team=issuer.View;Side=team.Side;Route=route;plan=Plans[(int)route];
+            home=team.Get(Facility.Command).At;
             // Public resource locations carry no ownership metadata. Do not use
             // generator order, spawn sites, survey roads or other teams' data.
-            foreach(var p in army.World.Camps.Mines)if(p.Distance(home)>1&&!mines.Contains(p))mines.Add(p);
+            foreach(var p in team.Mines)if(p.Distance(home)>1&&!mines.Contains(p))mines.Add(p);
             mines.Sort((a,b)=>{
                 int d=a.Distance(home).CompareTo(b.Distance(home));
                 return d!=0?d:a.I!=b.I?a.I.CompareTo(b.I):a.J.CompareTo(b.J);
@@ -114,28 +82,30 @@ namespace Fogvale
             objective=home;threat=home;
         }
         public void Tick(){
-            now=army.Works.Time;
-            if(battle.Result!=0||team.Defeated||now+1e-7<next)return;
+            now=team.Time;
+            if(team.Finished||now+1e-7<next)return;
             long start=Stopwatch.GetTimestamp();
             next=now+Interval;Decisions++;
-            battle.CommanderTurn(this,saved,targets);
-            DecisionTicks+=Stopwatch.GetTimestamp()-start;
+            orders.BeginDecision(Decisions);
+            try{ Decide(); }
+            finally{
+                orders.EndDecision();
+                DecisionTicks+=Stopwatch.GetTimestamp()-start;
+            }
         }
-        internal void Decide(){
+        void Decide(){
             Observe();
-            var j=army.Journal;
-            if(j!=null){
-                if(Decisions==1)j.Emit("doctrine",Side,"key",Route.ToString(),"interval",Interval,"wave",plan.Wave,
+            if(orders.Recording){
+                if(Decisions==1)orders.Emit("doctrine","key",Route.ToString(),"interval",Interval,"wave",plan.Wave,
                     "beforeUpgrade",string.Join(",",plan.BeforeUpgrade),"roster",string.Join(",",plan.Roster),"home",home);
-                j.Decision=Decisions;
-                j.Emit("think",Side,"decision",Decisions,"vision",battle.Sight.Revision,"targets",targets.Count,
-                    "alarm",alarm,"ore",team.Ore,"population",team.Population,"used",battle.Used(Side),
+                orders.Emit("think","decision",Decisions,"vision",team.Revision,"targets",targets.Count,
+                    "alarm",alarm,"ore",team.Ore,"population",team.Population,"used",team.Used,
                     "lastVehicle",lastVehicle,"lastAir",lastAir,"lastScout",lastScout,"nextWave",nextWave,
                     "nextSurvey",nextSurvey,"sorties",Sorties,"pattern",pattern,"ordered",string.Join(",",ordered),
                     "state",State.ToString(),"airAlarm",airAlarm,"objective",objective,"knownHQ",KnownHeadquarters,
                     "threat",threat,"prospect",prospect,"guns",gunsAtTarget);
-                foreach(var t in targets)j.Emit("sighted",Side,"decision",Decisions,"target",t.RefId,"at",t.At,
-                    "key",t.U?.Spec.Key??t.P.Kind.ToString(),"hp",t.U?.Hp??t.P.Hp);
+                foreach(var t in targets)orders.Emit("sighted","decision",Decisions,"target",t.RefId,"at",t.At,
+                    "key",t.Key,"hp",t.Hp);
             }
             int before=Commands;
             spending="ready";
@@ -144,35 +114,34 @@ namespace Fogvale
                 Mobilize();
                 Develop();
             }finally{
-                if(j!=null){
-                    j.Emit("decided",Side,"decision",Decisions,"actions",Commands-before,"next",next,
+                if(orders.Recording){
+                    orders.Emit("decided","decision",Decisions,"actions",Commands-before,"next",next,
                         "budget",spending,"workers",workers,"guns",armed,"aa",antiAir,"income",team.Income);
-                    j.Decision=0;
                 }
             }
         }
         void Record(string action){
             Commands++;LastAction=now;Log?.Invoke(action);
-            army.Journal?.Emit("intent",Side,"decision",Decisions,"action",action);
+            if(orders.Recording)orders.Emit("intent","decision",Decisions,"action",action);
         }
         void Note(string reason,Place where,int unit=0){
-            army.Journal?.Emit("defer",Side,"decision",Decisions,"unit",unit,"reason",reason,"at",where);
+            if(orders.Recording)orders.Emit("defer","decision",Decisions,"unit",unit,"reason",reason,"at",where);
         }
-        static bool Scout(Unit u)=>u.Spec.Key=="scout"||u.Spec.Key=="car"||u.Spec.Key=="spotter";
-        bool CanTrain(Troop t)=>tier>=t.Level&&free>=t.Pop&&team.Queue.Count<2;
-        bool Queued(string key)=>team.Queue.Contains(TrialRules.Find(key));
+        static bool Scout(FriendlyUnit u)=>u.Key=="scout"||u.Key=="car"||u.Key=="spotter";
+        bool CanTrain(Troop t)=>tier>=t.Level&&free>=t.Pop&&team.QueueCount<2;
+        bool Queued(string key)=>team.Queued(TrialRules.Find(key));
         bool Have(Facility kind)=>team.Get(kind)!=null;
         int Count(Facility kind){
             int n=0;
             foreach(var p in team.Sites)if(p.Kind==kind&&p.Hp>0)n++;
             return n;
         }
-        bool Seen(Place p)=>battle.Sight.At(p.I,p.J)==2;
+        bool Seen(Place p)=>team.At(p.I,p.J)==2;
         Place Point(double x,double z){
-            int i=Max(army.World.MinXZ+3,Min(army.World.MaxXZ-3,Place.Cell(x)));
-            int j=Max(army.World.MinXZ+3,Min(army.World.MaxXZ-3,Place.Cell(z)));
-            var sight=battle.Sight;
-            return new Place(i,sight.At(i,j)==0?home.Y:sight.Surface[sight.Index(i,j)],j);
+            int i=Max(team.MinXZ+3,Min(team.MaxXZ-3,Place.Cell(x)));
+            int j=Max(team.MinXZ+3,Min(team.MaxXZ-3,Place.Cell(z)));
+            var sight=team;
+            return new Place(i,sight.At(i,j)==0?home.Y:sight.Surface(i,j),j);
         }
         Place Offset(Place a,Place b,double distance,double lateral){
             double len=Max(.1,a.Distance(b));
@@ -185,34 +154,33 @@ namespace Fogvale
             // right now but cannot be finished between two passes.
             foreach(var path in flightPath)if(path.at.Distance(where)<path.range+margin)return true;
             foreach(var t in targets){
-                var gun=t.U!=null?t.U.Type.Gun:t.P.Spec.Gun;
+                var gun=t.Gun;
                 if(gun!=null&&(gun.Targets&Targets.Ground)!=0&&t.At.Distance(where)<gun.Range+margin)return true;
             }
             return false;
         }
         void Observe(){
-            var sight=battle.Sight;
+            var sight=team;
             hq=team.Level(Facility.Command);tier=team.Level(Facility.Arsenal);
-            free=team.Population-battle.Used(Side);
-            labour.Clear();incomeSites.Clear();ourSites.Clear();
+            free=team.Population-team.Used;
+            labour.Clear();incomeSites.Clear();
             workers=scouts=antiAir=fighters=heavy=armed=groundGuns=0;
-            foreach(var u in army.Units){
-                if(u.Side!=Side||u.Hp<=0)continue;
-                if(u.Spec.Rate>0){
+            foreach(var u in team.Units){
+                if(u.Hp<=0)continue;
+                if(u.Rate>0){
                     workers++;
                     if(u.Ready&&!u.Job.Assigned&&u.State!=Activity.Stranded&&u.State!=Activity.Falling)labour.Add(u);
                 }
                 if(!u.Ready||u.Retreating||u.State==Activity.Stranded)continue;
                 if(Scout(u)){scouts++;continue;}
-                if(u.Type.Gun==null)continue;
+                if(u.Gun==null)continue;
                 armed++;
-                if((u.Type.Gun.Targets&Targets.Aircraft)!=0)antiAir++;
-                if((u.Type.Gun.Targets&Targets.Buildings)!=0)groundGuns++;
-                if(u.Spec.Key=="fighter")fighters++;
-                if(u.Type.Gun.Type!=Fire.Bullet)heavy++;
+                if((u.Gun.Targets&Targets.Aircraft)!=0)antiAir++;
+                if((u.Gun.Targets&Targets.Buildings)!=0)groundGuns++;
+                if(u.Key=="fighter")fighters++;
+                if(u.Gun.Type!=Fire.Bullet)heavy++;
             }
             foreach(var p in team.Sites){
-                ourSites.Add(p.Id);
                 if(priorHp.TryGetValue(p.Id,out int hp)&&hp>p.Hp){
                     lastAttack=now;threat=p.At;
                 }
@@ -225,14 +193,14 @@ namespace Fogvale
             double closest=double.MaxValue;
             foreach(var t in targets){
                 if(FirstContactSide<0)FirstContactSide=t.Side;
-                if(t.U==null)continue;
+                if(t.Facility.HasValue)continue;
                 if(t.Class==Targets.Aircraft){
                     lastAir=now;
-                    if(t.U.Type.Gun!=null&&(t.U.Type.Gun.Targets&Targets.Ground)!=0)
-                        flightPath.Enqueue((t.At,t.U.Type.Gun.Range,now));
+                    if(t.Gun!=null&&(t.Gun.Targets&Targets.Ground)!=0)
+                        flightPath.Enqueue((t.At,t.Gun.Range,now));
                 }
-                if(t.Class==Targets.Vehicles&&((int)t.U.Type.Armor>=(int)Armor.Medium))lastVehicle=now;
-                if(t.U.Type.Gun==null)continue;
+                if(t.Class==Targets.Vehicles&&((int)t.Armor>=(int)Armor.Medium))lastVehicle=now;
+                if(t.Gun==null)continue;
                 double d=t.At.Distance(home);
                 foreach(var post in incomeSites)d=Min(d,t.At.Distance(post.At)+8);
                 if(d>64)continue;
@@ -246,21 +214,14 @@ namespace Fogvale
             attacked=now-lastAttack<18||airAlarm;
             if(!alarm&&now-lastAttack>=55)threat=home;
 
-            memory.Clear();KnownHeadquarters=0;
-            // Known contains the side's own last observations, including during
-            // intervals between two decisions. Never follow a hidden Post.
-            foreach(var pair in sight.Known){
-                if(ourSites.Contains(pair.Key))continue;
-                var known=pair.Value.site;var lot=known.Lot;
-                memory.Add((new Place(lot.X,lot.Bottom,lot.Z),known.Type));
-                if(known.Type==Facility.Command)KnownHeadquarters++;
-            }
+            KnownHeadquarters=0;
+            foreach(var known in memory)if(known.kind==Facility.Command)KnownHeadquarters++;
             if(KnownHeadquarters>0&&FirstHeadquarters<0)FirstHeadquarters=now;
             double best=double.MaxValue,raidScore=double.MaxValue;
             raid=null;hasTarget=false;
             foreach(var item in memory){
                 double dist=home.Distance(item.at);
-                double score=dist+(item.kind==Facility.Command?-army.World.Size*2:item.kind==Facility.Extractor?-42:0);
+                double score=dist+(item.kind==Facility.Command?-team.Size*2:item.kind==Facility.Extractor?-42:0);
                 if(score<best){best=score;objective=item.at;hasTarget=true;}
                 if((item.kind==Facility.Extractor||item.kind==Facility.Depot)&&dist<raidScore){
                     raid=item.at;raidScore=dist;
@@ -305,7 +266,7 @@ namespace Fogvale
                 if(score<low){low=score;best=p;}
             }
             if(best.HasValue)return best.Value;
-            double a=(index+Side*.5)*2.39996,r=army.World.Size*(.16+.075*(index%5));
+            double a=(index+Side*.5)*2.39996,r=team.Size*(.16+.075*(index%5));
             return Point(Cos(a)*r,Sin(a)*r);
         }
     }

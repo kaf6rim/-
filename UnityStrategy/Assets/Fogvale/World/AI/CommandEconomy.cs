@@ -9,8 +9,9 @@ namespace Fogvale
         readonly Dictionary<(int,int),double> avoided=new Dictionary<(int,int),double>();
         readonly Dictionary<Facility,double> searchAfter=new Dictionary<Facility,double>();
         double SearchAfter(Facility key)=>searchAfter.TryGetValue(key,out var value)?value:0;
+        readonly List<int> selectedWorkers=new List<int>();
         int location;
-        Post site;
+        FriendlySite site;
         Project works;
         double mark,progressTime,travelAllowance,nextExpansion;
         bool Busy=>site!=null&&site.Building||works!=null&&!works.Terminal;
@@ -25,18 +26,18 @@ namespace Fogvale
                     }
                     site=null;
                 }else if(site.Remaining<mark){mark=site.Remaining;progressTime=now;travelAllowance=20;}
-                else if(now-progressTime>travelAllowance&&battle.Cancel(site)){
+                else if(now-progressTime>travelAllowance&&orders.Cancel(site)){
                     Avoid(site.At,38);Note("siteStalled",site.At);site=null;Record("cancel site");
                 }
             }
             if(works!=null&&!works.Terminal){
                 if(works.Worked>mark){mark=works.Worked;progressTime=now;}
-                else if((works.ExternalChange||now-progressTime>90)&&army.Works.Cancel(works.Id))Record("cancel works");
+                else if((works.ExternalChange||now-progressTime>90)&&orders.Cancel(works.Id))Record("cancel works");
             }
-            if(team.Queue.Count>0&&team.Training>team.Queue[0].Seconds+12&&tier>0&&free>=0){
+            if(team.QueueCount>0&&team.Training>team.FirstDuration+12&&tier>0&&free>=0){
                 // A completed unit has no usable exit. Cancel from the tail
                 // through the same refund API until production can resume.
-                if(battle.CancelTraining())Record("cancel blocked training");
+                if(orders.CancelTraining())Record("cancel blocked training");
             }
         }
         bool SaveFor(string item,int cost){
@@ -45,9 +46,9 @@ namespace Fogvale
         }
         bool Train(string key,int step=0,bool save=true){
             var type=TrialRules.Find(key);
-            if(!CanTrain(type)&&!(key=="worker"&&battle.NeedsRescue(Side)))return false;
+            if(!CanTrain(type)&&!(key=="worker"&&team.NeedsRescue))return false;
             if(SaveFor(key,type.Cost))return save;
-            if(!battle.Train(type)){Note(battle.Message,home);return false;}
+            if(!orders.Train(type)){Note(orders.Message,home);return false;}
             ordered[step]++;Trains++;Record("train "+key);
             if(key=="aa"||airKnown&&key=="fighter")AirResponses++;
             return true;
@@ -58,23 +59,23 @@ namespace Fogvale
             int cost=TrialRules.UpgradeCost(p.Spec,p.Level);
             if(cost>team.Capacity)return false;
             if(SaveFor(kind.ToString(),cost))return save;
-            if(!battle.Upgrade(p)){Note(battle.Message,p.At);return false;}
+            if(!orders.Upgrade(p)){Note(orders.Message,p.At);return false;}
             Upgrades++;Record("upgrade "+kind);return true;
         }
         bool Lit(Place p,int half){
             for(int i=-half;i<=half;i++)for(int z=-half;z<=half;z++)
-                if(battle.Sight.At(p.I+i,p.J+z)!=2)return false;
+                if(team.At(p.I+i,p.J+z)!=2)return false;
             return true;
         }
         void ClearLot(Place p,int r){
-            foreach(var u in army.Units){
-                if(u.Side!=Side||!u.Ready||u.Spec.Air||u.Job.Assigned||OnCooldown(u)||u.Retreating)continue;
-                if(Abs(u.Position.X-p.X)>r+u.Spec.Radius+.5||Abs(u.Position.Z-p.Z)>r+u.Spec.Radius+.5)continue;
+            foreach(var u in team.Units){
+                if(!u.Ready||u.Air||u.Job.Assigned||OnCooldown(u)||u.Retreating)continue;
+                if(Abs(u.Position.X-p.X)>r+u.Radius+.5||Abs(u.Position.Z-p.Z)>r+u.Radius+.5)continue;
                 double theta=(u.Id+Decisions)*2.4;
                 Send(u,Role.Clear,Point(p.I+Cos(theta)*(r+8),p.J+Sin(theta)*(r+8)));
             }
         }
-        bool Construct(Facility kind,Place target,Post ruin=null,bool save=true){
+        bool Construct(Facility kind,Place target,FriendlySite ruin=null,bool save=true){
             if(Busy||labour.Count==0||Cooling(target)||now<SearchAfter(kind))return false;
             var spec=TrialRules.Buildings[kind];
             if(hq<spec.Level)return false;
@@ -88,7 +89,7 @@ namespace Fogvale
                 Avoid(target,12);return false;
             }
             Grade grade=incomeSites.Count==0||!Have(Facility.Depot)||airAlarm&&kind==Facility.Flak?Grade.Light:Grade.Normal;
-            var q=battle.PreviewBuild(kind,target.I,target.J,grade,ruin);
+            var q=orders.PreviewBuild(kind,target.I,target.J,grade,ruin);
             if(q.Error!=""){
                 if(ruin!=null||kind==Facility.Extractor){
                     ClearLot(target,r);Note(q.Error,target);Avoid(target,8);
@@ -103,19 +104,18 @@ namespace Fogvale
             int crew=Min(3,Max(1,labour.Count-1));
             if(airAlarm||target.Distance(home)>65)crew=Min(crew,2);
             double distance=0;
+            selectedWorkers.Clear();
             foreach(var u in labour){
-                if(!q.Crew.Exists(c=>c.u==u))continue;
-                army.SelectedCrew.Add(u.Id);
+                if(!q.CanAssign(u.Id))continue;
+                selectedWorkers.Add(u.Id);
                 distance=Max(distance,u.Position.Distance(target));
-                if(army.SelectedCrew.Count>=crew)break;
+                if(selectedWorkers.Count>=crew)break;
             }
-            if(army.SelectedCrew.Count==0)return false;
-            try{
-                if(!battle.Build(kind,target.I,target.J,grade,ruin)){
-                    Note(battle.Message,target);Avoid(target,12);return false;
-                }
-            }finally{army.SelectedCrew.Clear();}
-            site=team.Sites.Find(p=>p.Building&&p.At.I==target.I&&p.At.J==target.J);
+            if(selectedWorkers.Count==0)return false;
+            if(!orders.Build(kind,target.I,target.J,grade,ruin,selectedWorkers)){
+                Note(orders.Message,target);Avoid(target,12);return false;
+            }
+            site=team.FindSite(p=>p.Building&&p.At.I==target.I&&p.At.J==target.J);
             progressTime=now;mark=site.Remaining;travelAllowance=30+distance*2/Max(1,Roster.worker.Speed);
             if(ruin!=null)Rebuilds++;
             else if(kind==Facility.Extractor){Claims++;nextExpansion=now+85;}
@@ -153,7 +153,7 @@ namespace Fogvale
             foreach(var at in mines){
                 if(Owned(at)||Occupied(at)||Cooling(at)||Dangerous(at))continue;
                 if(!Lit(at,TrialRules.Buildings[Facility.Extractor].Half))continue;
-                var ruin=team.Sites.Find(p=>p.Kind==Facility.Extractor&&p.Established&&p.Hp==0&&p.At.Distance(at)<1);
+                var ruin=team.FindSite(p=>p.Kind==Facility.Extractor&&p.Established&&p.Hp==0&&p.At.Distance(at)<1);
                 if(Construct(Facility.Extractor,at,ruin,urgent||incomeSites.Count==1))return true;
             }
             if(prospect.HasValue&&(urgent||scouts==0)&&!IsAssigned(Role.Survey,prospect.Value,18))
@@ -166,8 +166,8 @@ namespace Fogvale
             bool pending=Queued("aa")||Queued("fighter");
             int cover=antiAir+flak+(pending?1:0);
             if(cover==0&&tier>=3&&team.Population>0){
-                if(team.Queue.Count>0&&(team.Queue.Count>=2||free<TrialRules.Find("aa").Pop)&&
-                   !Queued("worker")&&battle.CancelTraining()){
+                if(team.QueueCount>0&&(team.QueueCount>=2||free<TrialRules.Find("aa").Pop)&&
+                   !Queued("worker")&&orders.CancelTraining()){
                     Record("clear queue for air defence");return true;
                 }
                 if(Train("aa"))return true;
@@ -190,7 +190,7 @@ namespace Fogvale
             return false;
         }
         void Develop(){
-            if(workers==0&&team.Rescue<=0&&(battle.NeedsRescue(Side)||!Queued("worker"))&&Train("worker"))return;
+            if(workers==0&&team.Rescue<=0&&(team.NeedsRescue||!Queued("worker"))&&Train("worker"))return;
             // Air cover and repairs reserve real ore before routine replacement
             // orders. Never infer income, roster or site status from an enemy.
             if(DefendAir())return;
@@ -205,7 +205,7 @@ namespace Fogvale
             if(workers<2&&!Queued("worker")&&Train("worker"))return;
             if(Scouts==0&&scouts==0&&!Queued("scout")&&Train("scout"))return;
             if(Expand(false))return;
-            if((alarm&&!airAlarm||attacked&&!airKnown)&&groundGuns<3&&team.Queue.Count==0&&Train("rifle"))return;
+            if((alarm&&!airAlarm||attacked&&!airKnown)&&groundGuns<3&&team.QueueCount==0&&Train("rifle"))return;
             if(armorKnown&&tier>=3&&heavy<2&&!Queued("lancer")&&Train("lancer"))return;
             if(armorKnown&&hq>=2&&Count(Facility.Battery)==0&&Defend(Facility.Battery,false))return;
             if(free<4&&Upgrade(Facility.Quarters))return;
@@ -232,7 +232,7 @@ namespace Fogvale
                     if(mine!=null&&mine.Level<Min(3,hq)&&!mine.Busy&&Upgrade(Facility.Extractor,Route==Doctrine.Economy))return;
                     if(Upgrade(Facility.Arsenal))return;
                 }
-                if(groundGuns<4&&team.Queue.Count==0)Train("rifle",0,false);
+                if(groundGuns<4&&team.QueueCount==0)Train("rifle",0,false);
                 return;
             }
             if(now>440&&tier>=3&&Count(Facility.Flak)==0&&antiAir==0&&!Queued("aa")&&Defend(Facility.Flak,false))return;
@@ -252,21 +252,20 @@ namespace Fogvale
         bool Survey(){
             if(Busy||Projects>=3||now<nextSurvey||workers<2)return false;
             nextSurvey=now+75;
-            var intel=battle.Sight;
+            var intel=team;
             bool along=Abs(objective.X-home.X)>=Abs(objective.Z-home.Z);
             int dx=along?Sign(objective.X-home.X):0,dz=along?0:Sign(objective.Z-home.Z);
             for(int distance=13;distance<home.Distance(objective)*.65;distance+=2){
                 var start=Forward(distance,0);
-                if(intel.At(start.I,start.J)!=2||intel.Water[intel.Index(start.I,start.J)])continue;
+                if(intel.At(start.I,start.J)!=2||intel.Water(start.I,start.J))continue;
                 bool wet=false,step=false;
-                float y=intel.Surface[intel.Index(start.I,start.J)],prev=y;
+                float y=intel.Surface(start.I,start.J),prev=y;
                 for(int i=0;i<13;i++){
                     int x=start.I+dx*i,z=start.J+dz*i;
                     if(intel.At(x,z)!=2||intel.At(x+Abs(dz),z+Abs(dx))!=2)break;
-                    int cell=intel.Index(x,z);
-                    float h=intel.Surface[cell];
+                    float h=intel.Surface(x,z);
                     step|=Abs(h-prev)>1;prev=h;
-                    if(intel.Water[cell]){wet=true;continue;}
+                    if(intel.Water(x,z)){wet=true;continue;}
                     if(i<4||(!wet&&!step)||Abs(h-y)>.5*i)continue;
                     var request=new ProjectRequest{Kind=wet?ProjectKind.Bridge:ProjectKind.Ramp,Width=2,Thickness=1,
                         Start=new Site(start.I,start.J),End=new Site(x,z),Crew=Min(workers,3)};
@@ -281,8 +280,8 @@ namespace Fogvale
                 var strip=new Site[5];bool clear=true;
                 for(int i=-2;i<=2;i++){
                     int x=mine.At.I+gap*dx+i*Abs(dz),z=mine.At.J+gap*dz+i*Abs(dx);
-                    if(intel.At(x,z)!=2||intel.Water[intel.Index(x,z)]||
-                        Abs(intel.Surface[intel.Index(x,z)]-mine.At.Y)>1){clear=false;break;}
+                    if(intel.At(x,z)!=2||intel.Water(x,z)||
+                        Abs(intel.Surface(x,z)-mine.At.Y)>1){clear=false;break;}
                     strip[i+2]=new Site(x,z);
                 }
                 if(clear&&Commission(new ProjectRequest{Kind=ProjectKind.Fill,Area=strip,Depth=3,Crew=Min(workers,3)}))return true;
@@ -292,17 +291,17 @@ namespace Fogvale
         bool Commission(ProjectRequest request){
             bool preview=true;
             try{
-                var budget=army.Works.Preview(request);
+                var budget=orders.Preview(request);
                 if(budget.Reason.Length!=0||budget.Cost>team.Income){
-                    army.Works.Declined(request,budget.Reason.Length!=0?budget.Reason:"exceedsIncome");
+                    orders.Declined(request,budget.Reason.Length!=0?budget.Reason:"exceedsIncome");
                     return false;
                 }
                 preview=false;
-                works=army.Works.Create(request,budget);
+                works=orders.Create(request,budget);
                 Projects++;progressTime=now;mark=0;
                 Record("works "+request.Kind);return true;
             }catch(ArgumentException error){
-                if(preview)army.Works.Declined(request,error.Message);
+                if(preview)orders.Declined(request,error.Message);
                 return false;
             } // same geometry checks as the player's preview
         }

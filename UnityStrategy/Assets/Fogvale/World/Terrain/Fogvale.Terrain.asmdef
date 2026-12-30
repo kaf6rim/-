@@ -1,0 +1,9 @@
+{
+  "name": "Fogvale.Terrain",
+  "rootNamespace": "Fogvale",
+  "references": [
+    "Fogvale.Contracts"
+  ],
+  "noEngineReferences": true,
+  "autoReferenced": false
+}

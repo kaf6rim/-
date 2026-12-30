@@ -1,0 +1,12 @@
+{
+  "name": "Fogvale.Generation",
+  "rootNamespace": "Fogvale",
+  "references": [
+    "Fogvale.Contracts",
+    "Fogvale.Rules",
+    "Fogvale.Terrain",
+    "Fogvale.Navigation"
+  ],
+  "noEngineReferences": true,
+  "autoReferenced": false
+}

@@ -78,7 +78,7 @@ namespace Fogvale
             });
             deployment?.Grade(columns,size);
             if(camps!=null)foreach(var site in camps.Sites)if(!site.Foundation(columns,size))return null;
-            var result=new VoxelWorld(size,range+192,columns,seed){Camps=camps};
+            var result=new VoxelWorld(size,range+192,columns,seed,camps);
             deployment?.Crossing(result);
             return result;
         }

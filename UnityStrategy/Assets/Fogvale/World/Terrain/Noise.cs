@@ -4,7 +4,7 @@ using static System.Math;
 
 namespace Fogvale
 {
-    internal static class Noise
+    public static class Noise
     {
         public static double Clip(double x, double lo=0, double hi=1) => Max(lo,Min(hi,x));
         public static double Smooth(double a,double b,double x)

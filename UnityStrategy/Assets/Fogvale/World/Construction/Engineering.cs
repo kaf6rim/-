@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using static System.Math;
 
+[assembly:System.Runtime.CompilerServices.InternalsVisibleTo("Fogvale.World")]
 namespace Fogvale
 {
     public readonly struct Site

@@ -44,7 +44,7 @@ namespace Fogvale
         public double MaxY(int row)=>Shape==Shape.Cube?row+1:Max(Low,High);
         // Distance to the extruded cross section. A high end of a ramp must
         // not make a blast in empty air over its low end count as a hit.
-        internal bool InBlast(GridPoint cell,Place p,double radius){
+        public bool InBlast(GridPoint cell,Place p,double radius){
             double dx=p.X-cell.X,dz=p.Z-cell.Z;
             double side=Max(0,Abs(AlongX?dz:dx)-.5),x=AlongX?dx:dz;
             double budget=radius*radius-side*side;

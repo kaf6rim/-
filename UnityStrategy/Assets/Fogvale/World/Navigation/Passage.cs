@@ -4,90 +4,18 @@ using static System.Math;
 
 namespace Fogvale
 {
-    public sealed class UnitSpec
-    {
-        public string Key,Name;
-        internal UnitSpec Copy()=>(UnitSpec)MemberwiseClone();
-        public bool Mobile,Air,Guard,Crush;
-        public double Speed,Width,Length,Height,Radius,Step,Slope,Water,Wade,Acceleration,Turn,Offroad,
-            Wheelbase,Track,Offset,Altitude,Reach,Rate,Range,Cooldown,Damage;
-        public int Ammo,Cost;
-    }
-    public readonly struct Place : IEquatable<Place>
-    {
-        public readonly double X,Y,Z;
-        public Place(double x,double y,double z){X=x; Y=y; Z=z;}
-        public int I=>Cell(X);
-        public int J=>Cell(Z);
-        public static int Cell(double x)=>(int)Floor(x+.5);
-        public double Distance(Place q){double x=X-q.X,z=Z-q.Z; return Sqrt(x*x+z*z);}
-        public bool Equals(Place q)=>X==q.X&&Y==q.Y&&Z==q.Z;
-        public override int GetHashCode()=>unchecked((I*73856093)^(J*19349663)^Y.GetHashCode());
-        public override string ToString()=>FormattableString.Invariant($"({X:F2},{Y:F2},{Z:F2})");
-        public bool Overlaps(int x,int z,double radius){
-            double dx=Max(0,Abs(X-x)-.5),dz=Max(0,Abs(Z-z)-.5);
-            return dx*dx+dz*dz<radius*radius;
-        }
-    }
-    public readonly struct Barrier
-    {
-        public readonly double X,Z,HalfX,HalfZ,Bottom,Height;
-        public Barrier(double x,double z,double width,double length,double y,double height){
-            X=x; Z=z; HalfX=width/2; HalfZ=length/2; Bottom=y; Height=height;
-        }
-        public bool Contains(double x,double z,double r){
-            double dx=Max(0,Abs(x-X)-HalfX),dz=Max(0,Abs(z-Z)-HalfZ);
-            return dx*dx+dz*dz<r*r;
-        }
-    }
-
-    // Avoid allocating a set of all surfaces for every wheel sample. Test the
-    // original skin and candidate boundaries of the same sparse edits as Surfaces.
-    public sealed partial class VoxelWorld
-    {
-        internal double NearestFloor(int x,int z,double dx,double dz,double hint,double ceiling=double.PositiveInfinity){
-            if(!Inside(x,z))return FloorY;
-            int i=Index(x,z),h=columns[i].Base;
-            if(!edits.TryGetValue(i,out var map))return h<=ceiling?h:FloorY;
-            double best=FloorY,d=double.PositiveInfinity;
-            void Consider(double y){
-                if(y>ceiling||Abs(y-hint)>d||y<=FloorY)return;
-                if(!SolidAt(x,y-.015,z,dx,dz)||SolidAt(x,y+.015,z,dx,dz))return;
-                if(Abs(y-hint)==d&&y>best)return;
-                best=y;d=Abs(y-hint);
-            }
-            Consider(h);
-            foreach(var a in map){
-                if(a.Value.Empty||a.Value.Shape!=Shape.Cube)Consider(a.Key);
-                if(!a.Value.Empty)Consider(a.Value.Top(a.Key,dx,dz));
-            }
-            return best;
-        }
-        internal Piece Plane(int x,int z,double y,double dx,double dz){
-            if(edits.TryGetValue(Index(x,z),out var map))
-                foreach(var a in map)if(a.Value.Shape!=Shape.Cube&&Abs(a.Value.Top(a.Key,dx,dz)-y)<.025)return a.Value;
-            return Piece.Air;
-        }
-        internal bool Obstructed(int x,int z,double dx,double dz,double lo,double hi){
-            if(!edits.TryGetValue(Index(x,z),out var map))return columns[Index(x,z)].Base>lo;
-            for(int y=(int)Floor(lo);y<hi-.0001;y++)if(CubeAt(x,y,z)!=Block.Air)return true;
-            foreach(var a in map)if(a.Value.Shape!=Shape.Cube&&a.Value.Bottom(a.Key,dx,dz)<hi-.0001&&a.Value.Top(a.Key,dx,dz)>lo+.0001)return true;
-            return false;
-        }
-    }
-
     // The planning view may contain prospective cuts. Only CommitContact writes them.
     public sealed class Passage
     {
         public readonly VoxelWorld World;
         readonly List<Barrier> barriers=new List<Barrier>();
         public IReadOnlyList<Barrier> Barriers=>barriers;
-        internal event Action<Barrier,bool> BarrierChanged;
+        public event Action<Barrier,bool> BarrierChanged;
         // Index static trunk/building footprints once. Query only the local
         // 8 m bin. Padding includes the largest grounded unit and its clearance.
         readonly Dictionary<(int,int),List<Barrier>> bins=new Dictionary<(int,int),List<Barrier>>();
-        internal byte[] Roads;
-        internal void Register(Barrier b){
+        public byte[] Roads;
+        public void Register(Barrier b){
             barriers.Add(b);
             BarrierChanged?.Invoke(b,true);
             for(int j=(int)Floor(b.Z-b.HalfZ-3)>>3;j<=(int)Ceiling(b.Z+b.HalfZ+3)>>3;j++)
@@ -96,8 +24,8 @@ namespace Fogvale
                 list.Add(b);
             }
         }
-        internal void RemoveTree(Barrier b)=>Unregister(b);
-        internal void Unregister(Barrier b){
+        public void RemoveTree(Barrier b)=>Unregister(b);
+        public void Unregister(Barrier b){
             if(!barriers.Remove(b))throw new InvalidOperationException("Missing footprint");
             BarrierChanged?.Invoke(b,false);
             for(int j=(int)Floor(b.Z-b.HalfZ-3)>>3;j<=(int)Ceiling(b.Z+b.HalfZ+3)>>3;j++)
@@ -106,7 +34,7 @@ namespace Fogvale
             for(int z=(int)Ceiling(b.Z-b.HalfZ);z<=b.Z+b.HalfZ;z++)
                 for(int x=(int)Ceiling(b.X-b.HalfX);x<=b.X+b.HalfX;x++)if(World.Inside(x,z))World.Touch(x,z,true);
         }
-        internal bool BlocksShot(Place p,Barrier? from,Barrier? to){
+        public bool BlocksShot(Place p,Barrier? from,Barrier? to){
             if(bins.TryGetValue((p.I>>3,p.J>>3),out var list))foreach(var b in list)
                 if(b.Contains(p.X,p.Z,.01)&&p.Y>=b.Bottom&&p.Y<=b.Bottom+b.Height&&
                    (!from.HasValue||!from.Value.Equals(b))&&(!to.HasValue||!to.Value.Equals(b)))return true;

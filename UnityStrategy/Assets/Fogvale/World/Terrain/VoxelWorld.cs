@@ -4,8 +4,7 @@ using static System.Math;
 
 namespace Fogvale
 {
-    public enum Block : byte { Grass,Dirt,CoarseDirt,Podzol,Moss,Clay,Sand,Gravel,Stone,Path,Wood=12,Cobble,Iron,Air=255 }
-    public enum Cover : byte { None,Short,Tall,Fern,Litter,Dandelion,Poppy,Daisy,Cornflower }
+    public static class WorldLimits { public const int FloorY=-64; }
     public readonly struct Column
     {
         public const short Dry=short.MinValue;
@@ -20,7 +19,7 @@ namespace Fogvale
         }
         public Block Natural(int y)
         {
-            if(y>=Base||y<VoxelWorld.FloorY) return Block.Air;
+            if(y>=Base||y<WorldLimits.FloorY) return Block.Air;
             if(Skin==Block.Stone) return Block.Stone;
             return (Base-y) switch {1=>Block.Grass,2=>Block.Dirt,3=>Block.Sand,4=>Block.Gravel,_=>Block.Stone};
         }
@@ -30,7 +29,7 @@ namespace Fogvale
     // surface skin are immutable. Only authored voxels occupy the sparse map.
     public sealed partial class VoxelWorld
     {
-        public const int FloorY=-64,ChunkSize=32;
+        public const int FloorY=WorldLimits.FloorY,ChunkSize=32;
         public readonly int Size,MinXZ,MaxY;
         public readonly int LandscapeSeed;
         public int MaxXZ=>MinXZ+Size-1;
@@ -39,17 +38,17 @@ namespace Fogvale
         public event Action<int> ChunkChanged,WaterChanged;
         public event Action<int,int,int,Block,Block> BlockChanged;
         public event Action<GridPoint,Piece,Piece> PieceChanged;
-        internal Func<int,int,int,bool> RootSupport;
+        public Func<int,int,int,bool> RootSupport { private get; set; }
         public WaterSimulation Water {get;}
         public static int AtlasTile(int layer)=>Baseline.Tiles[layer];
         readonly Column[] columns;
         readonly Dictionary<int,Dictionary<int,Piece>> edits=new Dictionary<int,Dictionary<int,Piece>>();
         readonly int[] editedCounts;
         readonly long[] versions;
-        public VoxelWorld(int size,int maxY,Column[] initial,int landscapeSeed=0)
+        public VoxelWorld(int size,int maxY,Column[] initial,int landscapeSeed=0,CampPlan camps=null)
         {
             if(size<=0||size%ChunkSize!=0||initial.Length!=size*size) throw new ArgumentException("Invalid grid");
-            LandscapeSeed=landscapeSeed;
+            Camps=camps; LandscapeSeed=landscapeSeed;
             Size=size; MinXZ=-size/2; MaxY=maxY; columns=(Column[])initial.Clone();
             versions=new long[Across*Across]; editedCounts=new int[versions.Length];
             Water=new WaterSimulation(this);
@@ -122,8 +121,8 @@ namespace Fogvale
             if(previous.Material!=block)BlockChanged?.Invoke(x,y,z,surface,block);
             return true;
         }
-        internal long LandRevision {get;private set;}
-        internal void Touch(int x,int z,bool land)
+        public long LandRevision {get;private set;}
+        public void Touch(int x,int z,bool land)
         {
             Revision++;
             if(land)LandRevision++;
@@ -136,7 +135,7 @@ namespace Fogvale
             }
         }
         public bool Dig(int x,int y,int z)=>At(x,y,z)!=Block.Air&&Set(x,y,z,Block.Air);
-        internal bool CanFill(int x,int y,int z){
+        public bool CanFill(int x,int y,int z){
             if(!Inside(x,z)||y<FloorY||y>=MaxY||!Get(x,y,z).Empty)return false;
             if(edits.TryGetValue(Index(x,z),out var map))
                 foreach(var pair in map){

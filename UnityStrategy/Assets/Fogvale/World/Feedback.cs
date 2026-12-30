@@ -17,7 +17,7 @@ namespace Fogvale
     public sealed class TreeState
     {
         public const double Duration=1.65;
-        internal readonly Barrier Foot;
+        public readonly Barrier Foot;
         public readonly Place Root;
         public TreePhase Phase {get;internal set;}
         public double Progress {get;internal set;}
@@ -36,7 +36,7 @@ namespace Fogvale
     {
         readonly Dictionary<(int,int),TreeState> roots=new Dictionary<(int,int),TreeState>();
         readonly List<TreeState> falling=new List<TreeState>();
-        internal IReadOnlyList<TreeState> FallingTrees=>falling;
+        public IReadOnlyList<TreeState> FallingTrees=>falling;
         internal int BreakRoots(Place p,double radius){
             int affected=0;
             int r=(int)Ceiling(radius);

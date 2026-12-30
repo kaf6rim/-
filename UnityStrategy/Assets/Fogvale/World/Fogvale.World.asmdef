@@ -3,6 +3,11 @@
   "rootNamespace": "Fogvale",
   "noEngineReferences": true,
   "references": [
-    "Fogvale.Contracts"
+    "Fogvale.Contracts",
+    "Fogvale.Rules",
+    "Fogvale.Terrain",
+    "Fogvale.Navigation",
+    "Fogvale.Generation",
+    "Fogvale.Construction"
   ]
 }

@@ -9,7 +9,13 @@
     "Fogvale.Client",
     "Unity.RenderPipelines.Core.Runtime",
     "Unity.RenderPipelines.Universal.Runtime",
-    "Fogvale.Contracts"
+    "Fogvale.Contracts",
+    "Fogvale.Rules",
+    "Fogvale.Terrain",
+    "Fogvale.Navigation",
+    "Fogvale.Generation",
+    "Fogvale.Construction",
+    "Fogvale.Meshing"
   ],
   "autoReferenced": false
 }

@@ -4,26 +4,13 @@ using static System.Math;
 
 namespace Fogvale
 {
-    public sealed partial class VoxelWorld
+    public sealed partial class Landscape
     {
-        // Decorative rigging is anchored to a specific surviving bridge slab.
-        public readonly Dictionary<GridPoint,(int length,int offset,int side)> CableEdges=new Dictionary<GridPoint,(int,int,int)>();
-
-        // A pre-match dry run. These surveyed columns have no prior edits.
-        // No water solving, journal, or world events until the plan is accepted.
-        internal bool TryCrossing(ProjectPlan plan,Passage path,Place a,Place b){
-            foreach(var op in plan.Actions)if(HasEdits(op.Point.X,op.Point.Z))return false;
-            bool open;
-            try{
-                foreach(var op in plan.Actions){
-                    var p=op.Point;int id=Index(p.X,p.Z);
-                    if(!edits.TryGetValue(id,out var rows))edits[id]=rows=new Dictionary<int,Piece>();
-                    rows[p.Y]=op.Value;
-                }
-                open=path.Sweep(a,b,Roster.worker)&&path.Sweep(a,b,Roster.car);
-            }finally{
-                foreach(var op in plan.Actions)edits.Remove(Index(op.Point.X,op.Point.Z));
-            }
+        public readonly List<(ProjectKind kind,Place start,Place end)> Spans=new List<(ProjectKind,Place,Place)>();
+        static bool TryCrossing(VoxelWorld world,ProjectPlan plan,Passage path,Place a,Place b){
+            var changes=new (GridPoint,Piece)[plan.Actions.Count];
+            for(int i=0;i<changes.Length;i++)changes[i]=(plan.Actions[i].Point,plan.Actions[i].Value);
+            bool open=world.SurveyTrial(changes,()=>path.Sweep(a,b,Roster.worker)&&path.Sweep(a,b,Roster.car));
             if(!open)return false;
             foreach(var op in plan.Actions){
                 var p=op.Point;var part=op.Value;
@@ -31,16 +18,12 @@ namespace Fogvale
                     part=new Piece(part.Material,false,part.Kind,part.Grade,part.Hp,part.Shape,part.AlongX,part.Low,
                         part.High,part.Thickness,Part.Deck);
                     int lateral=part.AlongX?p.Z-a.J:p.X-a.I;
-                    if(Abs(lateral)==plan.Width/2)CableEdges[p]=((int)a.Distance(b)-6,(part.AlongX?p.X-a.I:p.Z-a.J)-3,Sign(lateral));
+                    if(Abs(lateral)==plan.Width/2)world.CableEdges[p]=((int)a.Distance(b)-6,(part.AlongX?p.X-a.I:p.Z-a.J)-3,Sign(lateral));
                 }
-                Set(p.X,p.Y,p.Z,part);
+                world.Set(p.X,p.Y,p.Z,part);
             }
             return true;
         }
-    }
-    public sealed partial class Landscape
-    {
-        public readonly List<(ProjectKind kind,Place start,Place end)> Spans=new List<(ProjectKind,Place,Place)>();
         void SurveyShortcuts(CampPlan camps){
             // Scan both axes, choosing banks from the actual profile. A ramp
             // follows a sustained rise. A bridge requires a hollow or channel.
@@ -98,7 +81,7 @@ namespace Fogvale
                     proposal=Engineering.Plan(w,new ProjectRequest{Start=new Site(x,z),End=new Site(u,v),
                         Kind=kind,Material=bridge?Stock.Wood:Stock.Stone,Width=5,Thickness=1},true);
                 }catch(ArgumentException){continue;}
-                if(!w.TryCrossing(proposal,army.Map,a,b))continue;
+                if(!TryCrossing(w,proposal,army.Map,a,b))continue;
                 Spans.Add((kind,a,b));
                 for(int i=-4;i<=len+4;i++)Reserve(x+i*dx,z+i*dz,4,4);
                 if(bridge)bridges++;else ramps++;

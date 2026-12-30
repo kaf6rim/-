@@ -1,0 +1,65 @@
+{
+  "domains": {
+    "terrain": [
+      "UnityStrategy/Assets/Fogvale/World/Terrain/",
+      "UnityStrategy/Assets/Fogvale/World/Generation/"
+    ],
+    "navigation": [
+      "UnityStrategy/Assets/Fogvale/World/Navigation/"
+    ],
+    "construction": [
+      "UnityStrategy/Assets/Fogvale/World/Construction/"
+    ],
+    "combat": [
+      "UnityStrategy/Assets/Fogvale/World/Combat/"
+    ],
+    "economy": [
+      "UnityStrategy/Assets/Fogvale/World/Economy/"
+    ],
+    "ai": [
+      "UnityStrategy/Assets/Fogvale/World/AI/"
+    ],
+    "presentation": [
+      "UnityStrategy/Assets/Fogvale/View/Presentation/",
+      "UnityStrategy/Assets/Fogvale/World/Meshing/"
+    ],
+    "ui": [
+      "UnityStrategy/Assets/Fogvale/View/UI/",
+      "UnityStrategy/Assets/Fogvale/Testing/ArtProof.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/BalanceProfile.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/CommandCheck.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/FeedbackCheck.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/FieldCheck.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/FieldOrders.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/GardenCheck.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/PlayerCheck.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/RulesWindow.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/ShadowSurvey.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/StabilityCheck.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/StrategyCheck.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/StrategyTour.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/UnitCheck.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/WindowInput.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/WorksCheck.cs",
+      "UnityStrategy/Assets/Fogvale/Testing/WorksRange.cs"
+    ],
+    "tools": [
+      "tools/governance/",
+      "tools/unity/strategy/",
+      "tools/parallel/",
+      "docs/architecture/CURRENT.md"
+    ]
+  },
+  "protected": [
+    "UnityStrategy/ProjectSettings/",
+    "UnityStrategy/Packages/",
+    "UnityStrategy/Assets/Scenes/",
+    "UnityStrategy/Assets/Fogvale/World/Core/",
+    "UnityStrategy/Assets/Fogvale/World/Contracts/",
+    "UnityStrategy/Assets/Fogvale/World/Rules/",
+    "tools/parallel/owners.json",
+    "tools/parallel/IdTests.cs",
+    "tools/governance/layers.json",
+    "tools/governance/review.py"
+  ]
+}

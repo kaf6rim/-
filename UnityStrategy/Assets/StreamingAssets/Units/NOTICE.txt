@@ -1,0 +1,27 @@
+Fogvale asset library — first usable set, 2026-12-14
+
+VoxeLibre / Pixel Perfection
+Source: https://github.com/VoxeLibre/VoxeLibre
+Pinned revision: 4492ce6ff8d856daa4567abe2ea689f4e7a39842
+Pixel Perfection by Hugh “XSSheep” Rutland; additions and adaptations by MysticTempest and VoxeLibre contributors.
+Original pack: https://www.planetminecraft.com/texture-pack/131pixel-perfection/
+Texture derivatives and village schematics: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Tree schematics: VoxeLibre contributors, CC BY-SA 3.0 under upstream LEGAL.md default, https://creativecommons.org/licenses/by-sa/3.0/
+Villager model: 22i, GPLv3 under mobs_mc/LICENSE-media.md. Original received B3D and GPL text are retained under sources/voxelibre. This is not a CC0 model. If distributing adaptations, retain GPL notices and provide the corresponding editable source required by GPL; do not assume that a GLB export alone meets that requirement.
+
+Adaptations: offline MTS-to-GLB conversion; preserve authored block layout, remove soil foundation and unsupported interior decorations; map native stairs, slabs, fences, doors and windows to renderable surfaces. Grass side is the supplied overlay composited over supplied dirt. Biome tint and first-frame water extraction are recorded in manifest.json. No random textures are synthesized. Profession skins are existing upstream appearances, not newly designed combat classes. Existing head-nod animation is reused for work feedback.
+Full upstream credit and license documents are retained in sources/voxelibre/licenses. The original per-file URLs and SHA-256 values are in source-lock.json. A license for game code is not substituted for the media license.
+
+Voxel Vehicle Starter Pack
+Author: John B. Marine / JohnM25
+Source: https://opengameart.org/content/voxel-vehicle-starter-pack
+License: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Preserve attribution. Reuse and modifications are allowed under that license.
+Files selected: Veh-001a (pickup/scout visual), Veh-003a (transport visual).
+Adaptations: OBJ and palette texture converted to GLB; uniform display scale and scene material response. Original archive, OBJ, VOX and About.txt are retained under sources/johnm25.
+
+Runtime: Three.js MIT. Offline conversion: assimpjs MIT and Assimp BSD-3-Clause; PNG packing: pngjs MIT. Their license files remain in node_modules and package-lock.json pins versions.
+
+Minecraft official assets are not included. The old generated atlas and old CombinedAssault Humvee are not used by the active library. They remain historical project files, with their earlier provenance notes; they are not approved library entries.
+
+Unity conversion: tools/unity/units.mjs packs rigid mesh parts, local pivots and UVs. Original model and GPL included here. Engineer skin unchanged. Buildings: VoxeLibre small_house, medium_house, library, blacksmith (CC BY-SA 4.0). Trees: oak_classic, spruce_1, birch (CC BY-SA 3.0). Fitted dimensions, instanced layouts and simplified foliage LODs. Soil layers: Poly Haven CC0. Hex blending based on mmikk, see HEX-LICENSE.txt. Scout wheels separated, palette unchanged on disk, desaturated and recolored in shader. Added radio equipment, helmet, packs, storage and panel details. Woodland, air and primer from the existing art17 CC0 inputs by ShareTextures and ambientCG.

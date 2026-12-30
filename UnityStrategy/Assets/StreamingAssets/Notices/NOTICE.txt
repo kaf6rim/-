@@ -1,0 +1,26 @@
+Fogvale / River sector 17
+
+The 12 PNGs in sources/ are from VoxeLibre/VoxeLibre at
+4492ce6ff8d856daa4567abe2ea689f4e7a39842. File URLs and SHA-256 sums are
+listed in manifest.json. The upstream tree used for Git blob checks is
+reports/asset-research/voxelibre-tree.json at the workspace root.
+
+Textures based on Pixel Perfection by Hugh "XSSheep" Rutland, adaptations
+and additions by MysticTempest and VoxeLibre contributors.
+https://www.planetminecraft.com/texture_pack/131pixel-perfection/
+https://github.com/VoxeLibre/VoxeLibre/blob/4492ce6ff8d856daa4567abe2ea689f4e7a39842/LEGAL.md
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+See ../library/sources/voxelibre/licenses/LEGAL.md for the upstream media
+notices. Retain the credits, license and change notes with redistributions.
+Changes in build-field.mjs: colour grading grass and foliage, derived moss,
+leaf litter and tyre tracks, 16-pixel tiles with 2-pixel bleed protection.
+atlas.png shared under CC BY-SA 4.0. Some tiles reuse local library textures
+from the same upstream source. Manifest tint values are RGB multipliers.
+Green wool and green concrete also map to equipment and building surfaces.
+
+Original block assemblies and propeller, blade and recoil movements are
+defined in field-view.js, unit-presentation.js and main.js. For the reused
+animated engineer, trees, and John B. Marine / JohnM25 scout, see
+../library/NOTICE.txt and its referenced license and source files. The
+engineer mesh and baked animation retain their separate GPLv3 terms.
+Do not infer a uniform art license for the whole project from this atlas.

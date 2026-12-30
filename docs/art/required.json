@@ -1,0 +1,18 @@
+{
+  "UnityStrategy/Assets/StreamingAssets/Units/units.bin": {
+    "bytes": 2072222,
+    "sha256": "248268a119f65dab6606a8612a3d290a47ed497bac74079964d7433cb22268d9"
+  },
+  "UnityStrategy/Assets/StreamingAssets/Units/villager.b3d": {
+    "bytes": 96492,
+    "sha256": "2c986b39ddbf47c1146409a7595a06c9a378683ddcf4edc65dc7558bf05ce140"
+  },
+  "UnityStrategy/Assets/StreamingAssets/Units/villager.glb": {
+    "bytes": 124120,
+    "sha256": "1cdae00f786daee23c47b2d857c111663c50dfa7317b7231ae1243fed3780281"
+  },
+  "UnityStrategy/Assets/StreamingAssets/Units/personnel.engineer.png": {
+    "bytes": 964,
+    "sha256": "3b7e2526c3589155dbb35d69c20cb987be865e87a9c6cd7cd146489ccd205140"
+  }
+}

@@ -1,0 +1,9 @@
+Fogvale asset library — first usable set, 2026-12-14
+
+VoxeLibre / Pixel Perfection
+Source: https://github.com/VoxeLibre/VoxeLibre
+Pinned revision: 4492ce6ff8d856daa4567abe2ea689f4e7a39842
+Pixel Perfection by Hugh “XSSheep” Rutland; additions and adaptations by MysticTempest and VoxeLibre contributors.
+Original pack: https://www.planetminecraft.com/texture-pack/131pixel-perfection/
+Texture derivatives and village schematics: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Fogvale Unity: wood.png, cobble.png, iron.png copied unchanged, packed in TerrainTiles with mipmaps.

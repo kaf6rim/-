@@ -1,0 +1,22 @@
+Fogvale meadow textures | Minetest Game
+https://github.com/luanti-org/minetest_game/tree/2617ea9081882955f16a98bb0298fab656e351eb
+The 21 PNGs here are kept as supplied by the project.
+default_*.png and bubble.png come from mods/default/textures.
+See default-license.txt and the pinned mods/default/README.md for credits.
+https://github.com/luanti-org/minetest_game/blob/2617ea9081882955f16a98bb0298fab656e351eb/mods/default/README.md
+CC BY-SA 3.0, except where stated:
+  default_grass_* - Gambit
+  default_leaves - Cisoun
+  default_dry_grass_*, default_marram_grass_* - paramat (marram after TumeniNodes)
+  default_fern_* - Mossmanikin
+  default_junglegrass - celeron55 / Perttu Ahola, Minetest Game contributors
+  bubble - An0n3m0us after BlockMen
+  default_item_smoke - Ferk, CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+flowers_*.png come from mods/flowers/textures. Credits to RHRhino,
+with dandelion_yellow by paramat after RHRhino. See flowers-license.txt.
+https://github.com/luanti-org/minetest_game/blob/2617ea9081882955f16a98bb0298fab656e351eb/mods/flowers/README.md
+CC BY-SA 3.0 Unported https://creativecommons.org/licenses/by-sa/3.0/
+Runtime texture adaptations (nearest resampling to 32 px, tinting, cropping
+and alpha masks) are also provided under CC BY-SA 3.0. Upstream exceptions
+remain in force. No code was taken from Minetest Game.
+This is an independent Fogvale project. No Mojang assets are bundled.

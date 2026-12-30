@@ -1,0 +1,377 @@
+{
+  "credit": "VoxeLibre / Pixel Perfection, XSSheep, MysticTempest and contributors",
+  "license": "CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/",
+  "commit": "4492ce6ff8d856daa4567abe2ea689f4e7a39842",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/4492ce6ff8d856daa4567abe2ea689f4e7a39842/textures/default_clay.png",
+      "sha256": "d26bac862ee0169f6b525e85a33eb29e1895c76b6f055b118216395e24c2b947"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/4492ce6ff8d856daa4567abe2ea689f4e7a39842/textures/mcl_core_dirt_podzol_top.png",
+      "sha256": "0dd27c240e0c15360291119c1aa9b5b5f149ec1a06d7b274fe97658aab6d2692"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/4492ce6ff8d856daa4567abe2ea689f4e7a39842/textures/mcl_core_dirt_podzol_side.png",
+      "sha256": "eb03036954032390413cb001e73d970a800650f3c121292a88d72eb3a54154af"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/4492ce6ff8d856daa4567abe2ea689f4e7a39842/textures/mcl_flowers_double_plant_grass_bottom.png",
+      "sha256": "ee4b06022101d13e38c8278055f18de95c004432616ac2d7e592dbdbc78cb3fd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/4492ce6ff8d856daa4567abe2ea689f4e7a39842/textures/mcl_flowers_double_plant_grass_top.png",
+      "sha256": "341f91a8a04a8f89dd6962f79c85a6ce062349da8059d6445063f5f978b71352"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/4492ce6ff8d856daa4567abe2ea689f4e7a39842/textures/mcl_flowers_fern.png",
+      "sha256": "772639d5b0a6d84f49d4a5189b1d326b9ad22d89bb12814677243f36e3880320"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/4492ce6ff8d856daa4567abe2ea689f4e7a39842/textures/mcl_flowers_poppy.png",
+      "sha256": "6e08b0b0639a1d016f8737e4806a74b0b2fc18d5564601fbe62f1262a987e431"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/4492ce6ff8d856daa4567abe2ea689f4e7a39842/textures/mcl_flowers_cornflower.png",
+      "sha256": "3aa65a463a9d9930d3a03bfa698f4db4410f29302465215ee5d8492a2af73e57"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/4492ce6ff8d856daa4567abe2ea689f4e7a39842/textures/flowers_dandelion_yellow.png",
+      "sha256": "109defaec37cd7131ac57bcb7e4da5e18481cabeeb349cac7ae82c1e5ea46b35"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/4492ce6ff8d856daa4567abe2ea689f4e7a39842/textures/mcl_flowers_oxeye_daisy.png",
+      "sha256": "710e38b9356582d3676385f150a8401ca69fbe0f3eb244c5cdaba77953543581"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/4492ce6ff8d856daa4567abe2ea689f4e7a39842/textures/wool_dark_green.png",
+      "sha256": "68a37e5e780b2fbadae5a45612e3f18c9f67c41c6a25027c34907d17ecb0ec9c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/4492ce6ff8d856daa4567abe2ea689f4e7a39842/textures/mcl_colorblocks_concrete_green.png",
+      "sha256": "cfac3ffc078eee08b60992b5b8c413ea3159c0ae5ebc49eab3d73b42577812e6"
+    }
+  ],
+  "textures": {
+    "grass": {
+      "url": "../library/textures/grass.png",
+      "tint": [
+        0.88,
+        0.96,
+        0.85
+      ]
+    },
+    "grass-side": {
+      "url": "../library/textures/grass-side.png"
+    },
+    "dirt": {
+      "url": "../library/textures/dirt.png"
+    },
+    "coarse-dirt": {
+      "url": "../library/textures/coarse-dirt.png"
+    },
+    "moss": {
+      "url": "../library/textures/grass.png",
+      "tint": [
+        0.78,
+        0.85,
+        0.7
+      ]
+    },
+    "stone": {
+      "url": "../library/textures/stone.png"
+    },
+    "sand": {
+      "url": "../library/textures/sand.png"
+    },
+    "gravel": {
+      "url": "../library/textures/gravel.png"
+    },
+    "path": {
+      "url": "../library/textures/path.png",
+      "tint": [
+        1,
+        0.99,
+        1.5
+      ]
+    },
+    "track": {
+      "url": "../library/textures/path.png",
+      "tint": [
+        0.86,
+        0.83,
+        1.23
+      ]
+    },
+    "path-side": {
+      "url": "../library/textures/path-side.png"
+    },
+    "short-grass": {
+      "url": "../library/textures/grass-plant.png"
+    },
+    "leaf-litter": {
+      "url": "../library/textures/grass-plant.png",
+      "tint": [
+        1,
+        0.66,
+        0.44
+      ]
+    },
+    "clay": {
+      "url": "sources/default_clay.png"
+    },
+    "podzol": {
+      "url": "sources/mcl_core_dirt_podzol_top.png"
+    },
+    "podzol-side": {
+      "url": "sources/mcl_core_dirt_podzol_side.png"
+    },
+    "tall-grass-bottom": {
+      "url": "sources/mcl_flowers_double_plant_grass_bottom.png",
+      "tint": [
+        0.75,
+        1.06,
+        0.6
+      ]
+    },
+    "tall-grass-top": {
+      "url": "sources/mcl_flowers_double_plant_grass_top.png",
+      "tint": [
+        0.75,
+        1.06,
+        0.6
+      ]
+    },
+    "fern": {
+      "url": "sources/mcl_flowers_fern.png",
+      "tint": [
+        0.7,
+        1,
+        0.57
+      ]
+    },
+    "poppy": {
+      "url": "sources/mcl_flowers_poppy.png"
+    },
+    "cornflower": {
+      "url": "sources/mcl_flowers_cornflower.png"
+    },
+    "dandelion": {
+      "url": "sources/flowers_dandelion_yellow.png"
+    },
+    "oxeye-daisy": {
+      "url": "sources/mcl_flowers_oxeye_daisy.png"
+    },
+    "canvas": {
+      "url": "sources/wool_dark_green.png"
+    },
+    "paint": {
+      "url": "sources/mcl_colorblocks_concrete_green.png"
+    }
+  },
+  "tiles": {
+    "grass": {
+      "rect": [
+        0.012562499999999999,
+        0.775125,
+        0.11243750000000001,
+        0.974875
+      ]
+    },
+    "grass-side": {
+      "rect": [
+        0.1375625,
+        0.775125,
+        0.23743750000000002,
+        0.974875
+      ]
+    },
+    "dirt": {
+      "rect": [
+        0.2625625,
+        0.775125,
+        0.3624375,
+        0.974875
+      ]
+    },
+    "coarse-dirt": {
+      "rect": [
+        0.3875625,
+        0.775125,
+        0.48743749999999997,
+        0.974875
+      ]
+    },
+    "moss": {
+      "rect": [
+        0.5125625,
+        0.775125,
+        0.6124375,
+        0.974875
+      ]
+    },
+    "stone": {
+      "rect": [
+        0.6375625,
+        0.775125,
+        0.7374375,
+        0.974875
+      ]
+    },
+    "sand": {
+      "rect": [
+        0.7625625,
+        0.775125,
+        0.8624375000000001,
+        0.974875
+      ]
+    },
+    "gravel": {
+      "rect": [
+        0.8875624999999999,
+        0.775125,
+        0.9874375000000001,
+        0.974875
+      ]
+    },
+    "path": {
+      "rect": [
+        0.012562499999999999,
+        0.525125,
+        0.11243750000000001,
+        0.7248749999999999
+      ]
+    },
+    "track": {
+      "rect": [
+        0.1375625,
+        0.525125,
+        0.23743750000000002,
+        0.7248749999999999
+      ]
+    },
+    "path-side": {
+      "rect": [
+        0.2625625,
+        0.525125,
+        0.3624375,
+        0.7248749999999999
+      ]
+    },
+    "short-grass": {
+      "rect": [
+        0.3875625,
+        0.525125,
+        0.48743749999999997,
+        0.7248749999999999
+      ]
+    },
+    "leaf-litter": {
+      "rect": [
+        0.5125625,
+        0.525125,
+        0.6124375,
+        0.7248749999999999
+      ]
+    },
+    "clay": {
+      "rect": [
+        0.6375625,
+        0.525125,
+        0.7374375,
+        0.7248749999999999
+      ]
+    },
+    "podzol": {
+      "rect": [
+        0.7625625,
+        0.525125,
+        0.8624375000000001,
+        0.7248749999999999
+      ]
+    },
+    "podzol-side": {
+      "rect": [
+        0.8875624999999999,
+        0.525125,
+        0.9874375000000001,
+        0.7248749999999999
+      ]
+    },
+    "tall-grass-bottom": {
+      "rect": [
+        0.012562499999999999,
+        0.27512499999999995,
+        0.11243750000000001,
+        0.47487500000000005
+      ]
+    },
+    "tall-grass-top": {
+      "rect": [
+        0.1375625,
+        0.27512499999999995,
+        0.23743750000000002,
+        0.47487500000000005
+      ]
+    },
+    "fern": {
+      "rect": [
+        0.2625625,
+        0.27512499999999995,
+        0.3624375,
+        0.47487500000000005
+      ]
+    },
+    "poppy": {
+      "rect": [
+        0.3875625,
+        0.27512499999999995,
+        0.48743749999999997,
+        0.47487500000000005
+      ]
+    },
+    "cornflower": {
+      "rect": [
+        0.5125625,
+        0.27512499999999995,
+        0.6124375,
+        0.47487500000000005
+      ]
+    },
+    "dandelion": {
+      "rect": [
+        0.6375625,
+        0.27512499999999995,
+        0.7374375,
+        0.47487500000000005
+      ]
+    },
+    "oxeye-daisy": {
+      "rect": [
+        0.7625625,
+        0.27512499999999995,
+        0.8624375000000001,
+        0.47487500000000005
+      ]
+    },
+    "canvas": {
+      "rect": [
+        0.8875624999999999,
+        0.27512499999999995,
+        0.9874375000000001,
+        0.47487500000000005
+      ]
+    },
+    "paint": {
+      "rect": [
+        0.012562499999999999,
+        0.025125000000000064,
+        0.11243750000000001,
+        0.22487500000000005
+      ]
+    }
+  },
+  "atlas": {
+    "url": "atlas.png"
+  }
+}

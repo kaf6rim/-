@@ -1,0 +1,154 @@
+{
+  "generator": "temperate-macro-4",
+  "recorded": "2026-12-16",
+  "luantiCommit": "b9f2853b39cef24b8c10b419a831c2819728486d",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/b9f2853b39cef24b8c10b419a831c2819728486d/src/mapgen/mapgen_valleys.cpp",
+      "file": "luanti/source/src/mapgen/mapgen_valleys.cpp",
+      "sha256": "aec811e849e60839377346dad13cd26cf144a127e5b5d20484fb3df349d20363",
+      "local": "reports/worldgen-research/luanti/source/src/mapgen/mapgen_valleys.cpp",
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/b9f2853b39cef24b8c10b419a831c2819728486d/src/mapgen/mapgen_valleys.h",
+      "file": "luanti/source/src/mapgen/mapgen_valleys.h",
+      "sha256": "5d7b401fe6952fabc7b4fa04b0e5415fb0e61f4d8e748b365650e3bc1f052530",
+      "local": "reports/worldgen-research/luanti/source/src/mapgen/mapgen_valleys.h",
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/b9f2853b39cef24b8c10b419a831c2819728486d/src/mapgen/mapgen_carpathian.cpp",
+      "file": "luanti/source/src/mapgen/mapgen_carpathian.cpp",
+      "sha256": "981a91cd919acca2d94cef825822efcf6bfeee5d75f5143efbe3fd2738593b94",
+      "local": "reports/worldgen-research/luanti/source/src/mapgen/mapgen_carpathian.cpp",
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/b9f2853b39cef24b8c10b419a831c2819728486d/src/mapgen/mapgen_carpathian.h",
+      "file": "luanti/source/src/mapgen/mapgen_carpathian.h",
+      "sha256": "e736d0e7688eeb54e147eb3c98095ebff7f760275001cd5865da47463e26b470",
+      "local": "reports/worldgen-research/luanti/source/src/mapgen/mapgen_carpathian.h",
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/b9f2853b39cef24b8c10b419a831c2819728486d/src/mapgen/mapgen_v7.cpp",
+      "file": "luanti/source/src/mapgen/mapgen_v7.cpp",
+      "sha256": "800f49ec979debe5e468db6d768c4c6e41acab02734910471a616623e6bb7ebb",
+      "local": "reports/worldgen-research/luanti/source/src/mapgen/mapgen_v7.cpp",
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/b9f2853b39cef24b8c10b419a831c2819728486d/src/noise.cpp",
+      "file": "luanti/source/src/noise.cpp",
+      "sha256": "285ef09ca15b00871f605ac993f6bf41ec8309acbe64492402ee46b87688f186",
+      "local": "reports/worldgen-research/luanti/source/src/noise.cpp",
+      "license": "BSD-2-Clause"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/b9f2853b39cef24b8c10b419a831c2819728486d/src/noise.h",
+      "file": "luanti/source/src/noise.h",
+      "sha256": "a31fa71f8a5dcaa2d0a2cb142a4c832a7d574b98de27f48caecaf78622a682ab",
+      "local": "reports/worldgen-research/luanti/source/src/noise.h",
+      "license": "BSD-2-Clause"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/b9f2853b39cef24b8c10b419a831c2819728486d/COPYING.LESSER",
+      "file": "luanti/source/COPYING.LESSER",
+      "sha256": "31c90ce76b6f5aab90a205851e71d5c27e31c0aa3d7017a4383b98a6fe3f1faa",
+      "local": "reports/worldgen-research/luanti/source/COPYING.LESSER",
+      "license": "LGPL-2.1-or-later"
+    }
+  ],
+  "adaptations": [
+    {
+      "file": "code/vendor/luanti-noise.js",
+      "license": "BSD-2-Clause",
+      "role": "Integer lattice, 2D quintic / default linear 3D interpolation and fractal octave accumulation; JS double precision.",
+      "sha256": "973852c675f261748008fc07c502b483f6bd884b6a9328d7f09669772050639c"
+    },
+    {
+      "file": "code/vendor/luanti-terrain.js",
+      "license": "LGPL-2.1-or-later",
+      "role": "Carpathian hill/ridge/step terms and density, V7 base selector, Valleys exponential valley and semicircle bed formulas.",
+      "sha256": "1e9e780e8ae16d6cb577f605ef1c468691bfcb71df7173621ae76a5fcf2ec307"
+    },
+    {
+      "file": "code/macro-terrain.js",
+      "license": "Project adapter",
+      "role": "Finite regional layout, uplift, frequency responsibility, amplitude bound and above-ground surface-root extraction.",
+      "sha256": "53c55d442a48577432aa6149a45f2d41aa44446c48b047442bc645c0467120c0"
+    },
+    {
+      "file": "code/macro-hydrology.js",
+      "license": "Project adapter",
+      "role": "D8 Priority-Flood / catchment selection, basin filtering, flow-preserving Chaikin curves, continuous incision envelope and shallow reach adaptation.",
+      "sha256": "f97a17445285bf0395c06e39b46135b03deb65cc1dd3f0d6718ced0324ab6097"
+    },
+    {
+      "file": "code/macro-surface.js",
+      "license": "Project adapter",
+      "role": "Terrain-conditioned material fields, forest-floor/shore succession and 6x6 local compositions.",
+      "sha256": "7db9593403f7ad866b231dac1bf4603e69adbd48f4857ee666f289427802a852"
+    },
+    {
+      "file": "code/landscape-ecology.js",
+      "license": "Project implementation of published models",
+      "role": "Domain-warped woodland layers; inhomogeneous Thomas cluster process and spatial crown-distance thinning; no R/spatstat source code copied.",
+      "sha256": "7d28519adc2f6e124ffffdf520266324ab9473092f0b86713d002dc630dc0a13"
+    },
+    {
+      "file": "code/landscape-structure.js",
+      "license": "Project implementation of published operators",
+      "role": "Bounded grayscale morphological closing of mountain shoulders, slope/TPI exposure and downhill debris; existing natural-shelf identification.",
+      "sha256": "b53582a6ef1cd9f3037838c0e6d2190ae47911d1c8c012a709fe16a67e16c78a"
+    }
+  ],
+  "deepslate": {
+    "version": "0.24.0",
+    "license": "MIT",
+    "commit": "d118942f87b8128333392ff88805b07c49579b8e",
+    "activeUse": "Xoroshiro 64-bit deterministic positional layout stream; full sloped_cheese retained only as v1 research comparison.",
+    "lock": "code/assets/worldgen/source-lock.json"
+  },
+  "textures": {
+    "lock": "code/assets/surface/source-lock.json",
+    "use": "Existing Minecraft Java 1.21.8 reference textures; no new artwork created in this terrain phase."
+  },
+  "methodReferences": [
+    {
+      "url": "https://search.r-project.org/CRAN/refmans/spatstat.random/html/rThomas.html",
+      "use": "Thomas / Neyman-Scott process model: Poisson parents and Gaussian offspring. Direct local JS implementation, not the GPL R package runtime."
+    },
+    {
+      "url": "https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf",
+      "use": "Spatial neighborhood acceleration and minimum spacing reference; sampler is cluster-process thinning, not a copied full Bridson active-list implementation."
+    },
+    {
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.grey_closing.html",
+      "use": "Grayscale closing: dilation followed by erosion; local bounded JS adaptation, no SciPy runtime or source copied."
+    },
+    {
+      "url": "https://docs.luanti.org/for-creators/mapgen/",
+      "use": "Generator selection and scale documentation."
+    },
+    {
+      "url": "https://janert.org/blog/2024/terrain-generation-river-networks/",
+      "use": "Read for terrain/drainage coupling and accumulation; no Go code copied or erosion simulation claimed."
+    },
+    {
+      "url": "https://doi.org/10.1016/j.cageo.2013.04.024",
+      "use": "Priority-Flood algorithm family; our local heap/D8 implementation, not a copied RichDEM runtime."
+    }
+  ],
+  "excluded": [
+    "Full vanilla Minecraft climate/biomes, caves, aquifers and placed-feature runtime",
+    "Native Luanti voxel chunk generation and full erosion simulation",
+    "Claim of bit-identical native Luanti float32 output"
+  ],
+  "licenses": [
+    "code/vendor/luanti-noise-LICENSE.txt",
+    "code/vendor/luanti-terrain-COPYING.LESSER",
+    "code/vendor/deepslate-LICENSE.txt"
+  ]
+}

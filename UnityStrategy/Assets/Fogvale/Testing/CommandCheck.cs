@@ -4,8 +4,8 @@ namespace Fogvale
     internal sealed partial class ArmyView
     {
         internal static bool CheckRoutes(){
-            var a=new Strand{order=1,length=30};
-            var b=new Strand{order=1,length=30};
+            var a=new Strand{order=(default,1L),length=30};
+            var b=new Strand{order=(default,1L),length=30};
             for(int i=0;i<Samples;i++)a.samples[i]=b.samples[i]=new Vector3(i*3,0,0);
             b.samples[4]+=Vector3.forward*6;
             if(Similar(a,b,8))return false;

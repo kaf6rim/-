@@ -20,7 +20,7 @@ namespace Fogvale
     public sealed partial class Engagement
     {
         public Foundation PreviewBuild(Facility kind,int x,int z,Grade grade,Post ruin=null){
-            var s=TrialRules.Buildings[(int)kind];var q=new Foundation();
+            var s=TrialRules.Buildings[kind];var q=new Foundation();
             Foundation No(string why){q.Error=why;return q;}
             if(Result!=0||Current.Defeated||Current.Level(Facility.Command)<s.Level)return No("指挥基地等级不足");
             if(ruin!=null&&(ruin.Side!=Active||ruin.Kind!=kind||ruin.Hp>0||ruin.At.I!=x||ruin.At.J!=z||!ruin.Established))return No("遗址无效");
@@ -57,7 +57,7 @@ namespace Fogvale
             foreach(var u in army.Units){
                 if(!u.Ready||u.Spec.Air)continue;
                 if(lot.Contains(u.Position.X,u.Position.Z,u.Spec.Radius))return No("先移开地基内的人员车辆");
-                if(u.Side!=Active||u.Job!=0||u.Spec.Rate<=0||army.SelectedCrew.Count>0&&!army.SelectedCrew.Contains(u.Id))continue;
+                if(u.Side!=Active||u.Job.Assigned||u.Spec.Rate<=0||army.SelectedCrew.Count>0&&!army.SelectedCrew.Contains(u.Id))continue;
                 var gate=army.Map.Nearest(center,u.Spec,r+4,g=>!lot.Contains(g.X,g.Z,u.Spec.Radius+.05)&&Abs(g.Y-high)<=3&&lot.Contains(g.X,g.Z,u.Spec.Reach));
                 if(gate.HasValue){q.Crew.Add((u,gate.Value));rate+=u.Spec.Rate/Roster.worker.Rate;}
             }

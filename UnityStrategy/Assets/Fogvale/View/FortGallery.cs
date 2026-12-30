@@ -63,6 +63,7 @@ namespace Fogvale
             "沙袋炮位    /    环形炮垒    /    装甲炮堡","发射桩    /    三柱环阵    /    悬浮核心"
         };
         bool catalogue,wasPaused,wasHidden;
+        static readonly Facility[] galleryTypes={Facility.Command,Facility.Quarters,Facility.Arsenal,Facility.Extractor,Facility.Depot,Facility.Flak,Facility.Battery,Facility.Shield};
         int currentType,oldMask;
         float oldAngle,oldSize,displayAngle;
         Vector3 oldFocus;
@@ -77,7 +78,7 @@ namespace Fogvale
             float d=Vector3.Distance(mapCamera.transform.position,Rig.Focus);
             var rot=Quaternion.Euler(32,180,0);
             mapCamera.transform.SetPositionAndRotation(new Vector3(0,1252.32f,0)-rot*Vector3.forward*d,rot);
-            bodies.Catalogue((Facility)currentType,displayAngle-(currentType==5||currentType==6?52:28));
+            bodies.Catalogue(galleryTypes[currentType],displayAngle-(galleryTypes[currentType]==Facility.Flak||galleryTypes[currentType]==Facility.Battery?52:28));
         }
         void EndCatalogue(){
             bodies.HideCatalogue();mapCamera.cullingMask=oldMask;
@@ -105,7 +106,7 @@ namespace Fogvale
                 int step=0;
                 do{
                     currentType=(currentType+1)%8;
-                    var match=Troops.Scene.Facilities.Find(f=>(int)f.Type==currentType);
+                    var match=Troops.Scene.Facilities.Find(f=>f.Type==galleryTypes[currentType]);
                     if(match.Lot.Height==0)continue;
                     Rig.Frame((float)match.Lot.X,(float)match.Lot.Z,10,(30+90*match.Turns)*Mathf.Deg2Rad);
                     feedback=labels[currentType]+"    "+bodies.Tier+" 级    F10 对照";break;

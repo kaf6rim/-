@@ -178,7 +178,7 @@ namespace Fogvale
                 if(job.Terminal)continue;
                 bool hit=false;
                 foreach(var u in units){
-                    if(u.Job!=job.Id)continue;
+                    if(u.Job!=WorkId.Terrain(job.Id))continue;
                     var p=u.Position;
                     double h=Max(0,Max(p.Y-center.Y,center.Y-p.Y-u.Spec.Height));
                     double d=Max(0,center.Distance(p)-u.Spec.Radius);

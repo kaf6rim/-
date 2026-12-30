@@ -102,7 +102,7 @@ public sealed class DesignTables
         Header("设施 键 基地门槛 数量上限 占地边长格 三档矿石 施工秒 一级视距米");
         foreach (Facility kind in Enum.GetValues(typeof(Facility)))
         {
-            var b = R.Buildings[(int)kind];
+            var b = R.Buildings[kind];
             Row(b.Name, kind, b.Level, b.Limit, b.Half*2+1,
                 Band(grade => (int)Math.Ceiling(b.Cost*R.Strength[(int)grade])), b.Seconds, R.Sight(b,1));
         }

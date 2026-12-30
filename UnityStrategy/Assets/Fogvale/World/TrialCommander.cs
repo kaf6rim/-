@@ -200,7 +200,7 @@ namespace Fogvale
                 if(u.Side!=Side||u.Hp<=0)continue;
                 if(u.Spec.Rate>0){
                     workers++;
-                    if(u.Ready&&u.Job==0&&u.State!=Activity.Stranded&&u.State!=Activity.Falling)labour.Add(u);
+                    if(u.Ready&&!u.Job.Assigned&&u.State!=Activity.Stranded&&u.State!=Activity.Falling)labour.Add(u);
                 }
                 if(!u.Ready||u.Retreating||u.State==Activity.Stranded)continue;
                 if(Scout(u)){scouts++;continue;}
@@ -275,7 +275,7 @@ namespace Fogvale
             if(!hasTarget)objective=Explore(0);
             gunsAtTarget=0;
             foreach(var a in memory)
-                if(a.at.Distance(objective)<58&&TrialRules.Buildings[(int)a.kind].Gun!=null)gunsAtTarget++;
+                if(a.at.Distance(objective)<58&&TrialRules.Buildings[a.kind].Gun!=null)gunsAtTarget++;
             State=attacked?Situation.UnderAttack:alarm?Situation.Threat:
                 tier==0||team.Population==0||workers==0||incomeSites.Count==0?Situation.Recovery:
                 now-lastAttack<55?Situation.Counterattack:

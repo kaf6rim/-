@@ -21,6 +21,7 @@
 !/tools/
 /tools/*
 !/tools/governance/
+!/tools/parallel/
 !/tools/unity/
 /tools/unity/*
 !/tools/unity/strategy/

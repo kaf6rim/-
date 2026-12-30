@@ -120,7 +120,7 @@ public static class Contracts
     static string Foundation(){
         var a=Match();var b=a.Battle;var w=a.World;var p=Field(a);
         int x=p.I,z=p.J,y=(int)p.Y;
-        var kind=Facility.Watch;var spec=TrialRules.Buildings[(int)kind];
+        var kind=Facility.Watch;var spec=TrialRules.Buildings[kind];
         void Lower(int i,int depth){
             for(int j=1;j<=depth;j++)Check(w.Dig(i,y-j,z),"foundation preparation");
         }

@@ -109,7 +109,7 @@ namespace Fogvale
             }
         }
         void Mark(Unit u,Strand s){
-            long id=u.Job!=0&&u.Target.HasValue?-u.Job:u.CommandId;
+            long id=u.Job.Assigned&&u.Target.HasValue?-u.Job:u.CommandId;
             if(u.Hp<=0||!u.Target.HasValue)id=0;
             if(s.order==id)return;
             s.anchor=0;s.order=id;s.tag.enabled=id!=0;

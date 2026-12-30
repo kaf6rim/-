@@ -19,7 +19,7 @@ namespace Fogvale
             foreach(var u in Units)if(!u.Spec.Mobile&&u.Position.Overlaps(x,z,u.Spec.Radius+.04))return true;
             return false;
         }
-        bool Eligible(Unit u)=>u.Ready&&(Battle==null||u.Side==Battle.Active)&&u.Spec.Rate>0&&u.Job==0&&(SelectedCrew.Count==0||SelectedCrew.Contains(u.Id));
+        bool Eligible(Unit u)=>u.Ready&&(Battle==null||u.Side==Battle.Active)&&u.Spec.Rate>0&&!u.Job.Assigned&&(SelectedCrew.Count==0||SelectedCrew.Contains(u.Id));
         public int Available(ProjectPlan plan)=>Units.FindAll(Eligible).Count;
         static bool Outside(Place p,UnitSpec s,ProjectPlan plan){
             foreach(var op in plan.Actions)if(p.Overlaps(op.Point.X,op.Point.Z,s.Radius+.04))return false;
@@ -68,7 +68,7 @@ namespace Fogvale
             }
             if(crew.Count!=count)return false;
             foreach(var (u,spots) in crew){
-                u.ResetOrders();Halt(u);u.Job=id;
+                u.ResetOrders();Halt(u);u.Job=WorkId.Terrain(id);
                 tasks[u]=new Assignment{Plan=plan,Spots=spots};
                 NextAnchor(u);
             }
@@ -78,13 +78,13 @@ namespace Fogvale
             var a=tasks[u];
             if(a.Index==a.Spots.Count)return false;
             a.Anchor=a.Spots[a.Index++];Order(u,a.Anchor);
-            Journal?.Emit("assign",u.Side,"unit",u.Id,"post",0,"job",u.Job,"goal",a.Anchor,"order",Journal.CurrentOrder);
+            Journal?.Emit("assign",u.Side,"unit",u.Id,"post",0,"job",u.Job.Id,"goal",a.Anchor,"order",Journal.CurrentOrder);
             return true;
         }
         public double ArrivedRate(int id,Operation op){
             double total=0;bool enroute=false;
             foreach(var u in Units){
-                if(u.Job!=id||u.Hp<=0)continue;
+                if(u.Job!=WorkId.Terrain(id)||u.Hp<=0)continue;
                 var a=tasks[u];
                 if(u.State==Activity.Blocked&&Works.Time>=u.Retry&&World.Revision!=u.Checked){
                     a.Spots=Spots(u,a.Plan,Works.Jobs[id-1].Completed);a.Index=0;
@@ -106,7 +106,7 @@ namespace Fogvale
                 if(u.Position.Y+u.Spec.Height<=op.Geometry.MinY(p.Y)+.01||
                     u.Position.Y>op.Geometry.MaxY(p.Y)+(op.Value.Empty?.02:-.01))continue;
                 wait=true;
-                if(!u.Spec.Mobile||u.Job!=0||u.Path.Count>0||u.Search!=null||Works.Time<u.Retry)continue;
+                if(!u.Spec.Mobile||u.Job.Assigned||u.Path.Count>0||u.Search!=null||Works.Time<u.Retry)continue;
                 var q=Map.Nearest(u.Position,u.Spec,10,t=>Outside(t,u.Spec,Works.Jobs[id-1].Plan));
                 if(q.HasValue)Order(u,q.Value);
                 u.Retry=Works.Time+1.5;
@@ -114,7 +114,7 @@ namespace Fogvale
             return wait;
         }
         public void Release(int id){
-            foreach(var u in Units)if(u.Job==id){u.Job=0;tasks.Remove(u);Halt(u,"released");}
+            foreach(var u in Units)if(u.Job==WorkId.Terrain(id)){u.Job=WorkId.None;tasks.Remove(u);Halt(u,"released");}
         }
     }
 }

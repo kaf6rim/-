@@ -7,7 +7,8 @@ namespace Fogvale
     public sealed partial class TrialCommander
     {
         readonly Dictionary<(int,int),double> avoided=new Dictionary<(int,int),double>();
-        readonly double[] searchAfter=new double[TrialRules.Buildings.Length];
+        readonly Dictionary<Facility,double> searchAfter=new Dictionary<Facility,double>();
+        double SearchAfter(Facility key)=>searchAfter.TryGetValue(key,out var value)?value:0;
         int location;
         Post site;
         Project works;
@@ -20,7 +21,7 @@ namespace Fogvale
                 if(!site.Building){
                     if(!site.Live){
                         Avoid(site.At,36);Note("siteInterrupted",site.At);
-                        if(site.Kind==Facility.Flak)searchAfter[(int)site.Kind]=now+(airAlarm?30:12);
+                        if(site.Kind==Facility.Flak)searchAfter[site.Kind]=now+(airAlarm?30:12);
                     }
                     site=null;
                 }else if(site.Remaining<mark){mark=site.Remaining;progressTime=now;travelAllowance=20;}
@@ -67,15 +68,15 @@ namespace Fogvale
         }
         void ClearLot(Place p,int r){
             foreach(var u in army.Units){
-                if(u.Side!=Side||!u.Ready||u.Spec.Air||u.Job!=0||OnCooldown(u)||u.Retreating)continue;
+                if(u.Side!=Side||!u.Ready||u.Spec.Air||u.Job.Assigned||OnCooldown(u)||u.Retreating)continue;
                 if(Abs(u.Position.X-p.X)>r+u.Spec.Radius+.5||Abs(u.Position.Z-p.Z)>r+u.Spec.Radius+.5)continue;
                 double theta=(u.Id+Decisions)*2.4;
                 Send(u,Role.Clear,Point(p.I+Cos(theta)*(r+8),p.J+Sin(theta)*(r+8)));
             }
         }
         bool Construct(Facility kind,Place target,Post ruin=null,bool save=true){
-            if(Busy||labour.Count==0||Cooling(target)||now<searchAfter[(int)kind])return false;
-            var spec=TrialRules.Buildings[(int)kind];
+            if(Busy||labour.Count==0||Cooling(target)||now<SearchAfter(kind))return false;
+            var spec=TrialRules.Buildings[kind];
             if(hq<spec.Level)return false;
             int r=spec.Half;
             if(!Lit(target,r)){
@@ -128,9 +129,8 @@ namespace Fogvale
             return false;
         }
         bool Defend(Facility kind,bool save){
-            int i=(int)kind;
-            var spec=TrialRules.Buildings[i];
-            if(hq<spec.Level||Busy||labour.Count==0||now<searchAfter[i])return false;
+            var spec=TrialRules.Buildings[kind];
+            if(hq<spec.Level||Busy||labour.Count==0||now<SearchAfter(kind))return false;
             if(Restore(kind,save))return true;
             if(Count(kind)>=spec.Limit)return false;
             // Search in the lit rear and on both flanks. Failure consumes
@@ -144,15 +144,15 @@ namespace Fogvale
                 var q=Point(home.I+Cos(a)*d,home.J+Sin(a)*d);
                 if(Construct(kind,q,null,save))return true;
             }
-            searchAfter[i]=now+8;
+            searchAfter[kind]=now+8;
             return false;
         }
         bool Expand(bool urgent){
-            if(Busy||labour.Count==0||Count(Facility.Extractor)>=TrialRules.Buildings[(int)Facility.Extractor].Limit)return false;
+            if(Busy||labour.Count==0||Count(Facility.Extractor)>=TrialRules.Buildings[Facility.Extractor].Limit)return false;
             if(!urgent&&(now<nextExpansion||alarm||now<(Route==Doctrine.Economy||Route==Doctrine.Recon?25:55)))return false;
             foreach(var at in mines){
                 if(Owned(at)||Occupied(at)||Cooling(at)||Dangerous(at))continue;
-                if(!Lit(at,TrialRules.Buildings[(int)Facility.Extractor].Half))continue;
+                if(!Lit(at,TrialRules.Buildings[Facility.Extractor].Half))continue;
                 var ruin=team.Sites.Find(p=>p.Kind==Facility.Extractor&&p.Established&&p.Hp==0&&p.At.Distance(at)<1);
                 if(Construct(Facility.Extractor,at,ruin,urgent||incomeSites.Count==1))return true;
             }
@@ -209,7 +209,7 @@ namespace Fogvale
             if(armorKnown&&tier>=3&&heavy<2&&!Queued("lancer")&&Train("lancer"))return;
             if(armorKnown&&hq>=2&&Count(Facility.Battery)==0&&Defend(Facility.Battery,false))return;
             if(free<4&&Upgrade(Facility.Quarters))return;
-            if(hq<TrialRules.MaxLevel&&TrialRules.UpgradeCost(TrialRules.Buildings[0],hq)>team.Capacity&&
+            if(hq<TrialRules.MaxLevel&&TrialRules.UpgradeCost(TrialRules.Buildings[Facility.Command],hq)>team.Capacity&&
                 Upgrade(Facility.Depot))return;
             if(team.Ore>team.Capacity*.9&&Upgrade(Facility.Depot,false))return;
             if(now>55&&!airAlarm&&Route==Doctrine.Engineering&&Survey())return;

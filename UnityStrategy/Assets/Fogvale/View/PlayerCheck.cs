@@ -169,7 +169,7 @@ namespace Fogvale
                 if(all){
                     for(int i=0;i<8;i++){
                         currentType=i;
-                        yield return Shot("tiers-"+(Facility)i,0,0,30,180);
+                        yield return Shot("tiers-"+galleryTypes[i],0,0,30,180);
                     }
                     EndCatalogue();
                 }

@@ -58,7 +58,7 @@ namespace Fogvale
         }
         void Failed(Unit u,Role role,Place at,string reason){
             Note(reason,at,u.Id);
-            if(u.Ready&&u.Job==0)army.Stop(u);
+            if(u.Ready&&!u.Job.Assigned)army.Stop(u);
             missions.Remove(u);retry[u]=now+6+u.Id%5;
             if(role==Role.Scout||role==Role.Survey)Avoid(at,45);
             if(Assault(role)){failedApproaches++;nextWave=Min(nextWave,now+8);}
@@ -144,7 +144,7 @@ namespace Fogvale
             if(IsAssigned(Role.Survey,target,15)||IsAssigned(Role.Scout,target,14))return true;
             Unit best=null;double distance=double.MaxValue;
             foreach(var u in army.Units){
-                if(u.Side!=Side||!u.Ready||u.Job!=0||u.Retreating||u.State==Activity.Stranded||OnCooldown(u))continue;
+                if(u.Side!=Side||!u.Ready||u.Job.Assigned||u.Retreating||u.State==Activity.Stranded||OnCooldown(u))continue;
                 if(missions.TryGetValue(u,out var m)&&m.Role!=Role.Rally&&m.Role!=Role.Patrol)continue;
                 double d=u.Position.Distance(target)+(Scout(u)?0:u.Spec.Rate>0?5:22);
                 if(d<distance){distance=d;best=u;}
@@ -183,7 +183,7 @@ namespace Fogvale
                     if(Have(Facility.Quarters)&&battle.DeployResident())Record("deploy");
                     continue;
                 }
-                if(!u.Ready||u.Job!=0){missions.Remove(u);continue;}
+                if(!u.Ready||u.Job.Assigned){missions.Remove(u);continue;}
                 if(OnCooldown(u))continue;
                 if(task!=null){
                     // Air defence gets recalled only to an observed threat.
@@ -245,7 +245,7 @@ namespace Fogvale
         double Risk(Place via){
             double danger=0;
             foreach(var p in memory){
-                var gun=TrialRules.Buildings[(int)p.kind].Gun;
+                var gun=TrialRules.Buildings[p.kind].Gun;
                 if(gun==null||(gun.Targets&Targets.Land)==0)continue;
                 danger+=Max(0,gun.Range+10-via.Distance(p.at));
             }

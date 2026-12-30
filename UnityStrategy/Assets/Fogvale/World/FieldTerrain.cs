@@ -11,7 +11,7 @@ namespace Fogvale
         void DistributeOre(CampPlan plan){
             // Markers do not encode ownership. The station and its entire
             // approach stay free of ruins, trenches, bridges and tree roots.
-            int r=TrialRules.Buildings[(int)Facility.Extractor].Half;
+            int r=TrialRules.Buildings[Facility.Extractor].Half;
             var lanes=new List<Place>();
             foreach(var road in plan.Routes)foreach(var p in road)
                 lanes.Add(new Place(p.x,w.Top(p.x,p.z),p.z));

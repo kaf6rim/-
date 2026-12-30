@@ -1,0 +1,6 @@
+{
+  "name": "Fogvale.Contracts",
+  "rootNamespace": "Fogvale",
+  "noEngineReferences": true,
+  "autoReferenced": false
+}

@@ -253,9 +253,9 @@ namespace Fogvale
                     Trail(p,a.Root,car,(float)s.Track,(float)s.Wheelbase,travel);
                 }
                 bool chosen=selection.Contains(u);
-                a.Ring.enabled=chosen||u.Job!=0;
+                a.Ring.enabled=chosen||u.Job.Assigned;
                 if(!a.Ring.enabled)continue;
-                a.Ring.sharedMaterial=u.Job!=0?working:selected;
+                a.Ring.sharedMaterial=u.Job.Assigned?working:selected;
                 a.Ring.widthMultiplier=Mathf.Clamp(distance*.0028f,.045f,.32f);
                 float r=Mathf.Max((float)s.Radius,(float)s.Width*.55f)+.22f;
                 float length=Mathf.Max(r,(float)s.Length*.58f);

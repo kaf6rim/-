@@ -212,15 +212,14 @@ namespace Fogvale
             if(t.U!=null){
                 var u=t.U;
                 int hp=u.Hp;
-                if(u.Job>0)army.Works.Fail(u.Job);
-                if(u.Job<0)Finish(Posts[-u.Job-1],true,false);
+                WorkInterrupt.Interrupt(u.Job);
                 u.Hp=Max(0,u.Hp-damage);
                 ReportDamage(t,type,raw,damage,hp,u.Hp);
                 if(u.Hp==0){army.ReleaseOrder(u,"destroyed");Unload(u,true);}
             }else{
                 var p=t.P;
                 int hp=p.Hp;
-                if(p.Busy)Finish(p,true,false);
+                if(p.Busy)WorkInterrupt.Interrupt(WorkId.Building(p.Id));
                 if(p.Hp==0){ReportDamage(t,type,raw,damage,hp,0);return;}
                 p.Hp=Max(0,p.Hp-damage);
                 ReportDamage(t,type,raw,damage,hp,p.Hp);

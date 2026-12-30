@@ -80,7 +80,7 @@ namespace Fogvale.Editor {
                 var id=type.ToString()+i;
                 var go=AssetDatabase.LoadAssetAtPath<GameObject>(Library+id+".prefab");
                 var b=go.transform.Find("body").GetComponent<MeshFilter>().sharedMesh.bounds;
-                float r=TrialRules.Buildings[(int)type].Half+.5f;
+                float r=TrialRules.Buildings[type].Half+.5f;
                 if(Mathf.Abs(b.center.x)+b.extents.x>r||Mathf.Abs(b.center.z)+b.extents.z>(type==Facility.Command?4:r)||
                    b.max.y+.18f>(type==Facility.MachineGun?2:9)||go.transform.childCount!=1)
                     throw new InvalidDataException("Lot overflow "+id+" "+b);

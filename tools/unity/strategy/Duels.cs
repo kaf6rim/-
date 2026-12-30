@@ -44,7 +44,11 @@ namespace Fogvale {
             return army;
         }
         internal Post FixturePost(int side,Facility kind,int x,int z){
+#if STRATEGY
+            int half=TrialRules.Buildings[kind].Half;
+#else
             int half=TrialRules.Buildings[(int)kind].Half;
+#endif
             var lot=new Barrier(x,z,2*half+1,2*half+1,0,kind==Facility.MachineGun?2:9);
             var gate=new Place(x-Sign(x)*(half+2),0,z);
             Map.Register(lot);

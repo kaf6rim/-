@@ -24,12 +24,12 @@ namespace Fogvale {
             if(f.Rescue>0)return;
             if(!f.Sites.Exists(p=>p.Building)){
                 foreach(var p in f.Sites)
-                    if(p.Hp==0&&p.Established&&(int)p.Kind<=4&&Game.Build(p.Kind,p.At.I,p.At.J,Grade.Normal,p))return;
+                    if(p.Hp==0&&p.Established&&Array.Exists(basePalette,entry=>entry.kind==p.Kind)&&Game.Build(p.Kind,p.At.I,p.At.J,Grade.Normal,p))return;
             }
             if(factory==null||f.Population==0)return;
             if(Works.Time>=nextMove){
                 var g=new List<Unit>();var scout=new List<Unit>();
-                foreach(var u in Troops.Units)if(u.Ready&&u.Side==0&&u.Job==0&&u.Spec.Rate==0){
+                foreach(var u in Troops.Units)if(u.Ready&&u.Side==0&&!u.Job.Assigned&&u.Spec.Rate==0){
                     if(u.Spec.Key=="scout"||u.Spec.Key=="car")scout.Add(u);else if(u.Type.Gun!=null)g.Add(u);
                 }
                 if(scout.Count>0){

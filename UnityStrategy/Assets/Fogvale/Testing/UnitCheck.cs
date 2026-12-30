@@ -104,7 +104,7 @@ namespace Fogvale
                         }
                     }
                     r.completed=current.Completed;r.ore=current.Spent;
-                    Require(current.State==ProjectState.Completed&&r.workTrip>1&&engineer.Job==0,"construction "+current.State+" "+current.Reason);
+                    Require(current.State==ProjectState.Completed&&r.workTrip>1&&!engineer.Job.Assigned,"construction "+current.State+" "+current.Reason);
                 }
                 selection.Clear();selection.Add(tank);
                 a.Move(tank,Point(-16,0));

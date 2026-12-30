@@ -57,6 +57,11 @@ for oid,name in known.items():
     for test,rx in checks.items():
         for match in re.finditer(rx,b):
             if test=="user-data" and match.start() and b[match.start()-1:match.start()].isalnum(): continue
+            # Blockbench stores UVs as JSON decimals. Do not treat their fractional
+            # digits as standalone phone numbers. Still scan names and notes.
+            if (test=="user-data" and name.endswith(".bbmodel")
+                and re.search(rb'[\[,]-?\d+\.$',b[max(0,match.start()-32):match.start()])
+                and b[match.end():match.end()+1] in (b",", b"]")): continue
             issues.append((test,name,b.count(b"\n",0,match.start())+1))
             break
     if re.search(rb"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}",b):

@@ -9,6 +9,9 @@ namespace Fogvale
     // simulation steps. Events inside a step are bracketed by '[' and ']'.
     public sealed partial class MatchRecord : ActionJournal,IDisposable
     {
+        // Historical FVR2 wire representation only. Never route game logic on this value.
+        static int EncodeAssignment(WorkId job)=>job.Kind==WorkKind.Building?-job.Id:job.Id;
+
         readonly Army army;
         readonly Engagement battle;
         readonly VoxelWorld world;
@@ -150,7 +153,7 @@ namespace Fogvale
                 row.Write(u.Side);row.Write(u.Spec.Key);Pos(row,u.Position);
                 row.Write(u.Heading);row.Write(u.Pitch);row.Write(u.Bank);row.Write(u.Speed);row.Write(u.Acceleration);
                 row.Write(u.YawRate);row.Write(u.Travel);row.Write(u.Vertical);row.Write(u.Depth);
-                row.Write(u.Hp);row.Write(u.Ammo);row.Write(u.Job);row.Write((int)u.State);row.Write(u.CommandId);row.Write(u.Plans);
+                row.Write(u.Hp);row.Write(u.Ammo);row.Write(EncodeAssignment(u.Job));row.Write((int)u.State);row.Write(u.CommandId);row.Write(u.Plans);
                 row.Write(u.Sheltered);row.Write(u.Retreating);row.Write(u.Transport?.Id??0);row.Write(u.Focus?.RefId??0);
                 Optional(row,u.Target);Optional(row,u.Assault);Pos(row,u.Landing);
                 row.Write(u.Drop);row.Write(u.Charge);row.Write(u.Recharge);row.Write(u.Reload);row.Write(u.Boost);

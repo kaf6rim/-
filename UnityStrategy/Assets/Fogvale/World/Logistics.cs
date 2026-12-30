@@ -4,7 +4,7 @@ namespace Fogvale
 {
     public sealed partial class Engagement
     {
-        bool Control(Unit u)=>Result==0&&u!=null&&u.Ready&&u.Side==Active&&u.Job==0;
+        bool Control(Unit u)=>Result==0&&u!=null&&u.Ready&&u.Side==Active&&!u.Job.Assigned;
         public bool Retreat(Unit u){
             var p=Current.Get(Facility.Quarters);
             Journal?.Begin(this,"retreat",unit:u?.Id??0,post:p?.Id??0,goal:p?.Site.Gate,at:u?.Position);

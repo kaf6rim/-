@@ -54,7 +54,7 @@ namespace Fogvale
                 for(int j=0;j<8;j++){
                     yield return Wait(4);
                     Check(currentType==j,"facility "+j);
-                    Shot("gallery-"+(Facility)j);
+                    Shot("gallery-"+galleryTypes[j]);
                     yield return Tap(Key.RightArrow);
                 }
                 yield return Tap(Key.E);Check(displayAngle<0,"turntable");

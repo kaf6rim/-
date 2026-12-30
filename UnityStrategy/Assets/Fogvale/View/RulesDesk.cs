@@ -5,6 +5,9 @@ namespace Fogvale
 {
     public sealed partial class FogvaleGame
     {
+        static readonly Facility[] defencePalette={Facility.Flak,Facility.Battery,Facility.Shield,Facility.MachineGun,Facility.Watch};
+        static readonly (Facility kind,string label)[] basePalette={
+            (Facility.Command,"指挥"),(Facility.Quarters,"兵营"),(Facility.Arsenal,"工厂"),(Facility.Extractor,"采集"),(Facility.Depot,"仓库")};
         bool rules,attackWalk;
         int pace=1;
         Post inspect;
@@ -95,7 +98,7 @@ namespace Fogvale
                         }
                     }
                     SelectCrew();quote=Game.PreviewBuild(placing.Value,hit.x,hit.z,strength);
-                    brushRadius=TrialRules.Buildings[(int)placing.Value].Half;Preview(hit);brushRadius=0;cursor.enabled=true;
+                    brushRadius=TrialRules.Buildings[placing.Value].Half;Preview(hit);brushRadius=0;cursor.enabled=true;
                     if(m.leftButton.wasPressedThisFrame){
                         SelectCrew();
                         if(Game.Build(placing.Value,hit.x,hit.z,strength)){placing=null;inspect=LotAt(hit);selection.Clear();}
@@ -207,13 +210,13 @@ namespace Fogvale
             for(int i=0;i<5;i++)if(ButtonAt(left+73+95*i,y,87,30,actions[i],projects&&request.Kind==kinds[i])){placing=null;ProjectMode(kinds[i]);}
             Text(left+565,y,w-left-590,31,current==null?"探明施工区，派工程人员到岗。受击穿透保护会停工。":$"工单 #{current.Id}   {States[(int)current.State]}   {current.Progress:P0}   {current.Reason}",soft);
             y+=38;Text(left,y,70,32,"设防",soft,14,true);
-            for(int i=5;i<10;i++){
-                var spec=TrialRules.Buildings[i];
-                if(ButtonAt(left+73+167*(i-5),y,159,31,$"{spec.Name}   {Math.Ceiling(spec.Cost*TrialRules.Strength[(int)strength])}   L{spec.Level}",placing==(Facility)i)){
-                    LeaveMode();placing=(Facility)i;
+            for(int i=0;i<defencePalette.Length;i++){
+                var kind=defencePalette[i];var spec=TrialRules.Buildings[kind];
+                if(ButtonAt(left+73+167*i,y,159,31,$"{spec.Name}   {Math.Ceiling(spec.Cost*TrialRules.Strength[(int)strength])}   L{spec.Level}",placing==kind)){
+                    LeaveMode();placing=kind;
                 }
             }
-            if(ButtonAt(left+922,y,151,31,"采集器  M    "+TrialRules.Buildings[3].Cost,placing==Facility.Extractor)){LeaveMode();placing=Facility.Extractor;}
+            if(ButtonAt(left+922,y,151,31,"采集器  M    "+TrialRules.Buildings[Facility.Extractor].Cost,placing==Facility.Extractor)){LeaveMode();placing=Facility.Extractor;}
             if(ButtonAt(left+1054,h-156,91,32,"阵型 "+formations[formation]))CycleFormation();
             if(!projects&&ButtonAt(w-145,84,129,30,compact?"展开基地  B":"收起基地  B"))compact=!compact;
             if(projects){WorkPanel(w);return;}
@@ -222,9 +225,9 @@ namespace Fogvale
             float x=box.x+12; y=box.y+10;
             var picked=inspect;
             if(picked!=null&&picked.Side!=side&&(!picked.Live||!Game.Visible(side,picked.At.I,picked.At.J)))picked=null;
-            for(int i=0;i<5;i++){
-                var site=f.Sites.Find(q=>(int)q.Kind==i);
-                if(site!=null&&ButtonAt(x+i*59,y,55,28,new[]{"指挥","兵营","工厂","采集","仓库"}[i],site==picked)){LookAt(site);return;}
+            for(int i=0;i<basePalette.Length;i++){
+                var site=f.Sites.Find(q=>q.Kind==basePalette[i].kind);
+                if(site!=null&&ButtonAt(x+i*59,y,55,28,basePalette[i].label,site==picked)){LookAt(site);return;}
             }
             y+=34;
             if(picked!=null){

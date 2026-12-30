@@ -90,29 +90,39 @@ namespace Fogvale
             new Troop(Variant(Roster.spotter,"fighter","战斗机",27),4,Armor.Air,280,370,37,5,61,B(Targets.All,17,.27,34)),
             new Troop(Roster.bomber,5,Armor.Air,390,475,48,8,55,new Weapon(Fire.HE,ground,185,5,28,6))
         };
-        public static readonly FacilitySpec[] Buildings={
-            new FacilitySpec("指挥基地",1,3800,600,48,1,4,45),
-            new FacilitySpec("兵营",1,1100,230,30,1,4,25),
-            new FacilitySpec("兵工厂",1,1350,300,35,1,4,25),
-            new FacilitySpec("采集器",1,950,185,26,4,4,22),
-            new FacilitySpec("矿石仓库",1,1100,240,32,1,4,22),
-            new FacilitySpec("高射炮",3,740,205,22,5,3,52,B(air,32,.29,46)),
-            new FacilitySpec("对地阵地炮",2,740,245,32,5,4,40,AP(Targets.Land,122,3.85,37)),
-            new FacilitySpec("防空保护罩",4,850,350,42,3,3,25),
-            new FacilitySpec("阵地机枪",1,510,145,21,8,2,30,B(Targets.Land,10,.29,23)),
-            new FacilitySpec("观察哨",1,420,95,17,6,2,68)
-        };
+        public static readonly IReadOnlyDictionary<Facility,FacilitySpec> Buildings=ValidateBuildings(
+            new Dictionary<Facility,FacilitySpec>{
+                {Facility.Command, new FacilitySpec("指挥基地",1,3800,600,48,1,4,45)},
+                {Facility.Quarters, new FacilitySpec("兵营",1,1100,230,30,1,4,25)},
+                {Facility.Arsenal, new FacilitySpec("兵工厂",1,1350,300,35,1,4,25)},
+                {Facility.Extractor, new FacilitySpec("采集器",1,950,185,26,4,4,22)},
+                {Facility.Depot, new FacilitySpec("矿石仓库",1,1100,240,32,1,4,22)},
+                {Facility.Flak, new FacilitySpec("高射炮",3,740,205,22,5,3,52,B(air,32,.29,46))},
+                {Facility.Battery, new FacilitySpec("对地阵地炮",2,740,245,32,5,4,40,AP(Targets.Land,122,3.85,37))},
+                {Facility.Shield, new FacilitySpec("防空保护罩",4,850,350,42,3,3,25)},
+                {Facility.MachineGun, new FacilitySpec("阵地机枪",1,510,145,21,8,2,30,B(Targets.Land,10,.29,23))},
+                {Facility.Watch, new FacilitySpec("观察哨",1,420,95,17,6,2,68)}
+            });
+        public static IReadOnlyDictionary<Facility,FacilitySpec> ValidateBuildings(IDictionary<Facility,FacilitySpec> entries){
+            foreach(Facility key in Enum.GetValues(typeof(Facility)))
+                if(!entries.TryGetValue(key,out var spec)||spec==null)
+                    throw new ArgumentException("Missing facility specification: "+key);
+            if(entries.Count!=Enum.GetValues(typeof(Facility)).Length)
+                throw new ArgumentException("Unexpected or aliased facility ID");
+            return new System.Collections.ObjectModel.ReadOnlyDictionary<Facility,FacilitySpec>(
+                new Dictionary<Facility,FacilitySpec>(entries));
+        }
         public static int Stage(int level)=>level<=2?1:level<=4?2:3;
         // Buying the broad mechanized roster is the largest marginal unlock.
         public static readonly double[] UnlockPrice={.90,1.30,1.24,1.30};
-        public static int UpgradeCost(FacilitySpec s,int level)=>s==Buildings[0]?Headquarters[level-1]:(int)Ceiling(s.Cost*
-            (s==Buildings[(int)Facility.Command]||s==Buildings[(int)Facility.Arsenal]?UnlockPrice[level-1]:.5+.35*level));
+        public static int UpgradeCost(FacilitySpec s,int level)=>s==Buildings[Facility.Command]?Headquarters[level-1]:(int)Ceiling(s.Cost*
+            (s==Buildings[Facility.Command]||s==Buildings[Facility.Arsenal]?UnlockPrice[level-1]:.5+.35*level));
         public static double UpgradeTime(FacilitySpec s,int level)=>s.Seconds*(.58+.17*level);
-        public static double HealthBonus(Facility type,int level)=>type==Facility.Watch||Buildings[(int)type].Gun!=null?1+.18*(level-1):1;
+        public static double HealthBonus(Facility type,int level)=>type==Facility.Watch||Buildings[type].Gun!=null?1+.18*(level-1):1;
         public static double GunPower(int level)=>1+.12*(level-1);
         public static double GunRate(int level)=>1+.09*(level-1);
         public static int ShieldMax(int level)=>DomeHealth+180*(level-1);
-        public static int Sight(FacilitySpec spec,int level)=>spec.Sight+(spec==Buildings[(int)Facility.Watch]?6*(level-1):0);
+        public static int Sight(FacilitySpec spec,int level)=>spec.Sight+(spec==Buildings[Facility.Watch]?6*(level-1):0);
         public static Troop Find(string key)=>Array.Find(Units,r=>r.Spec.Key==key);
     }
 }

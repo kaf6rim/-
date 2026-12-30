@@ -5,7 +5,6 @@ using static Fogvale.Noise;
 
 namespace Fogvale
 {
-    public enum Facility { Command, Quarters, Arsenal, Extractor, Depot, Flak, Battery, Shield, MachineGun, Watch }
 
     // One immutable envelope for every appearance. Access is surveyed on the live terrain.
     public readonly struct Compound
@@ -77,7 +76,7 @@ namespace Fogvale
             }
             Place Add(Facility kind,double targetX,double targetZ,Place? pair=null){
                 bool gun=kind==Facility.Battery||kind==Facility.Flak||kind==Facility.MachineGun;
-                int r=TrialRules.Buildings[(int)kind].Half;
+                int r=TrialRules.Buildings[kind].Half;
                 for(int pass=0;pass<3;pass++){
                     int range=pass==0?35:pass==1?51:76;
                     double best=double.MaxValue;

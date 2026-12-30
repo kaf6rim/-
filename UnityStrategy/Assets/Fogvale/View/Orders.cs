@@ -116,7 +116,7 @@ namespace Fogvale
             foreach(var u in selection){
                 if(shown++==9&&selection.Count>10){Text($"另有 {selection.Count-9} 个单位");break;}
                 int ticket=bodies.NumberOf(u);
-                Text($"{(ticket>0?$"〔{ticket}〕":"")}#{u.Id}   {u.Spec.Name}   {states[(int)u.State]}   {(u.Job>0?"工单 "+u.Job:$"{u.Speed:0.0} m/s")}");
+                Text($"{(ticket>0?$"〔{ticket}〕":"")}#{u.Id}   {u.Spec.Name}   {states[(int)u.State]}   {(u.Job.IsTerrain?"工单 "+u.Job.Id:$"{u.Speed:0.0} m/s")}");
                 if(selection.Count==1)Text($"HP {u.Hp}    标高 {u.Position.Y:0.0} m    水深 {u.Depth:0.0} m");
                 if(u.Reason!="")reason=u.Reason;
             }

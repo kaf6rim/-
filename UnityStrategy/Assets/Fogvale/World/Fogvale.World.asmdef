@@ -1,1 +1,8 @@
-{"name":"Fogvale.World","rootNamespace":"Fogvale","noEngineReferences":true}
+{
+  "name": "Fogvale.World",
+  "rootNamespace": "Fogvale",
+  "noEngineReferences": true,
+  "references": [
+    "Fogvale.Contracts"
+  ]
+}

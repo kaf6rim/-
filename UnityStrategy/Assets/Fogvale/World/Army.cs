@@ -9,7 +9,8 @@ namespace Fogvale
     {
         public readonly int Id;
         public readonly UnitSpec Spec;
-        public int Hp=100,Ammo,Job;
+        public int Hp=100,Ammo;
+        public WorkId Job {get;internal set;}
         public Place Position,Previous;
         public double Heading,Speed,Acceleration,YawRate,Travel,Vertical,Depth,Pitch,Bank;
         public Activity State;
@@ -101,7 +102,7 @@ namespace Fogvale
         public bool Stop(Unit u){
             bool command=Journal?.External==true;
             if(command)Journal.Begin(Battle,"stop",unit:u.Id,at:u.Position);
-            bool allowed=u.Ready&&u.Spec.Mobile&&u.Job==0;
+            bool allowed=u.Ready&&u.Spec.Mobile&&!u.Job.Assigned;
             if(!allowed){
                 if(command)Journal.End(Battle.Active,false,"unitUnavailable");
                 return false;
@@ -126,13 +127,13 @@ namespace Fogvale
             if(command)Journal.End(Battle.Active,ok,ok?"move":MoveError(u));
             return ok;
         }
-        static string MoveError(Unit u)=>!u.Ready?"notReady":!u.Spec.Mobile?"immobile":u.Job!=0?"onDuty":u.Reason;
+        static string MoveError(Unit u)=>!u.Ready?"notReady":!u.Spec.Mobile?"immobile":u.Job.Assigned?"onDuty":u.Reason;
         void ReportMove(Unit u,Place target,long ticket,bool ok){
             Journal?.Emit("route",u.Side,"order",Journal.CurrentOrder,"ticket",ticket,"unit",u.Id,"at",u.Position,
                 "heading",u.Heading,"goal",target,"resolved",ok?u.Target:null,"ok",ok,"reason",ok?"":MoveError(u));
         }
         bool Move(Unit u,Place target,long ticket){
-            if(!u.Ready||!u.Spec.Mobile||u.Job!=0){ReportMove(u,target,ticket,false);return false;}
+            if(!u.Ready||!u.Spec.Mobile||u.Job.Assigned){ReportMove(u,target,ticket,false);return false;}
             u.ResetOrders();
             Halt(u);
             if(u.Spec.Air)u.Target=Orbit(u,target);
@@ -149,7 +150,7 @@ namespace Fogvale
             int n=0,requested=0;
             foreach(var u in group){
                 requested++;
-                if(!u.Spec.Mobile||u.Job!=0){ReportMove(u,target,ticket,false);continue;}
+                if(!u.Spec.Mobile||u.Job.Assigned){ReportMove(u,target,ticket,false);continue;}
                 if(u.Spec.Air){if(Move(u,target,ticket))n++;continue;}
                 bool Free(Place q){
                     foreach(var other in destinations)if(q.Distance(other.p)<other.r+u.Spec.Radius+.1&&Abs(q.Y-other.p.Y)<1)return false;
@@ -186,7 +187,7 @@ namespace Fogvale
                 if(done){
                     u.Search=null;
                     if(search.Path.Count==0){
-                        if(u.Job>0&&NextAnchor(u))continue;
+                        if(u.Job.IsTerrain&&NextAnchor(u))continue;
                         Blocked(u,"无法通行，等待地形变化");
                         // An opening made after this search visited its frontier
                         // must still qualify for the normal delayed retry.
@@ -241,7 +242,7 @@ namespace Fogvale
         void Drive(Unit u,double dt){
             var s=u.Spec;
             if(!Supported(u,dt))return;
-            if(u.Job<=0&&u.State==Activity.Blocked&&u.Target.HasValue&&u.Checked!=World.Revision&&Works.Time>=u.Retry){
+            if(!u.Job.IsTerrain&&u.State==Activity.Blocked&&u.Target.HasValue&&u.Checked!=World.Revision&&Works.Time>=u.Retry){
                 // Distant water flow also advances Revision. A route cannot
                 // succeed while the requested destination itself is illegal.
                 if(Map.Stand(u.Target.Value,s))Plan(u);
@@ -254,7 +255,7 @@ namespace Fogvale
             double distance=p.Distance(end);
             if(distance<.035&&Abs(end.Y-p.Y)<.1){
                 u.Path.RemoveAt(0);u.Origin=p;
-                if(u.Path.Count==0){Halt(u,"arrived");u.State=u.Job==0?Activity.Idle:Activity.Working;}
+                if(u.Path.Count==0){Halt(u,"arrived");u.State=!u.Job.Assigned?Activity.Idle:Activity.Working;}
                 return;
             }
             double heading=Atan2(end.X-p.X,end.Z-p.Z),delta=Angle(heading-u.Heading);

@@ -47,7 +47,7 @@ namespace Fogvale
         public readonly int Side,Id;
         public Compound Site;
         public Facility Kind=>Site.Type;
-        public FacilitySpec Spec=>TrialRules.Buildings[(int)Kind];
+        public FacilitySpec Spec=>TrialRules.Buildings[Kind];
         public Place At=>new Place(Site.Lot.X,Site.Lot.Bottom,Site.Lot.Z);
         public int Level=1,Hp,Cost;
         public Grade Grade=Grade.Normal;
@@ -242,7 +242,7 @@ namespace Fogvale
             var q=PreviewBuild(kind,x,z,grade,ruin);
             if(q.Error!="")return Reject(q.Error);
             if(Current.Ore<q.Cost)return Reject("矿石不足，含填筑需 "+q.Cost);
-            var s=TrialRules.Buildings[(int)kind];
+            var s=TrialRules.Buildings[kind];
             var lot=q.Lot;var crew=q.Crew;int cost=q.Cost;
             var site=new Compound(kind,lot,ruin?.Site.Turns??0,crew[0].goal,new Place(x,lot.Bottom,z));
             var retired=Current.Sites.Find(a=>!a.Established&&a.Hp==0&&a.Kind==kind&&a.At.I==x&&a.At.J==z);
@@ -260,7 +260,7 @@ namespace Fogvale
             int assigned=0;
             foreach(var pair in crew){
                 if(army.Move(pair.u,pair.goal)){
-                    pair.u.Job=-p.Id;assigned++;
+                    pair.u.Job=WorkId.Building(p.Id);assigned++;
                     Journal?.Emit("assign",Active,"unit",pair.u.Id,"post",p.Id,"job",0,"goal",pair.goal,"order",Journal.CurrentOrder);
                 }
             }
@@ -278,7 +278,7 @@ namespace Fogvale
                 Teams[p.Side].Ore+=value;
                 Journal?.Ore(this,p.Side,value,p.Building?"refundBuild":"refundUpgrade",post:p.Id,key:p.Kind.ToString());
             }
-            foreach(var u in army.Units)if(u.Job==-p.Id){u.Job=0;army.ReleaseOrder(u,abort?"siteInterrupted":"siteCompleted");}
+            foreach(var u in army.Units)if(u.Job==WorkId.Building(p.Id)){u.Job=WorkId.None;army.ReleaseOrder(u,abort?"siteInterrupted":"siteCompleted");}
             if(p.Building){
                 p.Charge=0;p.Recharge=0;
                 if(abort){army.Map.Unregister(p.Site.Lot);p.Hp=0;}
@@ -294,7 +294,7 @@ namespace Fogvale
             double rate=1;
             if(p.Building){
                 rate=0;
-                foreach(var u in army.Units)if(u.Job==-p.Id&&u.Ready&&u.State==Activity.Working&&p.Site.Lot.Contains(u.Position.X,u.Position.Z,u.Spec.Reach)&&Abs(u.Position.Y-p.At.Y)<=3)
+                foreach(var u in army.Units)if(u.Job==WorkId.Building(p.Id)&&u.Ready&&u.State==Activity.Working&&p.Site.Lot.Contains(u.Position.X,u.Position.Z,u.Spec.Reach)&&Abs(u.Position.Y-p.At.Y)<=3)
                     rate+=u.Spec.Rate/Roster.worker.Rate;
             }
             if(p.Filling&&rate>0){

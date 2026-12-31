@@ -183,6 +183,15 @@ namespace Fogvale
             var enemy=game.Teams[1].Get(Facility.Command);
             var bomber=session.Troops.Units.First(u=>u.Side==0&&u.Type.BombWeapon!=null);
             yield return Look(enemy.At,35);for(int i=0;i<45;i++)yield return end;
+            yield return Press("收起战况");Capture("18-watch-folded");
+            Verify("watch-collapse",Has("展开战况")&&!Has("收起战况"),"tab only");
+            yield return Press("展开战况");for(int i=0;i<12;i++)yield return end;
+            Capture("19-watch-open");
+            Verify("watch-expand",Has("收起战况")&&!Has("展开战况"),"feed restored");
+            var home=game.Teams[0].Get(Facility.Command).At;
+            yield return Click(Hud(125,190));
+            var focus=session.Rig.Focus;
+            Verify("watch-jump",Math.Abs(focus.x-home.I)<32&&Math.Abs(focus.z-home.J)<32,$"focus={focus}");
             yield return OpenSite(enemy);Capture("20-enemy");
             Verify("21-enemy",game.Visible(0,enemy.At.I,enemy.At.J)&&Has("进攻")&&Has("轰炸"),$"post={enemy.Id}");
             yield return Press("进攻");yield return Press("+步兵");yield return Press("+步兵");
@@ -247,8 +256,9 @@ namespace Fogvale
                 Dispatch(Key.None,hit,0);yield return end;
                 Capture("32-mine");yield return Click(hit);
                 var site=team.Sites.Last();
-                yield return Advance(1600,()=>!site.Busy);
-                built=site.Live&&site.Kind==Facility.Extractor&&!team.Starter(site);
+                // Allow the same travel time as for other sites. Stop at actual completion.
+                yield return Advance(2600,()=>!site.Busy);
+                built=!site.Busy&&site.Live&&site.Hp==site.MaxHp&&site.Kind==Facility.Extractor&&!team.Starter(site);
                 Capture("33-extractor");break;
             }
             Verify("09-mine",built,$"income={team.Income} {orders.feedback}");

@@ -1,5 +1,7 @@
 # 雾谷战区 · 开发入口
 
+本轮[交付与限制](docs/iterations/MISSIONS.md)和[性能证据](docs/iterations/MISSION_PERFORMANCE.md)对应构建 828f5fb。修改观察或调度需复测失视、同阵营快照和固定种子账本。
+
 默认玩家操作改为任务式指挥。先看[操作](docs/design/MISSIONS.md)、[模拟契约](docs/architecture/MISSIONS.md)、[验证](docs/engineering/MISSIONS.md)和[追踪表](docs/iterations/MISSION_CHECKS.md)。下文 COMMAND 是改版前对照。保留 UnityStrategy 数值，Balance-1.2 单独回归。无轰炸能力时两个菜单均灰显且点击说明。-fvMissionCheck 跑新窗口，-fvCommandCheck 仅跑旧探针对照。
 
 指挥与地表任务先看 `docs/research/COMMAND.md`、`docs/art/COMMAND.md` 和 `docs/engineering/COMMAND.md`。先核实原操作，做对照、反例与独立原型复核，再推广。用实心军事面板和像素图标，保留右键捷径、选区和工程参数。不得让表现写回模拟、绕过战争迷雾或赋予道路速度加成。复测真窗口与 -fvCommandCheck，区分自动化与真人。F5 图另配实时视野图。

@@ -75,27 +75,51 @@ namespace Fogvale
             if(State[i]==0)Explored.Add(i);
             State[i]=2;lit.Add(i);Surface[i]=(float)Max(ground,sea);Water[i]=sea>ground;
         }
+        // Multiple observers and adjacent rays often probe the same occluded
+        // column. Cache only raw heights within one synchronous Refresh.
+        // Visibility, memory and slope are still evaluated for each observer.
+        struct Sample {
+            internal int Index, Revision;
+            internal double Top, Sea;
+        }
+        readonly Sample[] probes=new Sample[128*128];
         internal void Scan(Place p,double height,int range){
-            if(!w.Inside(p.I,p.J))return;
+            int px=p.I,pz=p.J;
+            if(!w.Inside(px,pz))return;
             int r=range+Min(18,range/3);
             double eye=p.Y+height;
-            Mark(Index(p.I,p.J),w.Top(p.I,p.J),w.WaterTop(p.I,p.J));
+            Mark(Index(px,pz),w.Top(px,pz),w.WaterTop(px,pz));
+            int min=w.MinXZ,size=w.Size;
+            double low=-range*.32,high=r-range;
             // Sweep four sides of a square. Each ray maintains the highest slope seen.
             for(int side=0;side<4;side++)for(int j=-r;j<r;j++){
                 double slope=-1e5,scale=Sqrt(1.0+(double)j*j/(r*r));
                 for(int k=1;k<=r;k++){
                     int a=(j*k+r*r+r/2)/r-r;
-                    int x=p.I+(side==0?k:side==1?-a:side==2?-k:a);
-                    int z=p.J+(side==0?a:side==1?k:side==2?-a:-k);
+                    int x=px+(side==0?k:side==1?-a:side==2?-k:a);
+                    int z=pz+(side==0?a:side==1?k:side==2?-a:-k);
                     double d=k*scale;
-                    if(!w.Inside(x,z)||d>r)break;
-                    int i=Index(x,z);
-                    double sea=State[i]==2?Column.Dry:w.WaterTop(x,z);
-                    double top=State[i]==2?Surface[i]:w.Top(x,z);
-                    double y=Max(top,sea);
-                    double reach=range+Max(-range*.32,Min(r-range,(p.Y-y)*.62));
-                    if(d<=reach&&(y+1.45-eye)/d>=slope-.0001)Mark(i,top,sea);
-                    slope=Max(slope,(y-eye)/d);
+                    if((uint)(x-min)>=size||(uint)(z-min)>=size||d>r)break;
+                    int i=(z-min)*size+(x-min);
+                    double top,sea;
+                    if(State[i]==2){
+                        top=Surface[i];sea=Column.Dry;
+                    }else{
+                        ref var sample=ref probes[((z&127)<<7)|(x&127)];
+                        if(sample.Revision!=Revision||sample.Index!=i){
+                            sample.Revision=Revision;sample.Index=i;
+                            sample.Sea=w.WaterTop(x,z);sample.Top=w.Top(x,z);
+                        }
+                        top=sample.Top;sea=sample.Sea;
+                    }
+                    double y=top>=sea?top:sea;
+                    if(seenBy[i]!=stamp){
+                        double lift=(p.Y-y)*.62;
+                        double reach=range+(lift<low?low:lift>high?high:lift);
+                        if(d<=reach&&(y+1.45-eye)/d>=slope-.0001)Mark(i,top,sea);
+                    }
+                    double next=(y-eye)/d;
+                    if(next>slope)slope=next;
                 }
             }
         }

@@ -22,4 +22,4 @@
 
 ## 模拟与治理
 
-[仿真报告](../research/MISSION_FIRE.md)有运行命令。依赖检查、模块测试和固定种子联赛由 tools/governance/verify.ps1 -Full 运行，摘要比对使用 tools/governance/regression.py。新增代码若涉及公共签名，由集成负责人检查 public.lock 与 CURRENT.md。发布前在独立工作树构建 Strategy，工具 tools/governance/package.py 生成本机包。解压后再次运行和校验文件清单。
+[仿真报告](../research/MISSION_FIRE.md)有运行命令。依赖检查、模块测试和固定种子联赛由 tools/governance/verify.ps1 -Full 运行，摘要比对使用 tools/governance/regression.py。对局新增工程任务事件会改变矿石表的全局序号。完成 audit.ps1 后，使用 python -B tools/governance/mission_ledger.py reports/match 验证原始序号与录像相符，并逐条计入新增工程事件对编号的影响，基准哈希保持原值。新增代码若涉及公共签名，由集成负责人检查 public.lock 与 CURRENT.md。发布前在独立工作树构建 Strategy，工具 tools/governance/package.py 生成本机包。解压后再次运行和校验文件清单。

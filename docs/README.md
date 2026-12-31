@@ -1,5 +1,7 @@
 # 资料地图
 
+指挥台与地表从 `research/COMMAND.md` 进入。视觉规则、操作图与实测分别见 `art/COMMAND.md`、`engineering/COMMAND.md`、`iterations/COMMAND.md`。
+
 从问题进入。表中每行是一个事实的维护位置。更新实现时同步对应说明，复测追加证据。历史意见、目标与当前可验证的行为分开维护。
 
 |问题|权威入口|状态和维护责任|

@@ -31,6 +31,8 @@ namespace Fogvale
         }
         // Hit testing and painting must execute the same layout.
         Action<float,float> layout;
+        internal Func<float,Rect> productionArea;
+        internal Action acknowledge;
         internal void BindPanel(Action<float,float> draw)=>layout=draw;
 
         Texture2D icons,mini;
@@ -39,8 +41,8 @@ namespace Fogvale
         int draftLand,draftSize,draftRange,launchCount;
         string draftSeed;
         internal static readonly string[] unitNames={"工程兵","侦察车","装甲车","坦克","工程车","侦察机","轰炸机","机枪","阵地炮"};
-        internal static readonly string[] actions={"挖掘","填筑","架桥","坡道","隧道","爆炸"};
-        internal static readonly ProjectKind[] kinds={ProjectKind.Dig,ProjectKind.Fill,ProjectKind.Bridge,ProjectKind.Ramp,ProjectKind.Tunnel};
+        internal static readonly string[] actions={"挖掘","填筑","坡道","架桥","隧道","爆炸"};
+        internal static readonly ProjectKind[] kinds={ProjectKind.Dig,ProjectKind.Fill,ProjectKind.Ramp,ProjectKind.Bridge,ProjectKind.Tunnel};
         internal static readonly string[] north={"↑","↗","→","↘","↓","↙","←","↖"};
         internal readonly int[] counts=new int[9];
         internal readonly bool[] pickedType=new bool[9];
@@ -56,7 +58,7 @@ namespace Fogvale
             worksUI.LeaveMode();canvas.moreOpen=canvas.settingsOpen=false;preferences.ResetPanel();
             if(!options.rules)DrawTerrainMap();
         }
-        internal void ReleaseFront(){if(mini!=null)UnityEngine.Object.Destroy(mini);preferences.ReleaseGear();miniMap.ReleaseTacticalMap();}
+        internal void ReleaseFront(){canvas.Release();if(mini!=null)UnityEngine.Object.Destroy(mini);preferences.ReleaseGear();miniMap.ReleaseTacticalMap();}
         internal void DrawTerrainMap(){
             if(options.rules){miniMap.Invalidate();return;} // refresh after the active side's observed terrain is ready
             mapRevision=session.World.Revision;canvas.nextMap=Time.unscaledTime+1;
@@ -79,24 +81,39 @@ namespace Fogvale
             canvas.settingsOpen=true;canvas.moreOpen=false;unitOrders.draggingBox=unitOrders.pointOrder=false;
         }
         void DrawSettings(float w,float h){
-            canvas.Shade(new Rect(0,0,w,h),new Color(0,0,0,.38f));
-            var bounds=new Rect(w*.5f-220,h*.5f-165,440,330);
-            canvas.FrameBox(bounds,HudCanvas.panel,HudCanvas.line);
+            var bounds=new Rect(w*.5f-250,h*.5f-199,500,398);
+            canvas.Casing(bounds,HudCanvas.gold);
             GUI.BeginGroup(bounds);
-            canvas.Text(22,12,370,35,"生成战区",HudCanvas.gold,19,true);
-            canvas.Text(22,49,384,26,"确认后结束当前局    ·    独立对抗",HudCanvas.soft);
-            canvas.Text(22,88,95,30,"地图种子",HudCanvas.ink);
-            draftSeed=GUI.TextField(new Rect(123,88,180,30),draftSeed,20,GUI.skin.textField);
-            if(GUI.Button(new Rect(311,88,103,30),"随机",canvas.buttons))draftSeed=BitConverter.ToUInt32(Guid.NewGuid().ToByteArray(),0).ToString();
-            if(GUI.Button(new Rect(22,130,392,32),"地貌     "+LaunchOptions.names[draftLand]+"    >",canvas.buttons))draftLand=(draftLand+1)%5;
-            if(GUI.Button(new Rect(22,170,190,32),"地图   "+draftSize+" m     >",canvas.buttons))draftSize=draftSize==512?1024:512;
-            if(GUI.Button(new Rect(221,170,193,32),"高程   "+LaunchOptions.ranges[draftRange]+" m     >",canvas.buttons))draftRange=(draftRange+1)%4;
-            canvas.Text(22,210,96,30,"电脑数量",HudCanvas.ink);
-            for(int i=1;i<=LaunchOptions.MaxBots;i++)if(GUI.Button(new Rect(123+(i-1)*57,210,51,30),launchCount==i?"• "+i:i.ToString(),canvas.buttons))launchCount=i;
-            canvas.Text(22,240,404,23,launchCount>3?"四个及以上对手将启用 1024 米地图":"策略在齿轮设置中更改",HudCanvas.soft,13);
-            if(GUI.Button(new Rect(22,266,185,38),"取消",canvas.buttons))canvas.settingsOpen=false;
-            GUI.enabled=long.TryParse(draftSeed,out var value);
-            if(GUI.Button(new Rect(219,266,195,38),"生成战区",canvas.buttons)){
+            bool Key(float x,float y,float width,string text,bool on=false){
+                var rect=new Rect(x,y,width,37);
+                bool hover=rect.Contains(Event.current.mousePosition);
+                bool activate=GUI.Button(rect,GUIContent.none,GUIStyle.none);
+                bool down=hover&&GUIUtility.hotControl!=0;
+                canvas.FrameBox(rect,on?HudCanvas.gold:down?HudCanvas.active:hover?HudCanvas.line:HudCanvas.tile,hover?HudCanvas.mint:HudCanvas.line);
+                canvas.Text(x,y+(down?2:0),width,37,text,!GUI.enabled?HudCanvas.soft:on?HudCanvas.shadow:HudCanvas.ink,15,true,true);
+                if(activate&&canvas.sound)canvas.strike?.Invoke(false);
+                return activate;
+            }
+            canvas.Symbol(10,24,21,22,HudCanvas.gold);
+            canvas.Text(59,12,370,40,"生成新战区",HudCanvas.ink,20,true);
+            canvas.Text(26,52,445,26,"生成将结束当前对局    /    Esc 返回战场",HudCanvas.hot,15,true);
+            canvas.Shade(new Rect(26,86,448,1),HudCanvas.line);
+            canvas.Text(26,101,90,37,"地图种子",HudCanvas.soft,15);
+            canvas.FrameBox(new Rect(121,101,231,37),HudCanvas.shadow,HudCanvas.line);
+            var edit=new GUIStyle(canvas.hud){padding=new RectOffset(8,8,0,0)};
+            edit.normal.textColor=edit.focused.textColor=HudCanvas.ink;
+            draftSeed=GUI.TextField(new Rect(122,102,229,35),draftSeed,20,edit);
+            if(Key(360,101,114,"随机"))draftSeed=BitConverter.ToUInt32(Guid.NewGuid().ToByteArray(),0).ToString();
+            if(Key(26,151,448,"地貌      "+LaunchOptions.names[draftLand]+"      >"))draftLand=(draftLand+1)%LaunchOptions.terrains.Length;
+            if(Key(26,197,216,"边长    "+(launchCount>3?1024:draftSize)+" m   >")&&launchCount<=3)draftSize=draftSize==512?1024:512;
+            if(Key(250,197,224,"高程    "+LaunchOptions.ranges[draftRange]+" m   >"))draftRange=(draftRange+1)%LaunchOptions.ranges.Length;
+            canvas.Text(26,249,104,37,"电脑数量",HudCanvas.soft,15);
+            for(int i=1;i<=LaunchOptions.MaxBots;i++)if(Key(123+(i-1)*71,249,66,i.ToString(),launchCount==i))launchCount=i;
+            bool valid=long.TryParse(draftSeed,out var value);
+            canvas.Text(26,292,448,29,!valid?"种子需要整数    /    可用随机生成":launchCount>3?"四个及以上对手将启用 1024 米地图":"可在齿轮设置中更改首个对手策略",valid?HudCanvas.soft:HudCanvas.hot,14);
+            if(Key(26,337,215,"取消"))canvas.settingsOpen=false;
+            GUI.enabled=valid;
+            if(Key(252,337,222,"结束本局并生成",valid)){
                 options.aiCount=launchCount;options.seed=value.ToString();options.size=draftSize;options.landscape=LaunchOptions.terrains[draftLand];options.heightRange=LaunchOptions.ranges[draftRange];
                 canvas.settingsOpen=false;restartMatch();
             }
@@ -107,6 +124,14 @@ namespace Fogvale
             float w=Screen.width/canvas.HudScale,h=Screen.height/canvas.HudScale;
             if(options.rules){
                 if(miniMap.TacticalPointer(m,w,h))return true;
+                if(canvas.comparison==0){
+                    var zone=canvas.Notice(w);
+                    if(Time.unscaledTime<canvas.messageUntil&&new Rect(zone.x,zone.y-5,zone.width,zone.height+5).Contains(canvas.pointer))return true;
+                    if(canvas.faultBottom>0&&new Rect(zone.x,132,zone.width,canvas.faultBottom-132).Contains(canvas.pointer)){
+                        if(m.leftButton.wasPressedThisFrame&&canvas.readButton.Contains(canvas.pointer))acknowledge();
+                        return true;
+                    }
+                }
                 if(options.fieldBuild&&PlayerSettings.GearRect(w).Contains(canvas.pointer)){
                     if(m.leftButton.wasPressedThisFrame)preferences.OpenPlayerSettings();
                     return true;
@@ -123,8 +148,8 @@ namespace Fogvale
                 }
                 return true;
             }
-            bool over=options.rules&&((!worksUI.projects&&!squads.compact&&RulesDesk.RuleBounds(w).Contains(canvas.pointer)||new Rect(w-145,84,129,30).Contains(canvas.pointer))||new Rect(246,h-201,w-262,45).Contains(canvas.pointer))||new Rect(16,16,w-32,56).Contains(canvas.pointer)||new Rect(w-244,83,228,38).Contains(canvas.pointer)||
-                new Rect(16,h-259,219,243).Contains(canvas.pointer)||new Rect(246,h-166,w-262,150).Contains(canvas.pointer)||
+            bool over=options.rules&&((!worksUI.projects&&!squads.compact&&productionArea(w).Contains(canvas.pointer)||new Rect(w-145,84,129,30).Contains(canvas.pointer))||(worksUI.projects||squads.defence)&&new Rect(246,h-201,w-262,45).Contains(canvas.pointer))||new Rect(16,16,w-32,56).Contains(canvas.pointer)||(options.rules?new Rect(w-241,84,225,30):new Rect(w-244,83,228,38)).Contains(canvas.pointer)||
+                new Rect(16,h-259,219,243).Contains(canvas.pointer)||(options.rules?new Rect(246,h-156,w-262,140):new Rect(246,h-166,w-262,150)).Contains(canvas.pointer)||
                 worksUI.projects&&worksUI.WorkBounds(w).Contains(canvas.pointer)||canvas.moreOpen&&new Rect(w-237,76,221,254).Contains(canvas.pointer);
             if(m.leftButton.wasPressedThisFrame){
                 if(over){canvas.clicking=true;layout(w,h);canvas.clicking=false;}

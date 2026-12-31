@@ -75,7 +75,7 @@ namespace Fogvale
             foreach(var u in issuer.Units){
                 if(!u.Ready||u.Spec.Air)continue;
                 if(lot.Contains(u.Position.X,u.Position.Z,u.Spec.Radius))return No("先移开地基内的人员车辆");
-                if(u.Side!=actor.Side||u.Job.Assigned||u.Spec.Rate<=0||!actor.Allows(u.Id))continue;
+                if(u.Side!=actor.Side||u.MissionId!=0||u.Job.Assigned||u.Spec.Rate<=0||!actor.Allows(u.Id))continue;
                 var gate=map.Nearest(center,u.Spec,r+4,g=>!lot.Contains(g.X,g.Z,u.Spec.Radius+.05)&&Abs(g.Y-high)<=3&&lot.Contains(g.X,g.Z,u.Spec.Reach));
                 if(gate.HasValue){q.Crew.Add((u,gate.Value));rate+=u.Spec.Rate/Roster.worker.Rate;}
             }
@@ -136,6 +136,7 @@ namespace Fogvale
             Finish(p,true,true);return issuer.Reply(actor,true,"已退未施工部分");
         }
         public void Finish(Post p,bool abort,bool refund){
+            p.WasCancelled=abort&&refund;
             if(refund){
                 int value=(int)Floor(p.Cost*p.Remaining/p.Duration);
                 Teams[p.Side].Adjust(value);

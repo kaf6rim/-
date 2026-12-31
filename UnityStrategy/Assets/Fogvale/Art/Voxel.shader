@@ -60,8 +60,9 @@ Shader "Fogvale/Voxel"
                 float light=1+crown+aspect+.09*clamp((ws.y-_FieldEye.y)/22,-1,1);
                 float up=saturate(n.y);
                 half gray=dot(c,half3(.24,.65,.11));
-                half3 cold=lerp(gray.xxx,c,.66)*half3(.455,.541,.71);
-                return cold*light*lerp(.73,1,up)+half3(.015,.025,.044)*(.61+.39*up);
+                half3 cold=lerp(gray.xxx,c,.69)*half3(.455,.541,.71);
+                float face=lerp(.76,.94,smoothstep(19,112,_FieldEye.w));
+                return cold*light*lerp(face,1,up)+half3(.015,.025,.044)*(.79+.21*up);
             }
             half4 Frag(Output i):SV_Target
             {
@@ -75,7 +76,17 @@ Shader "Fogvale/Voxel"
                 half3 surface=tex*(ambient+diffuse);
                 half memory=Remembered(i.ws.xz);
                 half3 color=MixFog(surface,i.fog);
-                if(memory>.001)color=lerp(color,Relief(lerp(surface,color,.18),i.ws,i.n),memory);
+                // Perspective of the theatre lens. Existing fog owns sight and memory.
+                half farBand=smoothstep(35,132,_FieldEye.w);
+                half valley=saturate((_FieldEye.y-i.ws.y)*.028);
+                color=lerp(color,half3(.31,.394,.413),farBand*(.086+.075*valley)*(1-memory));
+                if(memory>.001){
+                    // On steep remembered slopes use the broad terrain aspect in Relief.
+                    // A full separate sun shadow on every riser made tall ridges shimmer.
+                    half distant=smoothstep(13,78,_FieldEye.w);
+                    half3 cartographic=lerp(lerp(surface,color,.18),tex*half3(.91,.94,.995),.28+.48*distant);
+                    color=lerp(color,Relief(cartographic,i.ws,i.n),memory);
+                }
                 return half4(color,1);
             }
             ENDHLSL

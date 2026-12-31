@@ -58,7 +58,7 @@ namespace Fogvale
             float width=Screen.width/canvas.HudScale;
             Save("hud");
             yield return Tap(Key.Space);Assert(session.paused,"pause");
-            yield return Tap(Key.None,width-265,238,1);
+            yield return Tap(Key.None,width-265,270,1);
             Assert(session.Game.Current.Queue.Count==1&&session.Game.Current.Queue[0].Spec.Key=="rifle","HUD train while paused");
             yield return Tap(Key.None,width-185,40,1);Assert(session.pace==8,"8x");
             yield return Tap(Key.Space);Assert(!session.paused,"resume");
@@ -75,9 +75,9 @@ namespace Fogvale
             Assert(unitOrders.IsSelected(session.Troops.Units[2]),"selection");
             yield return Tap(Key.V);Assert(squads.attackWalk,"attack move command");
             yield return Tap(Key.Escape);
-            yield return Tap(Key.None,width-295,110,1);
+            yield return Tap(Key.None,width-295,142,1);
             Assert(rulesDesk.inspect==session.Game.Current.Get(Facility.Command),"select HQ through HUD");
-            yield return Tap(Key.None,width-249,168,1);
+            yield return Tap(Key.None,width-249,204,1);
             Assert(rulesDesk.inspect==session.Game.Current.Get(Facility.Command)&&rulesDesk.inspect.Busy,"HQ upgrade through HUD");
             var ms=new double[360];
             for(int i=0;i<ms.Length;i++){

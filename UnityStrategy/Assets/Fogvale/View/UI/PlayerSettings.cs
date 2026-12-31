@@ -100,37 +100,51 @@ namespace Fogvale
         internal void DrawPlayerSettings(float w,float h){
             var box=PlayerPanel(w,h);
             float x=box.x,y=box.y;
-            canvas.FrameBox(new Rect(x-3,y-3,box.width+6,box.height+6),HudCanvas.mapShadow,HudCanvas.mapShadow);
-            canvas.FrameBox(box,HudCanvas.panel,HudCanvas.line);
-            canvas.Text(x+25,y+11,202,40,"对局设置",HudCanvas.ink,20,true);
-            canvas.Text(x+288,y+15,91,32,"对局已暂停",HudCanvas.friendlyInk,13,false,true);
+            canvas.Casing(box,HudCanvas.gold);
+            canvas.Shade(new Rect(x+12,y+15,4,28),HudCanvas.gold);
+            canvas.Text(x+25,y+8,126,40,"对局设置",HudCanvas.ink,20,true);
+            canvas.Text(x+151,y+9,224,36,"已暂停    /    Esc 取消更改",HudCanvas.soft,13,false,true);
             if(canvas.ButtonAt(x+385,y+15,38,32,"×",false,false,19)){ClosePlayerSettings(false);return;}
-            canvas.Shade(new Rect(x+25,y+60,399,1),HudCanvas.line);
 
-            void Slider(int which,string label,float value,float t){
+            void Section(float top,string number,string title,string note){
+                canvas.Shade(new Rect(x+12,top,434,26),HudCanvas.tile);
+                canvas.Shade(new Rect(x+12,top,37,26),HudCanvas.line);
+                canvas.Text(x+12,top,37,26,number,HudCanvas.ink,13,true,true);
+                canvas.Text(x+60,top,178,26,title,HudCanvas.ink,14,true);
+                canvas.Text(x+243,top,197,26,note,HudCanvas.soft,13,false,true);
+            }
+            Section(y+52,"01","战场视角","即时预览  /  加减微调 1°");
+            void Slider(int which,string label,string reference,float value,float t){
                 var track=ViewTrack(box,which);
                 float cy=track.center.y;
-                canvas.Text(x+25,cy-50,292,30,label,HudCanvas.soft,14,true);
-                canvas.Text(x+338,cy-51,84,30,$"{value:F1}°",HudCanvas.gold,17,true,true);
+                canvas.Text(x+25,cy-47,66,29,label,HudCanvas.ink,14,true);
+                canvas.Text(x+93,cy-47,240,29,reference,HudCanvas.soft);
+                canvas.Text(x+338,cy-47,84,29,$"{value:F1}°",HudCanvas.gold,17,true,true);
                 if(canvas.ButtonAt(x+25,cy-16,38,32,"−",false,false,17))EditAngle(which,value-1);
                 if(canvas.ButtonAt(x+385,cy-16,38,32,"+",false,false,17))EditAngle(which,value+1);
                 if(canvas.clicking&&track.Contains(canvas.pointer))sliderHeld=which;
                 float stop=track.width*t;
+                // One short tick every 15 degrees of heading or 5 degrees of pitch.
+                int count=which==1?24:11;
+                for(int i=0;i<=count;i++){
+                    bool major=i==0||i==count||i%(which==1?6:5)==0;
+                    canvas.Shade(new Rect(track.x+track.width*i/count,cy+4,1,major?7:4),major?HudCanvas.soft:HudCanvas.line);
+                }
                 canvas.Shade(new Rect(track.x,cy-2,track.width,4),HudCanvas.line);
                 canvas.Shade(new Rect(track.x,cy-2,stop,4),HudCanvas.gold);
-                canvas.FrameBox(new Rect(track.x+stop-6,cy-10,12,20),sliderHeld==which?HudCanvas.ink:HudCanvas.gold,HudCanvas.panel);
+                canvas.FrameBox(new Rect(track.x+stop-7,cy-10,14,20),sliderHeld==which||track.Contains(canvas.pointer)?HudCanvas.ink:HudCanvas.gold,HudCanvas.panel);
+                canvas.Shade(new Rect(track.x+stop-1,cy-5,2,10),HudCanvas.panel);
             }
-            Slider(1,"水平角    从 +Z 向 +X 旋转",draftHeading,draftHeading/360);
-            Slider(2,"俯角    从水平面向下",draftPitch,Mathf.InverseLerp(25,80,draftPitch));
-            canvas.Shade(new Rect(x+25,y+236,399,1),HudCanvas.line);
-            canvas.Text(x+25,y+245,130,32,"首个电脑策略",HudCanvas.ink,16,true);
-            canvas.Text(x+264,y+245,160,32,"保存后下局生效",HudCanvas.friendlyInk,13,false,true);
+            Slider(1,"水平角","从 +Z 向 +X 旋转    0° – 359.9°",draftHeading,draftHeading/360);
+            Slider(2,"俯角","从水平面向下    25° – 80°",draftPitch,Mathf.InverseLerp(25,80,draftPitch));
+            Section(y+249,"02","首个电脑策略","保存后下局生效");
             for(int i=0;i<strategyLabels.Length;i++){
                 if(canvas.ButtonAt(x+25+i%3*138,y+288+i/3*42,128,34,strategyLabels[i],draftStrategy==(Doctrine)i))
                     draftStrategy=(Doctrine)i;
             }
-            canvas.Text(x+25,y+374,210,34,settingsWarning??$"独立对手  {draftOpponents}    ·    轮换策略",settingsWarning==null?HudCanvas.ink:HudCanvas.enemyInk,14);
+            canvas.Text(x+25,y+374,210,34,$"独立对手  {draftOpponents}    /    轮换策略",HudCanvas.ink,14);
             for(int i=1;i<=LaunchOptions.MaxBots;i++)if(canvas.ButtonAt(x+232+(i-1)*38,y+375,34,30,i.ToString(),draftOpponents==i))draftOpponents=i;
+            canvas.Shade(new Rect(x+12,y+411,434,1),HudCanvas.line);
             if(canvas.ButtonAt(x+25,y+419,122,38,"恢复默认")){
                 var initial=MapCamera.FactorySettings;
                 draftOpponents=initial.aiCount;draftHeading=initial.headingFromPositiveZDegrees;draftPitch=initial.pitchDegrees;
@@ -139,6 +153,10 @@ namespace Fogvale
             }
             if(canvas.ButtonAt(x+216,y+419,92,38,"取消"))ClosePlayerSettings(false);
             if(canvas.ButtonAt(x+326,y+419,98,38,"保存",true))ClosePlayerSettings(true);
+            if(settingsWarning!=null){
+                canvas.FrameBox(new Rect(x+12,y+7,364,41),HudCanvas.panel,HudCanvas.gold);
+                canvas.Text(x+12,y+7,364,41,settingsWarning,HudCanvas.gold,15,true,true);
+            }
         }
     }
 }

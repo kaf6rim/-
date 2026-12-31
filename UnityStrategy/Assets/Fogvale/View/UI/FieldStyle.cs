@@ -121,7 +121,7 @@ namespace Fogvale
                 colors[k]=new Color32(c.Humidity,c.Forest,(byte)(255-Math.Max(ash,Math.Min(115,shade*21))),paths?[k]??0);
                 masks[k]=new Color32((byte)(c.Skin==Block.Grass||c.Skin==Block.Moss?255:0),
                     (byte)(c.Skin==Block.Stone||c.Skin==Block.Gravel?255:0),
-                    (byte)(bank?255:0),(byte)(c.Skin==Block.Sand?255:0));
+                    (byte)((bank?240:0)|((int)c.Skin&15)),(byte)(c.Skin==Block.Sand?255:0));
             }
             Texture2D Surface(string label,Color32[] pixels){
                 var tex=new Texture2D(n,n,TextureFormat.RGBA32,true,true){

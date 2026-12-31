@@ -79,6 +79,14 @@ Shader "Fogvale/ValleyMist"
                     half known=IntelSoft(at,2.45).r*.22+IntelSoft(at,3.58).r*.45+IntelSoft(at,4.48).r*.33;
                     half shore=smoothstep(.59,.982,known+(.19*warp.x-.038)*saturate((1-known)*6));
                     cover=1-shore*smoothstep(2+warp.x*3,17+warp.y*19+warp.x*8,border);
+                    // An already observed contact close to a cloud bank must stay legible.
+                    // Both depth and projected footprint must belong to live sight. No
+                    // influence on memory, unknown cells, or the survey/unknown modes.
+                    if(_ReconMode<.5&&cover>.02&&IntelAt(ws.xz).g>.5&&IntelAt(baseXZ).g>.5){
+                        half edge=min(IntelSoft(ws.xz,2.65).g,IntelSoft(baseXZ,2.65).g);
+                        half opening=smoothstep(.51,.986,edge+warp.x*.085);
+                        cover*=1-.74*opening;
+                    }
                     if(cover<.001)return 0;
                 }
                 return half4(Cloud(p,view,lod),cover);

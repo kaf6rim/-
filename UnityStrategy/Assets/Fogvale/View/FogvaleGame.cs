@@ -72,6 +72,7 @@ namespace Fogvale
             try{
                 Compose();
                 options.ReadMode();
+                if(options.fieldBuild)BindSwitch();
                 overlay.BindPanel(options.rules?rulesDesk.RulesPanel:commands.LayoutField);
                 terrain=Instantiate(terrain);cover=Instantiate(cover);outline=Instantiate(outline);
                 outline.SetFloat("_Cull",0);
@@ -87,8 +88,31 @@ namespace Fogvale
                 StartProbe();
             }catch(Exception e){
                 Debug.LogException(e); terrainTools.notice=e.Message;
-                if(options.capture!=null||options.tour!=null||LaunchOptions.Arg("-fvStrategyTest",null)!=null) Application.Quit(2);
+                if(options.capture!=null||options.tour!=null||LaunchOptions.Arg("-fvStrategyTest",null)!=null||
+                   LaunchOptions.Arg("-fvCommandCheck",null)!=null) Application.Quit(2);
             }
+        }
+        // Dry, nonmusical switch noise. No clips, listener or emitter persist across scenes.
+        AudioClip press,refuse;
+        void BindSwitch(){
+            if(FindAnyObjectByType<AudioListener>()==null)mapCamera.gameObject.AddComponent<AudioListener>();
+            var speaker=gameObject.AddComponent<AudioSource>();
+            speaker.playOnAwake=false;speaker.spatialBlend=0;
+            AudioClip Make(bool failure){
+                var samples=new float[failure?2426:1058];
+                var noise=new System.Random(failure?167:341);
+                float damped=0;
+                for(int i=0;i<samples.Length;i++){
+                    float t=i/44100f;
+                    damped=Mathf.Lerp(damped,(float)noise.NextDouble()*2-1,failure?.18f:.37f);
+                    float snap=Mathf.Exp(-340*t)+.58f*Mathf.Exp(-530*Mathf.Abs(t-(failure?.032f:.009f)));
+                    samples[i]=damped*snap*.28f;
+                }
+                var clip=AudioClip.Create(failure?"Double detent":"Key press",samples.Length,1,44100,false);
+                clip.SetData(samples,0);return clip;
+            }
+            press=Make(false);refuse=Make(true);
+            canvas.strike=failed=>speaker.PlayOneShot(failed?refuse:press);
         }
         void NewWorld()
         {
@@ -135,7 +159,8 @@ namespace Fogvale
         void OnGUI()
         {
             if(recording==null)return;
-            if(!string.IsNullOrEmpty(recording.recordError))GUI.Box(new Rect(10,90,690,34),recording.recordError);
+            canvas.recordFault=recording.recordError;
+            if(canvas.hidden&&!string.IsNullOrEmpty(recording.recordError))GUI.Box(new Rect(10,90,690,34),recording.recordError);
             if(canvas.hidden) return;
             canvas.EnsureFont();
             if(session.World==null){HudCanvas.Panel(18,18,680,55); GUI.Label(new Rect(36,26,650,34),terrainTools.notice,canvas.hud); return;}
@@ -146,6 +171,8 @@ namespace Fogvale
         }
         void OnDestroy(){
             if(recording==null)return;
+            if(press!=null)Destroy(press);
+            if(refuse!=null)Destroy(refuse);
             recording.EndRecord("closed");
             overlay.ReleaseFront();
             worksUI.ReleasePreview();
@@ -168,7 +195,13 @@ namespace Fogvale
             string proof=options.fieldBuild?LaunchOptions.Arg("-fvFieldCheck",null):null;
             var experiment=LaunchOptions.Arg("-fvStrategyTest",null);
             string art=LaunchOptions.Arg("-fvArtProof",null);
-            if(art!=null){windowTest=art;canvas.hidden=true;
+            string command=LaunchOptions.Arg("-fvCommandCheck",null);
+            if(command!=null){
+                windowTest=command;
+                StartCoroutine(new CommandProbe(canvas,session,unitOrders,worksUI,squads,miniMap,input)
+                    .Run(command,LaunchOptions.Arg("-fvRevision","final")));
+            }
+            else if(art!=null){windowTest=art;canvas.hidden=true;
                 StartCoroutine(new ArtProofProbe(canvas, session, lighting, unitOrders).ArtProof(art));
             }
             else if(experiment!=null){windowTest=experiment;

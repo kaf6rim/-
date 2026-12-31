@@ -19,27 +19,27 @@ namespace Fogvale {
             this.unitOrders=unitOrders;
             this.worksUI=worksUI;
         }
+        internal System.Action<string,bool> report;
         internal bool attackWalk;
         internal Facility? placing;
-        internal bool compact;
+        internal bool compact,defence;
         internal int formation;
         internal Foundation quote;
         internal static readonly string[] formations={"自由","横队","纵队","楔形"};
         internal static Color SideColor(int side)=>Livery.ColorFor(side);
         internal void CycleFormation(){formation=(formation+1)%formations.Length;unitOrders.feedback="阵型  "+formations[formation]+"    F 切换";}
         internal void ReadSquadKeys(Keyboard k){
-            if(k.bKey.wasPressedThisFrame)compact=!compact;
+            if(k.bKey.wasPressedThisFrame){compact=!compact;canvas.panelStart=Time.unscaledTime;}
             if(k.fKey.wasPressedThisFrame)CycleFormation();
-            if(k.mKey.wasPressedThisFrame){worksUI.LeaveMode();placing=Facility.Extractor;quote=null;}
             for(int i=0;i<9;i++)if(k[(Key)((int)Key.Digit1+i)].wasPressedThisFrame){
                 if(k.ctrlKey.isPressed){
                     unitOrders.commandGroups[i]=new HashSet<Unit>(unitOrders.selection);
-                    unitOrders.feedback=$"编队 {i+1}   ·   {unitOrders.selection.Count} 人车";return;
+                    unitOrders.feedback=$"编队 {i+1}   ·   {unitOrders.selection.Count} 人车";report?.Invoke(unitOrders.feedback,false);return;
                 }
                 var g=unitOrders.commandGroups[i];if(g==null)return;
                 if(!k.shiftKey.isPressed)unitOrders.selection.Clear();
                 foreach(var u in g)if(u.Ready&&u.Side==session.Game.Active)unitOrders.selection.Add(u);
-                worksUI.SelectCrew();unitOrders.feedback=$"已选编队 {i+1}    ·    {unitOrders.selection.Count} 人车";
+                worksUI.SelectCrew();unitOrders.feedback=$"已选编队 {i+1}    ·    {unitOrders.selection.Count} 人车";report?.Invoke(unitOrders.feedback,false);
             }
         }
         internal void SquadMove(Place at){
@@ -62,6 +62,7 @@ namespace Fogvale {
                 }
             }
             unitOrders.feedback=$"{(attackWalk?"攻击移动":"移动")}  {n}/{unitOrders.selection.Count}    ·    {at.I}, {at.J}";attackWalk=false;
+            report?.Invoke(unitOrders.feedback+(n==0?"  /  请换一个落点":""),n==0);
         }
         Vector2 AtHud(Place p){
             var pt=session.mapCamera.WorldToScreenPoint(new Vector3((float)p.X,(float)p.Y+.4f,(float)p.Z));
@@ -82,7 +83,7 @@ namespace Fogvale {
             }else terrainTools.cursor.startColor=terrainTools.cursor.endColor=Color.white;
             int count=0;
             foreach(var u in unitOrders.selection){
-                if(!u.Ready||!u.Target.HasValue)continue;
+                if(!u.Ready||!u.Target.HasValue||u.Focus.HasValue)continue;
                 if(count++>=16)break;
                 Color c=u.Retreating?HudCanvas.gold:u.Attacking?HudCanvas.enemyInk:HudCanvas.friendlyInk;
                 var start=AtHud(u.Position);

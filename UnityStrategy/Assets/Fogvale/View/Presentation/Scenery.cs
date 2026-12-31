@@ -43,8 +43,7 @@ namespace Fogvale
                 int dx=item.X-centre.I,dz=item.Z-centre.J;
                 if(dx*dx+dz*dz>27*27)continue;
                 int lane=unchecked(centre.I*71+centre.J*311+army.World.LandscapeSeed);
-                int extent=(lane&1)==0?dx:dz;
-                int damage=extent*((lane&2)==0?1:-1)+(lane%9)>0?1:0;
+                int damage=StreetPlan.Scar(lane,dx,dz)>0?1:0;
                 return "city_"+key+damage;
             }
             return key;

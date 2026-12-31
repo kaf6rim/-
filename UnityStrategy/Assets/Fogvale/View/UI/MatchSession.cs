@@ -27,7 +27,7 @@ namespace Fogvale
             if((profile!=null||strategy!=null)&&Array.IndexOf(args,"-fvMeasureWithoutRecord")>=0)return;
             string path=strategy??LaunchOptions.Arg("-fvRecords",null)??proof??profile??Path.Combine(Application.persistentDataPath,"Matches");
             bool auto=Array.IndexOf(args,"-fvAutoplay")>=0;
-            string role=auto?"autoplay":strategy!=null||proof!=null?"scripted-input":profile!=null?"profile":"play";
+            string role=auto?"autoplay":strategy!=null||proof!=null||LaunchOptions.Arg("-fvCommandCheck",null)!=null||LaunchOptions.Arg("-fvArtProof",null)!=null||LaunchOptions.Arg("-fvRulesWindow",null)!=null?"scripted-input":profile!=null?"profile":"play";
             var identities=new string[session.Troops.Battle.Teams.Length];
             identities[0]=auto||profile!=null&&LaunchOptions.Arg("-fvStress","0")=="0"?"Armor":"player";
             if(session.commanders!=null)foreach(var ai in session.commanders){

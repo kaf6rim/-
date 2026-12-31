@@ -3,7 +3,7 @@ using static System.Math;
 
 namespace Fogvale
 {
-    public enum ProjectKind { None,Dig,Fill,Ramp,Bridge,Tunnel }
+    public enum ProjectKind { None,Dig,Fill,Ramp,Bridge,Tunnel,Road }
     public enum Grade { Light=0,Normal=1,Reinforced=2 }
     public enum Stock { Wood,Stone,Metal }
     public enum Shape { Cube,Slab,Ramp }

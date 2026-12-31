@@ -4,6 +4,10 @@
 
 新工作区需要 Git、Python 3.10+、PowerShell 7、Unity 6000.7.1f1（d6f3d73be958）以及 Windows x64 Mono 支持。图工具使用该 Unity 自带 .NET SDK 与 Roslyn。Unity 包版本由 [manifest](../../UnityStrategy/Packages/manifest.json) 和 [lock](../../UnityStrategy/Packages/packages-lock.json) 确定，首次恢复需要可访问的 Unity 包源或已有包缓存。不要提交缓存或许可凭据。
 
+## 输入与画面验收
+
+同目录 `COMMAND.md` 记录信息架构、操作图、窗口输入试验、地形图册及指标口径。使用内置音频模块。Settings.cs 结尾的脚本由集成树接管。当前版本复验见 `docs/iterations/COMMAND.md`。
+
 ## 从本地提交检出
 
 以下在原项目根目录执行。使用未占用的新目录，导出到本地独立路径。restore 使用可核对的输入，不依赖用户的旧工程。以 Hub 默认安装或环境变量 FOGVALE_EDITOR 指向 Editor 目录为前提。显卡计数器是可选项，只有安装 nvidia-smi 时才加 -GPU。

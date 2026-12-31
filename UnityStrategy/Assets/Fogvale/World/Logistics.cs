@@ -13,7 +13,7 @@ namespace Fogvale
         public Logistics(Army army,Force[] teams,IReadOnlyList<Post> posts,IOrderIssuer issuer){
             this.army=army;Teams=teams;Posts=posts;this.issuer=issuer;
         }
-        public bool Control(OrderContext actor,Unit u)=>issuer.CanIssue(actor)&&army.Owns(actor,u)&&u.Ready&&!u.Job.Assigned;
+        public bool Control(OrderContext actor,Unit u)=>issuer.CanIssue(actor)&&army.Owns(actor,u)&&u.Ready&&u.MissionId==0&&!u.Job.Assigned;
         public bool Retreat(OrderContext actor, Unit u){
             if(!issuer.CanIssue(actor))return false;
             var p=Teams[actor.Side].Get(Facility.Quarters);
@@ -23,10 +23,10 @@ namespace Fogvale
             if(!q.HasValue||!army.Move(actor,u,q.Value))return issuer.Reply(actor,false,"兵营入口不可达");
             u.Retreating=true;return issuer.Reply(actor,true,"向兵营撤退");
         }
-        public bool DeployResident(OrderContext actor){
+        public bool DeployResident(OrderContext actor,Unit selected=null){
             if(!issuer.CanIssue(actor))return false;
             var p=Teams[actor.Side].Get(Facility.Quarters);
-            var u=army.Units.Find(a=>a.Side==actor.Side&&a.Sheltered);
+            var u=army.Units.Find(a=>a.Side==actor.Side&&a.Sheltered&&a.Hp>0&&(selected==null||selected==a));
             Journal?.Begin(issuer,actor,"deploy",unit:u?.Id??0,post:p?.Id??0,at:u?.Position,goal:p?.Site.Gate);
             if(u==null||p==null)return issuer.Reply(actor,false,"暂无驻营部队或兵营待重建");
             var q=u.Spec.Air?p.Site.Gate:army.Map.Nearest(p.Site.Gate,u.Spec,12);
@@ -79,7 +79,7 @@ namespace Fogvale
         }
         public bool Boost(OrderContext actor,Unit u){
             Journal?.Begin(issuer,actor,"boost",unit:u?.Id??0,at:u?.Position);
-            if(!Control(actor,u)||u.Spec!=Roster.bomber||u.Boost>0||Teams[actor.Side].Ore<TrialRules.BoostCost||u.Ammo==u.Spec.Ammo)
+            if(!Control(actor,u)||u.Type.BombWeapon==null||u.Boost>0||Teams[actor.Side].Ore<TrialRules.BoostCost||u.Ammo==u.Spec.Ammo)
                 return issuer.Reply(actor,false,"补弹条件不满足");
             Teams[actor.Side].Adjust(-TrialRules.BoostCost);u.Boost=TrialRules.BoostSeconds;
             Journal?.Ore(issuer,actor.Side,-TrialRules.BoostCost,"boost",unit:u.Id,key:u.Spec.Key);
@@ -110,7 +110,7 @@ namespace Fogvale
                     }
                 }
                 if(u.Screen)Restore(ref u.Charge,ref u.Recharge,TrialRules.MobileShield,dt);
-                if(u.Spec==Roster.bomber){
+                if(u.Type.BombWeapon!=null){
                     if(u.Ammo<u.Spec.Ammo){
                         u.Reload+=dt*(u.Boost>0?3:1);
                         if(u.Reload>=TrialRules.AmmoPeriod){u.Ammo++;u.Reload=0;}

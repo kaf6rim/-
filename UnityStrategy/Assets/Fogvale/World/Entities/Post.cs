@@ -31,6 +31,7 @@ namespace Fogvale
         public double FillSeconds;
         public bool Filling=>Building&&Filled<FillSteps.Count;
         public bool Building,Established;
+        public bool WasCancelled {get;internal set;}
         public bool Live=>Hp>0&&!Building;
         public bool Busy=>Remaining>0;
         public int MaxHp=>(int)Ceiling(Spec.Health*TrialRules.HealthBonus(Kind,Level)*TrialRules.Strength(Grade));

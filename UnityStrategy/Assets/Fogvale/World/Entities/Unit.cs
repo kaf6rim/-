@@ -15,6 +15,8 @@ namespace Fogvale
         public readonly UnitSpec Spec;
         public int Hp {get;internal set;}=100;
         public int Ammo;
+        public int MissionId {get;internal set;}
+        public bool BombRun {get;internal set;}
         public WorkId Job {get;internal set;}
         public Place Position {get;internal set;}
         public Place Previous {get;internal set;}

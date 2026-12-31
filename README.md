@@ -4,6 +4,10 @@
 
 **当前可玩构建为 Strategy-1.0 Alpha，仅限本地评测**。Balance-1.2 与 Three.js 原型独立保留。25–30 分钟的目标尚未稳定达到。[已知限制](docs/iterations/STRATEGY.md) · [版本清单](docs/releases/README.md) · [变更记录](CHANGELOG.md)
 
+## 指挥台版
+
+本机新包位于 `releases/Fogvale-Command-Win64`，使用包内 `Start-Fogvale.cmd`。保留原 Strategy 启动器。选兵后右击可见敌军，或点集火后左击目标。P 施工，B 基地，点战术图标题展开。按键、持续告警、地表与实机验证见 `docs/iterations/COMMAND.md`。
+
 ## 启动
 
 已拿到完整 Windows 包时，先解压整个目录，双击 `Start-Fogvale.cmd`。源码工作区已构建时，双击[启动雾谷多方争夺](启动雾谷多方争夺.cmd)。设置齿轮可以调整俯角、水平朝向、首个对手策略和下局 AI 数量。左键框选，右键下令，空格暂停，P 施工。[指挥和规则](docs/design/README.md)

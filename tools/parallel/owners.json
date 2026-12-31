@@ -15,10 +15,6 @@
       "UnityStrategy/Assets/Fogvale/World/Construction/",
       "tools/parallel/tests/construction/"
     ],
-    "combat": [
-      "UnityStrategy/Assets/Fogvale/World/Combat/",
-      "tools/parallel/tests/combat/"
-    ],
     "economy": [
       "UnityStrategy/Assets/Fogvale/World/Economy/",
       "tools/parallel/tests/economy/"
@@ -33,7 +29,15 @@
       "UnityStrategy/Assets/Fogvale/World/Meshing/",
       "tools/parallel/tests/presentation/"
     ],
-    "ui": [
+    "tools": [
+      "tools/governance/",
+      "tools/unity/strategy/",
+      "docs/architecture/CURRENT.md",
+      "tools/parallel/scope_test.py",
+      "tools/parallel/api/ApiLock.cs",
+      "tools/parallel/tests/tools/"
+    ],
+    "mission-ui": [
       "UnityStrategy/Assets/Fogvale/View/UI/",
       "UnityStrategy/Assets/Fogvale/Testing/ArtProof.cs",
       "UnityStrategy/Assets/Fogvale/Testing/BalanceProfile.cs",
@@ -52,13 +56,18 @@
       "UnityStrategy/Assets/Fogvale/Testing/WorksCheck.cs",
       "tools/parallel/tests/ui/"
     ],
-    "tools": [
-      "tools/governance/",
-      "tools/unity/strategy/",
-      "docs/architecture/CURRENT.md",
-      "tools/parallel/scope_test.py",
-      "tools/parallel/api/ApiLock.cs",
-      "tools/parallel/tests/tools/"
+    "mission-fire": [
+      "UnityStrategy/Assets/Fogvale/World/MissionBombing.cs",
+      "tools/parallel/tests/mission-fire/",
+      "UnityStrategy/Assets/Fogvale/World/Combat/",
+      "tools/parallel/tests/combat/"
+    ],
+    "mission-core": [
+      "UnityStrategy/Assets/Fogvale/World/MissionDirector.cs",
+      "UnityStrategy/Assets/Fogvale/World/MissionDeployment.cs",
+      "UnityStrategy/Assets/Fogvale/World/MissionAssault.cs",
+      "UnityStrategy/Assets/Fogvale/World/MissionWorks.cs",
+      "tools/parallel/tests/mission-core/"
     ]
   },
   "protected": [

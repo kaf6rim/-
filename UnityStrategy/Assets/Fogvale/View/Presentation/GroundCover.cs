@@ -9,25 +9,53 @@ namespace Fogvale
         readonly List<Vector3> points=new List<Vector3>();
         readonly List<Vector2> uv=new List<Vector2>(),stems=new List<Vector2>();
         readonly List<int> indices=new List<int>();
-        byte[] plants;
+        byte[] plants,canopy,scorch;
+        const byte Clear=4,Verge=5;
         public Passage Lots;
         public Engagement Battle;
         public void SetPlants(VoxelWorld world,Landscape scene){
-            if(scene==null){plants=null;return;}
+            if(scene==null){plants=canopy=scorch=null;return;}
             plants=new byte[world.Size*world.Size];
+            canopy=new byte[plants.Length];
+            scorch=scene.Scorch;
             foreach(var p in scene.Objects){
                 int k=(p.Z-world.MinXZ)*world.Size+p.X-world.MinXZ;
-                if(p.Small)plants[k]=p.Model switch{"bush"=>1,"reeds"=>2,"tuft"=>3,_=>4};
-                else if(p.Tree==null){
+                if(p.Tree!=null){
+                    // Long-lived forest floor. Falling trees never change this field,
+                    // so a distant loss cannot give away the position of an enemy.
+                    float radius=(p.Model=="pine"?4.8f:5.8f)*p.Scale;
+                    int n=Mathf.CeilToInt(radius);
+                    for(int z=-n;z<=n;z++)for(int x=-n;x<=n;x++){
+                        float shade=1-(x*x+z*z)/(radius*radius);
+                        if(shade<=0||!world.Inside(p.X+x,p.Z+z))continue;
+                        int i=k+x+z*world.Size;
+                        canopy[i]=(byte)Mathf.Min(255,canopy[i]+Mathf.RoundToInt(205*shade));
+                    }
+                }else if(p.Small){
+                    if(plants[k]!=Clear)plants[k]=p.Model switch{"bush"=>1,"reeds"=>2,"tuft"=>3,_=>Clear};
+                }else{
                     for(int b=p.Z-3;b<=p.Z+3;b++)for(int a=p.X-3;a<=p.X+3;a++)
-                        if(world.Inside(a,b))plants[(b-world.MinXZ)*world.Size+a-world.MinXZ]=4;
+                        if(world.Inside(a,b))plants[(b-world.MinXZ)*world.Size+a-world.MinXZ]=Clear;
+                }
+            }
+            // Use the same cross streets as the surface atlas. Keep the lane open
+            // and let the unmaintained shoulders support small patches of weeds.
+            if(Lots!=null)foreach(var centre in scene.Villages){
+                for(int dz=-29;dz<=29;dz++)for(int dx=-29;dx<=29;dx++){
+                    int x=centre.I+dx,z=centre.J+dz;
+                    if(!world.Inside(x,z))continue;
+                    int k=(z-world.MinXZ)*world.Size+x-world.MinXZ;
+                    if(plants[k]==Clear)continue;
+                    var street=StreetPlan.Pavement(world,centre,dx,dz,scene.Roads[k]);
+                    if(street.r>126||street.a!=0)plants[k]=Clear;
+                    else if(street.r>21)plants[k]=Verge;
                 }
             }
             foreach(var f in scene.Facilities){
                 var b=f.Lot;
                 for(int j=(int)(b.Z-b.HalfZ)-1;j<=b.Z+b.HalfZ+1;j++)
                 for(int i=(int)(b.X-b.HalfX)-1;i<=b.X+b.HalfX+1;i++)
-                    if(world.Inside(i,j))plants[(j-world.MinXZ)*world.Size+i-world.MinXZ]=4;
+                    if(world.Inside(i,j))plants[(j-world.MinXZ)*world.Size+i-world.MinXZ]=Clear;
             }
         }
         static float Hash(int x,int z,int seed){
@@ -60,35 +88,62 @@ namespace Fogvale
             int x0=w.MinXZ+id%w.Across*n,z0=w.MinXZ+id/w.Across*n;
             for(int z=z0;z<z0+n;z++)for(int x=x0;x<x0+n;x++){
                 var c=w.Original(x,z);
-                bool shore=c.Skin==Block.Sand;
-                if(!shore&&c.Skin!=Block.Grass&&c.Skin!=Block.Moss&&c.Skin!=Block.Podzol&&c.Skin!=Block.CoarseDirt)continue;
-                if(roads!=null&&roads[(z-w.MinXZ)*w.Size+x-w.MinXZ]>42||
-                    !w.SurfaceIntact(x,z)||w.SolidAt(x,c.Base+.04,z)||w.WaterTop(x,z)>c.Base+.02)continue;
-                int mark=plants?[(z-w.MinXZ)*w.Size+x-w.MinXZ]??0;
-                if(mark==4||Lots!=null&&(Battle==null||ReconDisplay.Mode==0&&Battle.Visible(Battle.Active,x,z))&&Lots.Protected(x,z))continue;
-                float wood=c.Forest/255f;
-                float clump=.64f*Patch(x*.082f,z*.082f,seed+301)+.36f*Patch(x*.26f,z*.26f,seed+883);
-                float rich=Mathf.SmoothStep(0,1,Mathf.Clamp01((clump-.24f)*2.1f));
-                float chance=shore?.11f+.42f*rich:.24f+.72f*rich;
-                if(Hash(x,z,seed+97)>chance&&c.Cover==Cover.None&&mark==0)continue;
-                float group=Patch(x*.141f,z*.141f,seed+651);
-                bool lush=wood>.48f||c.Skin==Block.Podzol;
+                int k=(z-w.MinXZ)*w.Size+x-w.MinXZ;
+                int mark=plants?[k]??0,road=roads?[k]??0;
+                bool rocky=c.Skin==Block.Gravel||c.Skin==Block.Stone;
+                bool beach=c.Skin==Block.Sand||c.Skin==Block.Clay;
+                if(c.Skin==Block.Path||road>42||mark==Clear||!w.SurfaceIntact(x,z)||
+                   w.SolidAt(x,c.Base+.04,z)||w.WaterTop(x,z)>c.Base+.02)continue;
+                if(Lots!=null&&(Battle==null||ReconDisplay.Mode==0&&Battle.Visible(Battle.Active,x,z))&&Lots.Protected(x,z))continue;
+                // Derive slope and bank character from immutable neighbours, including
+                // across chunk boundaries. The active observation above gates roots.
+                int relief=0,stones=0;
+                float bank=0;
+                void Sample(int a,int b){
+                    if(!w.Inside(a,b))return;
+                    var near=w.Original(a,b);
+                    relief+=Mathf.Min(3,Mathf.Abs(c.Base-near.Base));
+                    if(near.Skin==Block.Stone||near.Skin==Block.Gravel)stones++;
+                    if(near.Water!=Column.Dry)bank=Mathf.Max(bank,1-Mathf.Abs(near.Water-c.Base)*.28f);
+                }
+                Sample(x-1,z);Sample(x+1,z);Sample(x,z-1);Sample(x,z+1);
+                if(rocky&&stones==4&&bank==0)continue;
+                float slope=Mathf.Clamp01(relief*.18f),high=Mathf.InverseLerp(72,195,c.Base);
+                float wood=Mathf.Max(c.Forest/255f,(canopy?[k]??0)/255f);
+                if(c.Skin==Block.Podzol)wood=Mathf.Max(wood,.62f);
+                float wet=Mathf.Clamp01(c.Humidity/255f+bank*.43f+(c.Skin==Block.Moss?.24f:0));
+                float damage=(scorch?[k]??0)/255f;
+                float clump=.63f*Patch(x*.0625f,z*.0625f,seed+301)+.37f*Patch(x*.23f,z*.23f,seed+883);
+                float rich=Mathf.SmoothStep(0,1,(clump-.32f)*2.15f+(wet-.45f)*.43f);
+                float chance=.14f+.75f*rich+.19f*wood+.13f*bank;
+                if(c.Skin==Block.CoarseDirt||c.Skin==Block.Dirt)chance*=.64f;
+                if(beach)chance*=.12f+bank*.72f;
+                if(rocky)chance*=.27f;
+                if(mark==Verge)chance=.07f+.61f*rich;
+                if(c.Cover!=Cover.None||mark>=1&&mark<=3)chance=1;
+                chance*=(1-.83f*slope)*(1-.32f*high)*(1-.96f*damage)*(1-road*.016f);
+                if(Hash(x,z,seed+97)>chance)continue;
+                float group=Patch(x*.133f,z*.133f,seed+651);
+                float dry=Mathf.Clamp01(.61f-wet+.09f*stones+.31f*slope+damage*.49f);
                 float species=Hash(x,z,seed+841);
-                int count=rich>.58f&&Hash(x,z,seed+417)<.53f?2:1;
+                int count=rich>.6f&&slope<.45f&&!rocky&&mark!=Verge&&Hash(x,z,seed+417)<.48f?2:1;
                 for(int j=0;j<count;j++){
                     float h=Hash(x,z,seed+j*19+71),v=Hash(x,z,seed+j*71+43);
                     int tile=h<.18?0:h<.51?1:h<.83?2:h<.93?3:4;
                     float size=(.31f+v*.41f+rich*.23f);
                     if(mark==1&&j==0){tile=18;size=.64f+.45f*v;}
-                    else if(shore||mark==2){tile=7;size*=1.36f;}
-                    else if(lush&&species<.59f){tile=8+(int)(v*3);size*=1.28f;}
-                    else if(group<.22f&&species<.33f){tile=5+(int)(h*2);size*=.78f;}
-                    else if(j==0&&(group>.64f&&species<.44f||species<.034f||(int)c.Cover>=(int)Cover.Dandelion)){
+                    else if(mark==2||beach||bank>.4f&&species<.56f){tile=7;size*=.79f+.68f*bank;}
+                    else if(rocky||mark==Verge||species<dry*.7f){tile=h<.45f?2:5+(int)(v*2);size*=.77f;}
+                    else if(species<wood*(.42f+wet*.4f)||c.Cover==Cover.Fern){tile=8+(int)(v*3);size*=1.19f;}
+                    else if(j==0&&wood<.6f&&(group>.69f&&species<.39f||(int)c.Cover>=(int)Cover.Dandelion)){
                         tile=12+(int)(6*Patch(x*.079f,z*.079f,seed+43));
                         if(species<.08f)tile=12+(int)(h*6);
                         size=.55f+.38f*h;
-                    }else if(rich>.61f&&species>.8f){tile=11;size=1.05f+.46f*h;}
-                    var p=new Vector3(x+(.5f-h)*.81f,c.Base-.012f,z+(v-.5f)*.84f);
+                    }else if(rich>.67f&&species>.81f&&wet>.46f){tile=11;size=.92f+.31f*h;}
+                    size*=1-.29f*slope-.12f*high-.24f*damage;
+                    // Position is independent of species/height, avoiding a visible
+                    // diagonal alignment of the shorter stems on each tile.
+                    var p=new Vector3(x+(Hash(x,z,seed+61+j)-.5f)*.78f,c.Base-.012f,z+(Hash(x,z,seed+178+j)-.5f)*.78f);
                     Plant(p,tile,size,size*(.89f+.32f*species),h*5+v);
                     if(tile==18)Plant(p+new Vector3(.26f,0,.16f),18,size*.74f,size*.92f,h*5+v+.84f);
                 }

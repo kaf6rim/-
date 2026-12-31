@@ -28,8 +28,9 @@ namespace Fogvale
         }
         internal readonly ProjectRequest request=new ProjectRequest{Kind=ProjectKind.Bridge,Crew=1};
         internal ProjectPlan preview {get;private set;}
+        internal Action<string,bool> report;
         internal Project current;
-        internal bool projects;
+        internal bool projects,endDrag;
         internal bool started {get;private set;}
         internal bool chosen {get;private set;}
         internal MeshFilter additions,removals;
@@ -65,7 +66,7 @@ namespace Fogvale
             if(f!=null&&f.sharedMesh!=null){UnityEngine.Object.Destroy(f.sharedMesh); f.sharedMesh=null;}
         }
         internal void ResetSelection(){
-            started=chosen=false; preview=null; message="";
+            endDrag=started=chosen=false; preview=null; message="";
             Clear(additions); Clear(removals);
         }
         internal void SelectKind(ProjectKind kind)
@@ -110,19 +111,20 @@ namespace Fogvale
         {
             if(preview==null){
                 if(!chosen||string.IsNullOrEmpty(message))message="请先选两个点预览";
-                if(options.rules)session.Works.Declined(request,message);
+                if(options.rules){session.Works.Declined(request,message);report?.Invoke(message+"  /  重新选点",true);}
                 return;
             }
             try{
                 current=session.Works.Create(request,preview);
+                report?.Invoke($"工单 #{current.Id} 已登记   /   等待到岗",false);
                 ResetSelection();
-            }catch(ArgumentException e){message=e.Message;}
+            }catch(ArgumentException e){message=e.Message;report?.Invoke(message+"  /  重选施工区",true);}
         }
         internal void CancelJob()
         {
-            if(current==null||current.Terminal) return;
+            if(current==null||current.Terminal){report?.Invoke("没有可撤销的工单    /    按 N 查看",true);return;}
             int left=current.Plan.Cost-current.Spent;
-            if(session.Works.Cancel(current.Id)){ResetSelection(); message=$"已取消，退还 {left} 矿石";}
+            if(session.Works.Cancel(current.Id)){ResetSelection(); message=$"已取消，退还 {left} 矿石";report?.Invoke(message,false);}
         }
         internal void CycleJob(){
             if(options.rules){
@@ -140,7 +142,7 @@ namespace Fogvale
                 request.End=point; started=false; chosen=true; Replan();
             }
         }
-        internal void ReadProjects(Keyboard k,Mouse mouse)
+        internal void ProjectKeys(Keyboard k)
         {
             if(k.escapeKey.wasPressedThisFrame){
                 if(started||chosen) ResetSelection(); else projects=false;
@@ -151,17 +153,26 @@ namespace Fogvale
             if(k.enterKey.wasPressedThisFrame) Commit();
             if(k.xKey.wasPressedThisFrame) CancelJob();
             if(k.nKey.wasPressedThisFrame) CycleJob();
+        }
+        internal void ReadProjects(Keyboard k,Mouse mouse){
+            ProjectKeys(k);
             var screen=mouse.position.ReadValue();
             if(!session.Rig.Strategy&&!canvas.hidden&&ControlBox.Contains(new Vector2(screen.x,Screen.height-screen.y))) return;
-            if(!session.Rig.Pick(session.mapCamera.ScreenPointToRay(screen),out var hit,out _)) return;
-            if(options.rules&&!session.Game.Visible(session.Game.Active,hit.x,hit.z))return;
+            if(!session.Rig.Pick(session.mapCamera.ScreenPointToRay(screen),out var hit,out _)||
+               options.rules&&!session.Game.Visible(session.Game.Active,hit.x,hit.z)){
+                if(mouse.leftButton.wasPressedThisFrame)report?.Invoke("未观察到地表   /   请先侦察再施工",true);
+                return;
+            }
             var piece=session.World.Get(hit.x,hit.y,hit.z);
             double y=piece.Top(hit.y);
             terrainTools.selected=hit; terrainTools.hovering=true;
             int radius=terrainTools.brushRadius; terrainTools.brushRadius=0; terrainTools.Preview(hit); terrainTools.brushRadius=radius;
-            if(mouse.leftButton.wasPressedThisFrame){unitOrders.leftStart=screen;Choose(new Site(hit.x,hit.z,y));}
-            else if(session.Rig.Strategy&&AreaMode&&started&&mouse.leftButton.wasReleasedThisFrame&&Vector2.Distance(screen,unitOrders.leftStart)>6)
-                Choose(new Site(hit.x,hit.z,y));
+            if(mouse.leftButton.wasPressedThisFrame){unitOrders.leftStart=screen;Choose(new Site(hit.x,hit.z,y));endDrag=started;}
+            else if(mouse.leftButton.wasReleasedThisFrame){
+                if(endDrag&&session.Rig.Strategy&&AreaMode&&started&&Vector2.Distance(screen,unitOrders.leftStart)>6)
+                    Choose(new Site(hit.x,hit.z,y));
+                endDrag=false;
+            }
         }
         internal void DrawProjects()
         {
@@ -235,9 +246,9 @@ namespace Fogvale
         internal Rect WorkBounds(float w)=>new Rect(w-302,134,286,190+(chosen?78:0)+(current!=null?78:0)+(DeckMode?32:0));
         internal void WorkPanel(float w){
             var r=WorkBounds(w);
-            canvas.FrameBox(r,HudCanvas.panel,HudCanvas.line);
+            canvas.Casing(r,HudCanvas.gold);
             float x=r.x+12,y=r.y+8;
-            canvas.Text(x,y,150,24,"工程任务",HudCanvas.ink,14,true);
+            canvas.Text(x,y,150,24,"工程任务  /  1–5",HudCanvas.ink,14,true);
             if(canvas.ButtonAt(x+194,y,67,24,"关闭 P",false,true)){LeaveMode();return;}
             y+=31;
             string what=started?"指定终点":chosen?"已选区域":AreaMode?"点选或框选":"选择起点";
@@ -258,7 +269,7 @@ namespace Fogvale
             y+=32;
             if(before!=(request.Depth,request.Width,request.Thickness,request.Crew,request.Material,request.Grade))Replan();
             if(chosen){
-                if(preview!=null)canvas.Text(x,y,262,23,$"{preview.Actions.Count} 道操作   {preview.Cost} 矿石   约 {preview.Work/Math.Max(1,session.Troops.EstimatedRate(preview,request.Crew)):0.#} 秒",HudCanvas.ink);
+                if(preview!=null)canvas.Text(x,y,262,23,$"{preview.Actions.Count} 道操作   {preview.Cost} 矿石   净工时 {preview.Work/Math.Max(1,session.Troops.EstimatedRate(preview,request.Crew)):0.#} 秒",HudCanvas.ink);
                 else canvas.Text(x,y,262,23,message,HudCanvas.gold);
                 y+=26;
                 if(canvas.ButtonAt(x,y,94,28,"清空")){ResetSelection();return;}

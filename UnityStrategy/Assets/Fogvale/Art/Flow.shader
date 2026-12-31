@@ -88,12 +88,20 @@ Shader "Fogvale/Flow"
                 sky+=sun.color*.09*pow(saturate(dot(r,sun.direction)),17);
                 sky=Bank(i.ws+float3(0,.045,0),r,sky,unity_OrthoParams.w?unity_OrthoParams.y*.5:length(eye));
                 half3 water=lerp(half3(.073,.363,.271),half3(.008,.092,.163),deep);
+                // Broken gravel and silt at the actual submerged bed, pixel-locked to land.
+                float2 pebble=floor(i.ws.xz*8);
+                float grain=frac(dot(frac(pebble*float2(.1211,.2339)),float2(17.13,5.57)));
+                float shallows=1-smoothstep(.11,1.32,h);
+                float grit=smoothstep(.43,.86,grain)*fade;
+                water=lerp(water,lerp(half3(.17,.265,.199),half3(.345,.307,.202),grit),.53*shallows);
                 water*=.54+.46*sun.shadowAttenuation;
                 half3 color=lerp(water,sky,fresnel);
                 half shine=pow(saturate(dot(r,sun.direction)),98);
                 half glint=smoothstep(1.28,1.94,ripple.x+ripple.y)*fade*smoothstep(.2,.92,longWave.x-longWave.y);
                 color+=sun.color*sun.shadowAttenuation*(.64*shine+.086*glint);
                 color+=half3(.16,.24,.18)*(1-smoothstep(.12,.56,h))*(.58+.3*ripple.x*fade);
+                half fringe=(1-smoothstep(.12,.37,bed))*smoothstep(.21,1.24,ripple.x+.77*longWave.y+grit*.5);
+                color+=half3(.14,.164,.119)*fringe*fade;
                 half3 remembered=lerp(half3(.066,.212,.225),half3(.018,.089,.148),deep)*(.66+.34*sun.shadowAttenuation);
                 return half4(lerp(MixFog(color,i.fog),remembered,Remembered(i.ws.xz)),saturate(.38+.53*deep+fresnel*.64));
             }

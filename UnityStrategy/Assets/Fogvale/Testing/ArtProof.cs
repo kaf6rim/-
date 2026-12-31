@@ -41,6 +41,12 @@ namespace Fogvale {
             Debug.Log("ART_BOUNDS "+session.bodies.BoundsFit());
             var command=session.Game.Current.Get(Facility.Command);
             session.Rig.Frame(command.At.I,command.At.J,9,.53f);Refresh();yield return null;Save("headquarters");
+            if(LaunchOptions.Arg("-fvAtlas",null)!=null){
+                var at=session.Game.Current.Get(Facility.Command).At;
+                foreach(int zoom in new[]{14,32,75}){
+                    session.Rig.Frame(at.I,at.J,zoom,.22f);Refresh();yield return null;Refresh();yield return null;Save("live-"+zoom);
+                }
+            }
             canvas.comparison=1;
             var city=session.Troops.Scene.Villages.OrderByDescending(v=>session.Troops.Scene.Objects.Count(o=>!o.Small&&
                 (o.Model.StartsWith("ruin.")||o.Model=="hall"||o.Model=="library"||o.Model=="forge"||o.Model=="hq")&&
@@ -51,6 +57,39 @@ namespace Fogvale {
                 var nearest=session.Troops.Scene.Objects.Where(o=>o.Model=="hall"||o.Model=="library"||o.Model=="forge"||o.Model=="hq")
                     .OrderBy(o=>Mathf.Abs(o.X-point.I)+Mathf.Abs(o.Z-point.J)).First();
                 session.Rig.Frame(nearest.X,nearest.Z,11,nearest.Turns*Mathf.PI/2+.42f);Refresh();yield return null;Save("facade-"+street++);
+            }
+            if(LaunchOptions.Arg("-fvAtlas",null)!=null){
+                // The same landmarks and camera poses are used to compare render passes.
+                var world=session.World;
+                int[] best={-1,-1,-1,-1};
+                var sites=new Vector2Int[4];
+                for(int z=world.MinXZ+45;z<world.MaxXZ-45;z++)
+                for(int x=world.MinXZ+45;x<world.MaxXZ-45;x++){
+                    var col=world.Original(x,z);
+                    int k=(z-world.MinXZ)*world.Size+x-world.MinXZ;
+                    int slope=Mathf.Abs(world.Original(x-3,z).Base-world.Original(x+3,z).Base)+Mathf.Abs(world.Original(x,z-3).Base-world.Original(x,z+3).Base);
+                    void Rank(int index,int score){
+                        if(score<=best[index])return;
+                        best[index]=score;sites[index]=new Vector2Int(x,z);
+                    }
+                    if(col.Water!=Column.Dry)continue;
+                    Rank(0,session.Troops.Scene.Roads[k]*4-slope*8-Mathf.Abs(x)/2-Mathf.Abs(z)/2);
+                    if(world.Original(x+3,z).Water!=Column.Dry||world.Original(x,z+3).Water!=Column.Dry)
+                        Rank(1,col.Forest+col.Humidity-slope*9);
+                    Rank(2,slope);
+                    Rank(3,col.Forest+world.Original(x+4,z).Forest-world.Original(x-6,z).Forest-slope*5);
+                }
+                for(int i=0;i<4;i++)if(best[i]>=0){
+                    var site=sites[i];string id=new[]{"road","shore","ridge","grove"}[i];
+                    Debug.Log($"ATLAS_SITE {id} {site.x} {site.y}");
+                    foreach(int zoom in new[]{12,38,93}){
+                        session.Rig.Frame(site.x,site.y,zoom,.52f);Refresh();yield return null;Refresh();yield return null;Save(id+"-"+zoom);
+                    }
+                }
+                var edge=session.World.Camps.Point(world,(session.World.Camps.First+session.World.Camps.Last)/2);
+                session.Rig.Frame(edge.I,edge.J,13,.62f);Refresh();yield return null;Refresh();yield return null;Save("lane");
+                Debug.Log("ATLAS_COMPLETE");
+                session.mapCamera.targetTexture=null;rt.Release();UnityEngine.Object.Destroy(rt);Application.Quit(0);yield break;
             }
             canvas.comparison=0;session.Rig.FrameHome(command.At.I,command.At.J);Refresh();
             yield return null;

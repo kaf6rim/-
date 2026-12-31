@@ -6,6 +6,7 @@ namespace Fogvale
     public sealed partial class Army
     {
         public Engagement Battle {get;private set;}
+        public MissionDirector Missions {get;private set;}
         public void DeployRules(){
             var plan=World.Camps??throw new InvalidOperationException("规则测试需要双营地地图");
             Battle=new Engagement(this);
@@ -21,6 +22,8 @@ namespace Fogvale
             }
             Scene=CreateLandscape();
             Battle.Begin();
+            Missions=new MissionDirector(this);
+            Works.WorkChanged+=Missions.SyncWorks;
         }
         internal void ReleaseOrder(Unit u,string reason="released"){u.ResetOrders();motion.Halt(u,reason);}
     }
@@ -117,6 +120,7 @@ namespace Fogvale
         public bool Boost(Unit u)=>Publish(logistics.Boost(Player,u));
         public bool Retreat(OrderContext actor,Unit u)=>logistics.Retreat(actor,u);
         public bool Retreat(Unit u)=>Publish(Retreat(Player,u));
+        internal bool DeployResident(int side,Unit unit)=>logistics.DeployResident(new OrderContext(side),unit);
         public bool DeployResident(OrderContext actor)=>logistics.DeployResident(actor);
         public bool DeployResident()=>Publish(DeployResident(Player));
         public int Used(int side)=>production.Used(side);
@@ -125,9 +129,15 @@ namespace Fogvale
         public bool CancelTraining(OrderContext actor)=>production.CancelTraining(actor);
         public bool Train(Troop r)=>Publish(Train(Player,r));
         public bool CancelTraining()=>Publish(CancelTraining(Player));
-        public bool Upgrade(OrderContext actor,Post post)=>sites.Upgrade(actor,post);
-        public bool Build(OrderContext actor,Facility kind,int x,int z,Grade grade,Post ruin=null)=>sites.Build(actor,kind,x,z,grade,ruin);
-        public bool Cancel(OrderContext actor,Post post)=>sites.Cancel(actor,post);
+        internal FireControl MissionFire=>weapons;
+        internal bool CanFire(Unit u,Contact t)=>weapons.CanFire(u,t);
+        bool ReportWorks(bool ok){
+            if(ok)army.Missions?.SyncWorks();
+            return ok;
+        }
+        public bool Upgrade(OrderContext actor,Post post)=>ReportWorks(sites.Upgrade(actor,post));
+        public bool Build(OrderContext actor,Facility kind,int x,int z,Grade grade,Post ruin=null)=>ReportWorks(sites.Build(actor,kind,x,z,grade,ruin));
+        public bool Cancel(OrderContext actor,Post post)=>ReportWorks(sites.Cancel(actor,post));
         public Foundation PreviewBuild(OrderContext actor,Facility kind,int x,int z,Grade grade,Post ruin=null)
             =>sites.PreviewBuild(actor,kind,x,z,grade,ruin);
         public Foundation PreviewBuild(Facility kind,int x,int z,Grade grade,Post ruin=null)
@@ -164,6 +174,7 @@ namespace Fogvale
 #else
             if(scan<=0)Observe();
 #endif
+            army.Missions?.Tick();
             weapons.Fight(dt);
 #if BALANCE
             FightTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-stamp;

@@ -1,5 +1,7 @@
 # 雾谷战区 · 开发入口
 
+指挥与地表任务先看 `docs/research/COMMAND.md`、`docs/art/COMMAND.md` 和 `docs/engineering/COMMAND.md`。先核实原操作，做对照、反例与独立原型复核，再推广。用实心军事面板和像素图标，保留右键捷径、选区和工程参数。不得让表现写回模拟、绕过战争迷雾或赋予道路速度加成。复测真窗口与 -fvCommandCheck，区分自动化与真人。F5 图另配实时视野图。
+
 先读 [README](README.md) 和[任务路由](docs/README.md)。开发前查[独立领域与局部指南](docs/architecture/domains/README.md)、[工作树操作](docs/engineering/PARALLEL.md)及[最近验收](docs/iterations/PARALLEL.md)。不要全量检索历史或构建目录。
 
 - 当前源码在 `UnityStrategy/`，场景是 `Assets/Scenes/World.unity`。遵循[世界优先决策](docs/decisions/README.md)。模拟拥有事实。玩家和 AI 根据本方观察提交命令，结果由模拟产生。只在明确要求时改玩法和数值。

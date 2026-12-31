@@ -96,7 +96,7 @@ namespace Fogvale
             using(var csv=File.CreateText(Path.Combine(folder,"probes.csv"))){
                 csv.WriteLine("tick,id,x,y,z,heading,hp");
                 Testing.FieldOrders.Probe(session.Troops,0,csv);
-                yield return Click(w-265,238);
+                yield return Click(w-265,270);
                 Check(session.Game.Current.Queue.Count==1&&session.Game.Current.Queue[0].Spec.Key=="rifle","HUD train rifle");
                 for(int i=0;i<60000&&session.Game.Result==0;i++){
                     Testing.FieldOrders.Act(session.Troops,i);

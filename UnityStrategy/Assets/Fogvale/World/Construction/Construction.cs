@@ -63,6 +63,7 @@ namespace Fogvale
         bool Valid(OrderContext actor)=>Battle==null?actor.Side==0:Battle.CanIssue(actor);
         public double Time {get;private set;}
         public event Action<Project,Operation> Applied;
+        public event Action WorkChanged;
         public event Action<double> BeforeWork;
         public event Action TickBegan,TickEnded;
         public Construction(VoxelWorld map,IWorkforce workers,int ore=Engineering.InitialOre,Func<OrderContext> player=null){
@@ -130,6 +131,7 @@ namespace Fogvale
             var job=new Project(jobs.Count+1,request.Crew,plan,Time){Side=actor.Side};
             if(!workforce.Reserve(actor,job.Id,plan,job.Crew)) throw new ArgumentException("施工人员已被占用");
             Credit(job.Side,-plan.Cost); jobs.Add(job);byId.Add(job.Id,job);
+            WorkChanged?.Invoke();
             if(Journal!=null){
                 Journal.Ore(job.Side,-plan.Cost,"project",job:job.Id,key:plan.Kind.ToString());
                 Journal.Job(job);
@@ -161,6 +163,7 @@ namespace Fogvale
             workforce.Release(id);
             Journal?.Job(job);
             Journal?.End(actor.Side,true,"cancelled");
+            WorkChanged?.Invoke();
             return true;
         }
         public void Fail(int id){

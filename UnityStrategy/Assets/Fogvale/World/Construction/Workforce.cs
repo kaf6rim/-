@@ -32,7 +32,7 @@ namespace Fogvale
             return false;
         }
         OrderContext PlayerWorkers=>player();
-        static bool Eligible(OrderContext actor,Unit u)=>u.Ready&&u.Side==actor.Side&&u.Spec.Rate>0&&!u.Job.Assigned&&actor.Allows(u.Id);
+        static bool Eligible(OrderContext actor,Unit u)=>u.Ready&&u.Side==actor.Side&&u.Spec.Rate>0&&u.MissionId==0&&!u.Job.Assigned&&actor.Allows(u.Id);
         public int Available(ProjectPlan plan)=>Available(PlayerWorkers,plan);
         public int Available(OrderContext actor,ProjectPlan plan){
             int count=0;
@@ -126,7 +126,7 @@ namespace Fogvale
                 if(u.Position.Y+u.Spec.Height<=op.Geometry.MinY(p.Y)+.01||
                     u.Position.Y>op.Geometry.MaxY(p.Y)+(op.Value.Empty?.02:-.01))continue;
                 wait=true;
-                if(!u.Spec.Mobile||u.Job.Assigned||u.Path.Count>0||u.Search!=null||Works.Time<u.Retry)continue;
+                if(u.Side!=Works.Find(id).Side||u.MissionId!=0||!u.Spec.Mobile||u.Job.Assigned||u.Path.Count>0||u.Search!=null||Works.Time<u.Retry)continue;
                 var q=Map.Nearest(u.Position,u.Spec,10,t=>Outside(t,u.Spec,Works.Find(id).Plan));
                 if(q.HasValue)movement.Order(u,q.Value);
                 u.Retry=Works.Time+1.5;

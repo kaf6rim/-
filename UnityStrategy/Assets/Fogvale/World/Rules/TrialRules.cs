@@ -23,6 +23,9 @@ namespace Fogvale
         public readonly Armor Armor;
         public readonly double Seconds;
         public readonly Weapon Gun,Second;
+        public Weapon BombWeapon=>Spec.Ammo<=0?null:
+            Gun?.Type==Fire.HE&&Gun.Radius>0?Gun:
+            Second?.Type==Fire.HE&&Second.Radius>0?Second:null;
         public Troop(UnitSpec s,int tier,Armor armor,int hp,int cost,double time,int pop,int sight,Weapon gun=null,int seats=0,int load=1,Weapon second=null){
             Spec=s;Level=tier;Armor=armor;Health=hp;Cost=cost;Seconds=time;Pop=pop;Sight=sight;Gun=gun;Seats=seats;Load=load;Second=second;
         }

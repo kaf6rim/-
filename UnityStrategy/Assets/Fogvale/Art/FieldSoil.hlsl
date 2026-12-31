@@ -85,19 +85,58 @@ half3 SoilColor(float3 p,half3 n,float3 uv){
     }
     if(n.y>.6){
         float groundHeight=round(SAMPLE_TEXTURE2D_LOD(_GroundY,sampler_GroundY,st,0).r*65535)+_MapScale.w;
-        float nativeSkin=1-step(.002,abs(p.y-groundHeight));
-        float edge=nativeSkin*saturate(.46+micro*1.3+area*.35);
-        float3 border=lerp(ground,grass,mask.r);
-        border=lerp(border,rock,mask.g);
-        border=lerp(border,sand,mask.a);
-        col=lerp(col,border,edge*.39);
+        // Low nibble is the original top tile. Read the exact texel before blending the bank field.
+        float2 centre=(floor(xy+.5)*_MapScale.x+_MapScale.y);
+        float key=round(SAMPLE_TEXTURE2D_LOD(_Biome,sampler_Biome,centre,0).b*255);
+        float nativeSkin=step(abs(p.y-groundHeight),.002)*step(abs(tile-fmod(key,16)),.1);
+        mask.b=saturate((mask.b-.037)*1.08);
+        // Broad apron, narrow transition and exposed pixel clusters share world space.
+        // Coarse mip footprints remove the square outline without smearing voxel risers.
+        float4 apron=SAMPLE_TEXTURE2D_LOD(_Biome,sampler_Biome,st,1.65);
+        apron.b=saturate((apron.b-.037)*1.08);
+        float4 blend=lerp(mask,apron,.46);
+        float rubble=blend.g;
+        float wear=saturate(micro*1.42+area*.81+.42+dry*.16);
+        float margin=saturate(4*max(max(blend.r*(1-blend.r),blend.g*(1-blend.g)),blend.a*(1-blend.a)));
+        float edge=nativeSkin*saturate(.17+.62*margin+micro*.51+area*.26);
+        float3 border=lerp(ground,grass,saturate(blend.r+.43*(wear-.5)));
+        border=lerp(border,rock,smoothstep(.06,.9,rubble+.49*(wear-.49)));
+        border=lerp(border,sand,smoothstep(.04,.93,blend.a+.34*(wear-.52)));
+        float wet=saturate(.24*blend.a+.62*blend.b+.38*apron.b);
+        float3 scree=lerp(sand*.88,rock*.91,smoothstep(.3,.73,wear+rubble*.46));
+        border=lerp(border,scree,wet*(.23+.52*wear));
+        border*=1+clamp(l-.28,-.19,.24)*detail;
+        col=lerp(col,border,edge*.76);
+        col*=1-.18*wet*nativeSkin;
         float litter=smoothstep(.32,.61,micro+.47*area+dry*.32+.18*(l-.25));
         if(tile==0||tile==4)col=lerp(col,ground*1.12,litter*.4*nativeSkin);
-        col*=1-mask.b*.19;
+        float scarp=saturate((1-land.b)*1.9+apron.g*.54);
+        float exposed=scarp*smoothstep(.38,.89,wear+area*.37);
+        if(tile==0||tile==4||tile==1)
+            col=lerp(col,lerp(ground,rock,wear),exposed*nativeSkin*.73);
+        if(tile==8||tile==7)
+            col=lerp(col,lerp(grass,ground,.58),apron.r*(1-wear)*nativeSkin*.61);
         float foot=SAMPLE_TEXTURE2D_ARRAY_GRAD(_Tiles,sampler_Tiles,texcoord,7,ddx(axis),ddy(axis)).r;
-        float path=nativeSkin*smoothstep(.12,.82,land.a+micro*.37+(foot-.3)*.24);
-        col=lerp(col,lerp(float3(.205,.135,.077),float3(.48,.342,.19),saturate(.36+micro*.56+area*.28+l*.3+(foot-.25)*1.28)),path);
-        if(tile==1&&land.a>.5&&land.a<.75)col*=lerp(1,.69,path);
+        // Twin worn bands follow the local cross-section of the existing route field.
+        // Taper at junctions, roughen the shoulder and suppress sub-pixel gravel.
+        float grit=clamp((foot-.27)*1.5+micro*.43,-.38,.49);
+        float coverage=land.a;
+        float path=nativeSkin*smoothstep(.055,.72,coverage+grit*.28)*smoothstep(0,.12,coverage);
+        float3 clay=lerp(float3(.19,.119,.067),float3(.41,.295,.171),saturate(.5+area+.3*coarse+damp*-.45));
+        float3 dirt=clay*(1+grit*.79*detail);
+        if(coverage>.15&&nativeSkin>.5){
+            float2 uvX=float2(_MapScale.x*1.27,0);
+            float2 g=float2(SAMPLE_TEXTURE2D_LOD(_Climate,sampler_Climate,st+uvX,0).a-SAMPLE_TEXTURE2D_LOD(_Climate,sampler_Climate,st-uvX,0).a,
+                            SAMPLE_TEXTURE2D_LOD(_Climate,sampler_Climate,st+uvX.yx,0).a-SAMPLE_TEXTURE2D_LOD(_Climate,sampler_Climate,st-uvX.yx,0).a);
+            float side=length(g)+.048*grit;
+            float tread=smoothstep(.35,.67,side)*(1-smoothstep(.75,.97,side))*smoothstep(.38,.75,coverage);
+            float crown=(1-smoothstep(.14,.54,side))*smoothstep(.48,.76,coverage);
+            float shale=smoothstep(.19,.35,grit)*(1-smoothstep(.53,.89,coverage));
+            dirt=lerp(dirt,rock*1.23,shale*.76);
+            dirt=lerp(dirt,grass*.75,crown*smoothstep(.05,.42,micro+area*.55)*.6);
+            dirt*=1+.22*coverage-.33*tread*(1-.62*fade)-.13*crown;
+        }
+        col=lerp(col,dirt,path);
         // The simulation's route and crater maps are read-only. Never pave new terrain edits.
         float4 street=SAMPLE_TEXTURE2D(_Street,sampler_Street,st);
         float2 tilePos=xy+floor(xy.yx)*.025;
@@ -114,10 +153,13 @@ half3 SoilColor(float3 p,half3 n,float3 uv){
         float3 verge=lerp(float3(.123,.104,.085),float3(.196,.156,.125),l);
         col=lerp(col,verge,damage*.77*nativeSkin);
         col=lerp(col,ashRoad*.61+curb*.199+paint*.139+spine*intact*float3(.22,.155,.061),paved);
-        col*=lerp(.48,1,land.b);
+        // Existing shell holes cut below the reference surface. Keep their soot,
+        // never the old road, on the exposed floor.
+        float soot=max(nativeSkin,step(p.y+.1,groundHeight));
+        col*=lerp(.48,1,lerp(max(.55,land.b),land.b,soot));
         // Terrain occlusion is capped at 115/255. The darker range is ash.
         half charred=1-smoothstep(.04,.54,land.b);
-        col=lerp(col,half3(.044,.033,.026)*(.56+1.7*l),charred*.92);
+        col=lerp(col,half3(.044,.033,.026)*(.56+1.7*l),charred*.92*soot);
     }
     col*=clamp(1+coarse*.53+area*.27+micro*.22,.56,1.4);
     return col;

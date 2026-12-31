@@ -29,7 +29,9 @@ namespace Fogvale
         public int Id {get;internal set;}
         public int Side {get;internal set;}
         public double Created {get;internal set;}
-        public MissionRequest Request {get;internal set;}
+        internal MissionRequest Draft;
+        public MissionRequest Request=>Draft.Copy();
+        public MissionKind Kind=>Draft.Kind;
         public MissionState State {get;internal set;}
         public string Status {get;internal set;}="";
         public string Reason {get;internal set;}="";
@@ -37,7 +39,8 @@ namespace Fogvale
         public WorkId Work {get;internal set;}
         public int SpentAmmo {get;internal set;}
         internal readonly List<int> Members=new List<int>();
-        public IReadOnlyList<int> Units=>Members;
+        public IReadOnlyList<int> Units {get;}
+        internal Mission(){Units=Members.AsReadOnly();}
         public bool Terminal=>State>=MissionState.Completed;
     }
 }

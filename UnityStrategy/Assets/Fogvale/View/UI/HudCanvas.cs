@@ -7,6 +7,8 @@ namespace Fogvale
         internal GUIStyle fieldText;
         internal bool moreOpen,settingsOpen;
         internal float nextMap,messageUntil;
+        internal bool profileHud;
+        internal long hudTicks;
         internal Rect Notice(float w)=>new Rect(w*.5f-260,85,520,38);
         static Color RGB(int hex)=>new Color32((byte)(hex>>16),(byte)(hex>>8),(byte)hex,255);
         internal static readonly Color panel=RGB(0x17231d),line=RGB(0x536756),
@@ -54,7 +56,38 @@ namespace Fogvale
             GUI.DrawTextureWithTexCoords(new Rect(x,y,size,size),plate,new Rect((float)id/marks.Length,0,1f/marks.Length,1));
             GUI.color=Color.white;
         }
-        internal void Release(){if(plate!=null)Object.Destroy(plate);}
+        // A 5×7 point-sampled readout. Keep Chinese labels in the system fallback
+        // font so the terminal never drops CJK glyphs on a different installation.
+        Texture2D readout;
+        static readonly string[] numerals={
+            "0E11131519110E","040C040404040E","0E11010204081F","1E01010E01011E",
+            "02060A121F0202","1F101E0101110E","0608101E11110E","1F010204080808",
+            "0E11110E11110E","0E11110F01020C","00040400040400"
+        };
+        internal void Digits(float x,float y,string text,Color tone){
+            if(clicking)return;
+            if(readout==null){
+                readout=new Texture2D(55,7,TextureFormat.RGBA32,false){name="Field clock",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+                var pixels=new Color32[55*7];
+                for(int n=0;n<numerals.Length;n++)
+                for(int k=0;k<7;k++){
+                    int row=System.Convert.ToInt32(numerals[n].Substring(k*2,2),16);
+                    for(int i=0;i<5;i++)if((row&(16>>i))!=0)pixels[(6-k)*55+n*5+i]=new Color32(255,255,255,255);
+                }
+                readout.SetPixels32(pixels);readout.Apply(false,true);
+            }
+            GUI.color=tone;
+            foreach(char digit in text){
+                int index=digit==':'?10:digit-'0';
+                GUI.DrawTextureWithTexCoords(new Rect(x,y,10,14),readout,new Rect(index/11f,0,1f/11f,1));
+                x+=13;
+            }
+            GUI.color=Color.white;
+        }
+        internal void Release(){
+            if(plate!=null)Object.Destroy(plate);
+            if(readout!=null)Object.Destroy(readout);
+        }
         internal void Casing(Rect box,Color accent){
             if(clicking)return;
             Shade(new Rect(box.x-1,box.y-1,box.width+2,box.height+4),shadow);
@@ -72,6 +105,35 @@ namespace Fogvale
         // Input and paint use the same logical coordinates. Block the whole panel behind each control.
         internal bool clicking;
         internal Vector2 pointer;
+        // Window tests click the last visible controls using real mouse events.
+        readonly System.Collections.Generic.List<(string label,Rect rect)> controls=
+            LaunchOptions.Arg("-fvMissionCheck",null)==null?null:new System.Collections.Generic.List<(string,Rect)>();
+        internal void BeginControls(){if(!clicking)controls?.Clear();}
+        internal void RegisterControl(string label,Rect rect){
+            if(!clicking)controls?.Add((label,rect));
+        }
+        internal Rect FindControl(string prefix,int match=0){
+            if(controls!=null)foreach(var item in controls)
+                if(item.label.StartsWith(prefix,System.StringComparison.Ordinal)&&match--==0)return item.rect;
+            return Rect.zero;
+        }
+        // Rotate around the logical origin, then apply the full parent HUD transform.
+        internal void Segment(Vector2 a,Vector2 b,Color c,float weight=2,bool dotted=false){
+            if(clicking)return;
+            var d=b-a;float length=d.magnitude;
+            if(length<.1f)return;
+            var old=GUI.matrix;
+            GUI.matrix=old*Matrix4x4.TRS(a,Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg),Vector3.one);
+            if(!dotted)Shade(new Rect(0,-weight*.5f,length,weight),c);
+            else{
+                int count=Mathf.Clamp(Mathf.CeilToInt(length/13),1,44);
+                for(int i=0;i<count;i++){
+                    float x=length*i/count;
+                    Shade(new Rect(x,-weight*.5f,length/count*.59f,weight),c);
+                }
+            }
+            GUI.matrix=old;
+        }
         internal void Shade(Rect r,Color c){
             if(clicking)return;
             c.a*=opacity;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=Color.white;
@@ -88,7 +150,7 @@ namespace Fogvale
             fieldText.alignment=center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft;
             c.a*=opacity;fieldText.normal.textColor=c;GUI.Label(new Rect(x,y,w,h),label,fieldText);
         }
-        internal bool ButtonAt(float x,float y,float w,float h,string label,bool on=false,bool flat=false,int fs=13){
+        internal bool ButtonAt(float x,float y,float w,float h,string label,bool on=false,bool flat=false,int fs=13,bool muted=false){
             var r=new Rect(x,y,w,h);
             bool hover=r.Contains(pointer);
             if(clicking){
@@ -98,14 +160,15 @@ namespace Fogvale
                 return true;
             }
             float down=pressed==r?1-Mathf.SmoothStep(0,1,(Time.unscaledTime-pressedAt)/.106f):0;
-            var face=on?gold:hover?RGB(0x425947):flat?rail:tile;
-            var edge=on?gold:hover?mint:flat?rail:line;
+            RegisterControl(label,r);
+            var face=muted?RGB(0x364039):on?gold:hover?RGB(0x425947):flat?rail:tile;
+            var edge=muted?RGB(0x576158):on?gold:hover?mint:flat?rail:line;
             float offset=Mathf.Round(2*down);
             Shade(r,shadow);
             FrameBox(new Rect(x,y+offset,w,h-2),Color.Lerp(face,on?ink:active,down),edge);
             if(!flat||hover||on)Shade(new Rect(x+1,y+1+offset,w-2,1),on?ink:Color.Lerp(face,soft,.18f));
             if(on||hover)Shade(new Rect(x+2,y+5+offset,3,h-12),on?panel:gold);
-            Text(x+2,y+offset-1,w-4,h,label,on?shadow:flat&&!hover?soft:ink,
+            Text(x+2,y+offset-1,w-4,h,label,muted?RGB(0xd3d6d1):on?shadow:flat&&!hover?soft:ink,
                 fs==13&&h>=26&&label.Length*13<w-3?14:fs,on||hover,true);
             return false;
         }

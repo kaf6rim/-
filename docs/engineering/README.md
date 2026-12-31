@@ -1,5 +1,7 @@
 # 恢复、验证和本地发行
 
+当前任务式指挥的真窗口、三方回归和 Windows 交付按[复测说明](MISSIONS.md)。
+
 分域开发先看[工作树与测试](PARALLEL.md)。本机保留原远端，以下仅在独立副本移除本地克隆来源。
 
 新工作区需要 Git、Python 3.10+、PowerShell 7、Unity 6000.7.1f1（d6f3d73be958）以及 Windows x64 Mono 支持。图工具使用该 Unity 自带 .NET SDK 与 Roslyn。Unity 包版本由 [manifest](../../UnityStrategy/Packages/manifest.json) 和 [lock](../../UnityStrategy/Packages/packages-lock.json) 确定，首次恢复需要可访问的 Unity 包源或已有包缓存。不要提交缓存或许可凭据。

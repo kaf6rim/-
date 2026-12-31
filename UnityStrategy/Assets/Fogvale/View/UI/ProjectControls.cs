@@ -27,6 +27,21 @@ namespace Fogvale
             request.Crew=session.Troops.SelectedCount==0?1:session.Troops.SelectedCount;
         }
         internal readonly ProjectRequest request=new ProjectRequest{Kind=ProjectKind.Bridge,Crew=1};
+        // Keep the submitted controls, never reuse an accepted plan as a fresh quote.
+        readonly Dictionary<Project,ProjectRequest> submitted=new Dictionary<Project,ProjectRequest>();
+        internal void Revise(Project p){
+            current=p;
+            if(!submitted.TryGetValue(p,out var source)){
+                request.Width=p.Plan.Width;request.Crew=p.Crew;request.Material=p.Plan.Material;
+                request.Grade=p.Plan.Grade;request.Thickness=p.Plan.Thickness;return;
+            }
+            request.Width=source.Width;request.Depth=source.Depth;request.Thickness=source.Thickness;
+            request.Material=source.Material;request.Grade=source.Grade;request.Crew=source.Crew;
+            if(session.Game.Visible(session.Game.Active,source.Start.X,source.Start.Z)&&
+                session.Game.Visible(session.Game.Active,source.End.X,source.End.Z)){
+                Choose(source.Start);Choose(source.End);
+            }
+        }
         internal ProjectPlan preview {get;private set;}
         internal Action<string,bool> report;
         internal Project current;
@@ -36,7 +51,7 @@ namespace Fogvale
         internal MeshFilter additions,removals;
         readonly SurfaceMesh previewMesh=new SurfaceMesh();
         internal string message {get;private set;}="";
-        internal static readonly string[] KindNames={"","开挖","填筑","坡道","桥梁","隧道"};
+        internal static readonly string[] KindNames={"","挖掘","填筑","坡道","桥梁","隧道","道路"};
         internal static readonly string[] StockNames={"木材","石材","金属"};
         internal static readonly string[] StrengthNames={"轻型","标准","加固"};
         internal static readonly string[] States={"待到岗","施工中","待撤离","已停工","已完成","已取消","已失败"};
@@ -45,6 +60,7 @@ namespace Fogvale
         static readonly Rect ControlBox=new Rect(18,104,350,492);
         internal void InitWorks()
         {
+            submitted.Clear();
             SelectCrew();
             projects=options.range; current=null;
             MeshFilter NewPreview(string label,Color color){
@@ -95,8 +111,10 @@ namespace Fogvale
                     int x0=Math.Min(request.Start.X,request.End.X),x1=Math.Max(request.Start.X,request.End.X);
                     int z0=Math.Min(request.Start.Z,request.End.Z),z1=Math.Max(request.Start.Z,request.End.Z);
                     var sites=new List<Site>();
-                    for(int z=z0;z<=z1;z++) for(int x=x0;x<=x1;x++)
+                    for(int z=z0;z<=z1;z++) for(int x=x0;x<=x1;x++){
+                        if(options.rules&&!session.Game.Visible(session.Game.Active,x,z))throw new ArgumentException("施工范围需要当前视野");
                         sites.Add(new Site(x,z,session.World.GroundAt(x,z,request.Start.Y)));
+                    }
                     request.Area=sites;
                 }
                 preview=session.Works.Preview(request);
@@ -116,6 +134,10 @@ namespace Fogvale
             }
             try{
                 current=session.Works.Create(request,preview);
+                if(options.fieldBuild)submitted[current]=new ProjectRequest{
+                    Kind=request.Kind,Start=request.Start,End=request.End,Width=request.Width,Thickness=request.Thickness,
+                    Depth=request.Depth,Crew=request.Crew,Grade=request.Grade,Material=request.Material
+                };
                 report?.Invoke($"工单 #{current.Id} 已登记   /   等待到岗",false);
                 ResetSelection();
             }catch(ArgumentException e){message=e.Message;report?.Invoke(message+"  /  重选施工区",true);}
@@ -148,7 +170,7 @@ namespace Fogvale
                 if(started||chosen) ResetSelection(); else projects=false;
                 return;
             }
-            for(int i=0;i<5;i++) if(k[(Key)((int)Key.Digit1+i)].wasPressedThisFrame) SelectKind((ProjectKind)(i+1));
+            for(int i=0;i<(options.fieldBuild?6:5);i++) if(k[(Key)((int)Key.Digit1+i)].wasPressedThisFrame) SelectKind((ProjectKind)(i+1));
             if(!options.rules&&k.vKey.wasPressedThisFrame) RangeExample();
             if(k.enterKey.wasPressedThisFrame) Commit();
             if(k.xKey.wasPressedThisFrame) CancelJob();
@@ -248,7 +270,7 @@ namespace Fogvale
             var r=WorkBounds(w);
             canvas.Casing(r,HudCanvas.gold);
             float x=r.x+12,y=r.y+8;
-            canvas.Text(x,y,150,24,"工程任务  /  1–5",HudCanvas.ink,14,true);
+            canvas.Text(x,y,150,24,"工程任务  /  1–6",HudCanvas.ink,14,true);
             if(canvas.ButtonAt(x+194,y,67,24,"关闭 P",false,true)){LeaveMode();return;}
             y+=31;
             string what=started?"指定终点":chosen?"已选区域":AreaMode?"点选或框选":"选择起点";
@@ -269,7 +291,7 @@ namespace Fogvale
             y+=32;
             if(before!=(request.Depth,request.Width,request.Thickness,request.Crew,request.Material,request.Grade))Replan();
             if(chosen){
-                if(preview!=null)canvas.Text(x,y,262,23,$"{preview.Actions.Count} 道操作   {preview.Cost} 矿石   净工时 {preview.Work/Math.Max(1,session.Troops.EstimatedRate(preview,request.Crew)):0.#} 秒",HudCanvas.ink);
+                if(preview!=null)canvas.Text(x,y,262,23,$"{preview.Actions.Count}{(AreaMode?" 立方米":" 道操作")}   {preview.Cost} 矿石   净工时 {preview.Work/Math.Max(1,session.Troops.EstimatedRate(preview,request.Crew)):0.#} 秒",HudCanvas.ink);
                 else canvas.Text(x,y,262,23,message,HudCanvas.gold);
                 y+=26;
                 if(canvas.ButtonAt(x,y,94,28,"清空")){ResetSelection();return;}

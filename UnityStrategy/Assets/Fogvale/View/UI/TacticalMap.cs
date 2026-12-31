@@ -21,6 +21,8 @@ namespace Fogvale
         // Every terrain texel represents an actual world column. The small and
         // enlarged map share the texture, marker projection and inverse picking.
         internal bool TacticalMapExpanded;
+        internal Func<Place,bool> taskAt;
+        internal bool taskShortcuts;
         Texture2D chart,referenceChart,chartClouds,dot,triangle,diamond;
         bool leftCaptured,panning,rightCaptured,moveCandidate;
         Vector2 moveStart;
@@ -231,11 +233,13 @@ namespace Fogvale
                 session.Rig.Frame(at.x,at.y,session.Rig.Span,session.Rig.Heading);
             }
             if(moveCandidate&&(!inside||(moveStart-m.position.ReadValue()).sqrMagnitude>36))moveCandidate=false;
-            if(moveCandidate&&right.wasReleasedThisFrame&&canvas.comparison==0&&session.Game.Result==0&&unitOrders.selection.Count>0){
+            if(moveCandidate&&right.wasReleasedThisFrame&&canvas.comparison==0&&session.Game.Result==0&&(taskShortcuts||unitOrders.selection.Count>0)){
                 Vector2 at=ChartPosition(map);
                 int i=Mathf.FloorToInt(at.x+.5f),j=Mathf.FloorToInt(at.y+.5f);
-                squads.SquadMove(new Place(i,session.View.ObservedMap.Top(i,j),j));
-                if(expanded){
+                var goal=new Place(i,session.View.ObservedMap.Top(i,j),j);
+                if(taskShortcuts)taskAt?.Invoke(goal);
+                else squads.SquadMove(goal);
+                if(expanded&&!taskShortcuts){
                     mapReceipt=unitOrders.feedback;
                     mapReceiptUntil=Time.unscaledTime+2;
                 }
@@ -351,7 +355,7 @@ namespace Fogvale
                 Vector2 pos=hover?ChartPosition(map):new Vector2(focus.x,focus.z);
                 int x=Mathf.FloorToInt(pos.x+.5f),z=Mathf.FloorToInt(pos.y+.5f);
                 canvas.Text(title.x+151,title.y,89,title.height,$"主格 {session.World.Size/8f:0.#} m",HudCanvas.soft);
-                string guide=canvas.comparison==0?"左键定位　右键调兵 / 选点时取消":canvas.comparison==1?"B  全部已探明":"C  全部未探明";
+                string guide=canvas.comparison==0?(taskShortcuts?"左键定位　右键派兵":"左键定位　右键调兵 / 选点时取消"):canvas.comparison==1?"B  全部已探明":"C  全部未探明";
                 bool receipt=canvas.comparison==0&&Time.unscaledTime<mapReceiptUntil;
                 canvas.Text(title.x+242,title.y,Mathf.Max(0,title.width-501),title.height,receipt?mapReceipt:guide,receipt?HudCanvas.gold:HudCanvas.soft,13,receipt);
                 canvas.FrameBox(new Rect(title.xMax-255,title.y+4,174,title.height-8),HudCanvas.tile,HudCanvas.line);

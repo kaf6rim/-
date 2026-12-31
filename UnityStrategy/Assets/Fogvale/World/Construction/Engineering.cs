@@ -114,7 +114,7 @@ namespace Fogvale
         public static ProjectPlan Plan(VoxelWorld w,ProjectRequest r,bool battle=false)
         {
             var kind=r.Kind;
-            if(kind<ProjectKind.Dig||kind>ProjectKind.Tunnel) throw new ArgumentException("未知工程");
+            if(kind<ProjectKind.Dig||kind>ProjectKind.Road) throw new ArgumentException("未知工程");
             double factor=TrialRules.Strength(r.Grade);
             var m=battle?TrialRules.Material(r.Material):Legacy(r.Material);
             bool deck=kind==ProjectKind.Ramp;
@@ -202,6 +202,22 @@ namespace Fogvale
                 for(int i=0;i<=length;i++) for(int j=0;j<r.Width;j++){
                     Site p=Point(i,j); int x=p.X,z=p.Z;
                     if(!w.Inside(x,z)) throw new ArgumentException("工程宽度超出地图");
+                    if(kind==ProjectKind.Road){
+                        // Resurface the existing supporting cell, never manufacture a
+                        // crossing, flatten a cliff or confer a movement bonus.
+                        int row=(int)Floor(w.Top(x,z)-.001);
+                        var surface=w.Get(x,row,z);
+                        if(surface.Kind==ProjectKind.Road)continue;
+                        if(w.WaterTop(x,z)!=Column.Dry||!surface.Natural||surface.Shape!=Shape.Cube)
+                            throw new ArgumentException("道路只可铺在干燥天然地表，水面请用桥梁");
+                        if(i>0){
+                            var prev=Point(i-1,j);
+                            if(Abs(w.Top(prev.X,prev.Z)-w.Top(x,z))>1)
+                                throw new ArgumentException("落差过大，请先修坡道");
+                        }
+                        Push(x,row,z,new Piece(Block.Path,false,kind,r.Grade,hp));
+                        continue;
+                    }
                     double center=from+delta*i/length,half=delta/length/2;
                     double lo=center-half*dir,hi=center+half*dir;
                     if(edges!=null){

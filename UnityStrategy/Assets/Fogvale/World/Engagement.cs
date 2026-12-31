@@ -185,7 +185,10 @@ namespace Fogvale
                 if(Teams[i].Level(Facility.Command)==0)Eliminate(i);
                 else {alive++;last=i;}
             }
-            if(alive<=1)Result=alive==0?-1:last+1;
+            if(alive<=1){
+                Result=alive==0?-1:last+1;
+                army.Missions?.EndMatch();
+            }
             if(Journal!=null)Journal.Resolving=false;
         }
 #if BALANCE

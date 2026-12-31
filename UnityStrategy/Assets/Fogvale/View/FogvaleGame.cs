@@ -89,7 +89,7 @@ namespace Fogvale
             }catch(Exception e){
                 Debug.LogException(e); terrainTools.notice=e.Message;
                 if(options.capture!=null||options.tour!=null||LaunchOptions.Arg("-fvStrategyTest",null)!=null||
-                   LaunchOptions.Arg("-fvCommandCheck",null)!=null) Application.Quit(2);
+                   LaunchOptions.Arg("-fvCommandCheck",null)!=null||LaunchOptions.Arg("-fvMissionCheck",null)!=null) Application.Quit(2);
             }
         }
         // Dry, nonmusical switch noise. No clips, listener or emitter persist across scenes.
@@ -122,6 +122,11 @@ namespace Fogvale
             var gen=session.CreateWorld();
             unitOrders.Reset();
             session.Deploy(unitOrders.selection,unitProbe?.CrowdCapture==true?unitProbe.PrepareCrowd:null);
+            if(options.fieldBuild&&session.Troops.Missions!=null)
+                session.Troops.Missions.AutoDefend=LaunchOptions.Arg("-fvCommandCheck",null)==null&&
+                    LaunchOptions.Arg("-fvBalanceProfile",null)==null&&LaunchOptions.Arg("-fvStrategyTest",null)==null&&
+                    LaunchOptions.Arg("-fvFieldCheck",null)==null&&LaunchOptions.Arg("-fvRulesWindow",null)==null;
+            if(options.fieldBuild&&LaunchOptions.Arg("-fvMissionCheck",null)!=null)CommandProbe.PrepareMission(session.Troops);
             worksUI.InitWorks(); lighting.FieldMaps();
             if(!options.garden&&!options.range){
                 session.Rig.StrategyMode(lighting.playPipeline);session.View.RigView=session.Rig;session.bodies.RigView=session.Rig;input.InitFront();
@@ -166,7 +171,13 @@ namespace Fogvale
             if(session.World==null){HudCanvas.Panel(18,18,680,55); GUI.Label(new Rect(36,26,650,34),terrainTools.notice,canvas.hud); return;}
             if(options.garden){gardenLab.GardenOverlay();return;}
             if(gallery.catalogue){gallery.GalleryHud();return;}
-            if(session.Rig.Strategy){overlay.FrontOverlay();return;}
+            if(session.Rig.Strategy){
+                if(!canvas.profileHud){overlay.FrontOverlay();return;}
+                long start=System.Diagnostics.Stopwatch.GetTimestamp();
+                overlay.FrontOverlay();
+                canvas.hudTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-start;
+                return;
+            }
             commands.ClassicOverlay();
         }
         void OnDestroy(){
@@ -196,7 +207,13 @@ namespace Fogvale
             var experiment=LaunchOptions.Arg("-fvStrategyTest",null);
             string art=LaunchOptions.Arg("-fvArtProof",null);
             string command=LaunchOptions.Arg("-fvCommandCheck",null);
-            if(command!=null){
+            string mission=LaunchOptions.Arg("-fvMissionCheck",null);
+            if(mission!=null){
+                windowTest=mission;
+                StartCoroutine(new CommandProbe(canvas,session,unitOrders,worksUI,squads,miniMap,input)
+                    .Run(mission,"missions"));
+            }
+            else if(command!=null){
                 windowTest=command;
                 StartCoroutine(new CommandProbe(canvas,session,unitOrders,worksUI,squads,miniMap,input)
                     .Run(command,LaunchOptions.Arg("-fvRevision","final")));

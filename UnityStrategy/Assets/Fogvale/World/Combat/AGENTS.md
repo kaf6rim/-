@@ -1,5 +1,7 @@
 # 战斗结算 · World/Combat
 
+有任务的部队由调度器决定接近位置，开火前仍由火控检查视野、距离和射界。空点打击限定已核验的高爆任务，更新时跑 mission-fire 以及 rig 和 strike。
+
 本层由 combat 负责，子目录另有指南时按子目录执行。先读根目录 AGENTS.md 与 docs/architecture/DOMAINS.md 的对应契约。
 
 只通过 ICombatField 请求后续处理。全吸收不得触发停工。

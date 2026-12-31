@@ -356,7 +356,15 @@ class Match(fvr.Match):
                 check(not any(obj["side"] == side and obj["hp"] > 0 for tag in "UP"
                               for obj in self.rows[tag].values()), "surviving asset after elimination")
             elif kind == "shot":
-                source, target = self.entity(f["source"]), self.entity(f["target"])
+                source = self.entity(f["source"])
+                if f["target"] == 0:
+                    check(f["weapon"] == "HE" and f.get("mission", 0) > 0
+                          and f.get("aim") == f["to"] and source["side"] == side
+                          and f["source"] > 0, "invalid mission shot")
+                    if ev["phase"] == "step":
+                        check(f["from"][::2] == source["at"][::2], "mission origin mismatch")
+                    continue
+                target = self.entity(f["target"])
                 check(source["side"] == side != target["side"], "invalid shot side")
                 if ev["phase"] == "step":
                     check(f["from"][::2] == source["at"][::2] and f["to"][::2] == target["at"][::2],

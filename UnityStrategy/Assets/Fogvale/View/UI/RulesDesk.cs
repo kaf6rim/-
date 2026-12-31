@@ -31,8 +31,13 @@ namespace Fogvale
             this.squads=squads;
             this.miniMap=miniMap;
             this.overlay=overlay;
+            overlay.contextHit=ContextHit;
+            miniMap.taskAt=MapShortcut;
             overlay.productionArea=ProductionArea;
-            overlay.acknowledge=()=>{if(interrupted!=null)acknowledged.Add(interrupted);};
+            overlay.acknowledge=()=>{
+                if(interrupted!=null)acknowledged.Add(interrupted);
+                else if(TaskMode&&faulted!=null)OpenBook(faulted);
+            };
             worksUI.report=(text,error)=>{lastContact=null;Report(text,error);};
             squads.report=(text,error)=>{lastContact=null;Report(text,error);};
         }
@@ -44,11 +49,18 @@ namespace Fogvale
         Grade strength=Grade.Normal;
 
         internal void HomeSide(){
-            if(reportSession!=session.Game){reportSession=session.Game;acknowledged.Clear();strength=Grade.Normal;}
+            if(reportSession!=session.Game){reportSession=session.Game;acknowledged.Clear();reviewed.Clear();strength=Grade.Normal;}
             interrupted=null;canvas.readButton=default;recheckDraft=false;
             ClearAction();fullRoster=false;canvas.faultBottom=0;unitOrders.selection.Clear();
             inspect=session.Game.Current.Get(Facility.Command);worksUI.current=null;worksUI.CycleJob();worksUI.SelectCrew();
             var site=session.World.Camps.Sites[session.Game.Active];squads.compact=false;
+            if(TaskMode){
+                marker=default;strength=Grade.Normal;canvas.hidden=false;CloseDesk();
+                worksUI.request.Area=null;worksUI.request.Start=worksUI.request.End=default;
+                worksUI.request.Kind=ProjectKind.Bridge;worksUI.request.Width=4;
+                worksUI.request.Thickness=2;worksUI.request.Depth=1;
+                worksUI.request.Material=Stock.Wood;worksUI.request.Grade=Grade.Normal;
+            }
             session.Rig.Observations=session.View;
             if(options.fieldBuild)session.Rig.FrameHome(site.X,site.Z);else session.Rig.Frame(site.X,site.Z,38,.22f);
             overlay.DrawTerrainMap();unitOrders.feedback=session.commander==null?"选择设施升级   ·   兵工厂训练   ·   F2 切换指挥方":"蓝方指挥   ·   兵工厂训练   ·   空格暂停下令";
@@ -89,7 +101,7 @@ namespace Fogvale
         Engagement reportSession;
         Project interrupted;
         void AlertStrip(float w){
-            interrupted=null;canvas.readButton=default;
+            interrupted=null;faulted=null;canvas.readButton=default;
             // Derive each blocking issue from its owner every repaint. Normal receipts
             // cannot acknowledge it, and the previous side's jobs are never cached.
             float x=w*.5f-260,y=132;
@@ -104,7 +116,7 @@ namespace Fogvale
             if(!string.IsNullOrEmpty(canvas.recordFault))Line(canvas.recordFault);
             var f=session.Game.Current;
             if(f.Queue.Count>0&&(f.Level(Facility.Arsenal)==0||f.Population<session.Game.Used(session.Game.Active)))
-                Line("训练暂停    /    检查兵工厂及人口上限，B 查看基地");
+                Line("训练暂停    /    检查兵工厂及人口上限");
             int stopped=0,unread=0;
             foreach(var j in session.Works.Jobs){
                 if(j.Side!=session.Game.Active)continue;
@@ -129,6 +141,23 @@ namespace Fogvale
                 canvas.Text(x+14,y,415,31,$"工单 #{interrupted.Id}   {interrupted.Reason}   /   重新派工   ({unread})",HudCanvas.ink,14,true);
                 canvas.ButtonAt(hit.x,hit.y,hit.width,hit.height,"已读");
                 canvas.readButton=hit;y+=33;row++;
+            }
+            if(TaskMode&&interrupted==null){
+                int n=0;
+                foreach(var item in Tasks){
+                    if(item.Kind==MissionKind.Engineering&&item.Work.IsTerrain)continue;
+                    bool failure=item.State==MissionState.Interrupted||item.State==MissionState.Failed;
+                    if(failure?!reviewed.Contains(item.Id):!item.Terminal&&!string.IsNullOrEmpty(item.Reason)){
+                        n++;faulted??=item;
+                    }
+                }
+                if(faulted!=null){
+                    var rect=new Rect(x+435,y+2,79,28);
+                    canvas.FrameBox(new Rect(x,y,520,31),HudCanvas.panel,HudCanvas.hot);
+                    canvas.Text(x+14,y,407,31,$"异常 {n}   /   #{faulted.Id}  {Label(faulted)}   {faulted.Reason}",HudCanvas.ink,14,true);
+                    canvas.ButtonAt(rect.x,rect.y,rect.width,rect.height,"查看");
+                    canvas.readButton=rect;y+=33;row++;
+                }
             }
             canvas.faultBottom=row==0?0:y;
         }
@@ -229,6 +258,7 @@ namespace Fogvale
             canvas.opacity=1;GUI.contentColor=prior;
         }
         internal void RulesInput(Keyboard k,Mouse m,float dt){
+            if(TaskMode){ReadDesk(k,m,dt);return;}
             unitOrders.selection.RemoveWhere(u=>!u.Ready||u.Side!=session.Game.Active);
             if(lastContact.HasValue&&(!Observed(lastContact.Value)||Time.unscaledTime>=showUntil)){
                 if(Time.unscaledTime<showUntil)Report("目标已脱离观察    /    需重新确认");
@@ -355,6 +385,7 @@ namespace Fogvale
             }
         }
         internal void RulesPanel(float w,float h){
+            if(!canvas.clicking)canvas.BeginControls();
             if(canvas.comparison!=0){
                 canvas.FrameBox(new Rect(16,16,296,45),HudCanvas.panel,HudCanvas.line);
                 canvas.Text(30,18,270,40,canvas.comparison==1?"B　全部已探明    ·    F5 切换":"C　全部未探明    ·    F5 切换",HudCanvas.ink,16,true);
@@ -365,7 +396,8 @@ namespace Fogvale
             var f=session.Game.Current;int side=session.Game.Active;
             var one=FirstFriendly();
             if(!canvas.clicking){
-                squads.FieldOrdersHud(w,h);
+                int routeMission=TaskMode&&desk==Desk.Book&&tracked?.Terminal==false?tracked.Id:0;
+                if(routeMission==0)squads.FieldOrdersHud(w,h);
                 void Tag(Place p,float up,float ratio,string text,bool ally,int owner){
                     var v=session.mapCamera.WorldToScreenPoint(new Vector3((float)p.X,(float)p.Y+up,(float)p.Z));
                     if(v.z<0)return;
@@ -389,16 +421,23 @@ namespace Fogvale
                     bool ally=p.Side==side;
                     if(ally?!p.Established&&p.Hp==0:!session.Game.Visible(side,p.At.I,p.At.J)||p.Hp==0)continue;
                     Tag(p.At,p.Hp==0?1:p.Kind==Facility.MachineGun?2.4f:5.6f,p.Hp/(float)p.MaxHp,
-                        session.Rig.Span>58&&p.Kind!=Facility.Command?"":p.Spec.Name+(p.Hp==0?" · 遗址":p.Building?" · 在建":"  "+p.Level),ally,p.Side);
+                        (session.Rig.Span>58||routeMission!=0&&ally)&&p.Kind!=Facility.Command?"":p.Spec.Name+(p.Hp==0?" · 遗址":p.Building?" · 在建":"  "+p.Level),ally,p.Side);
                 }
                 foreach(var u in session.Troops.Units)if(session.Game.See(u))Tag(u.Position,(float)u.Spec.Height+.65f,u.Hp/(float)u.Type.Health,
                     unitOrders.selection.Contains(u)&&unitOrders.selection.Count==1?u.Spec.Name:"",u.Side==side,u.Side);
+                if(routeMission!=0)squads.FieldOrdersHud(w,h,routeMission);
             }
-            StatusRail(w);
+            if(TaskMode){
+                if(!canvas.clicking)DrawOverlay();
+                Briefing(w,h);
+            }else StatusRail(w);
             if(session.Game.Result!=0){
                 canvas.FrameBox(new Rect(w*.5f-210,h*.5f-52,420,104),HudCanvas.panel,HudCanvas.gold);
                 canvas.Text(w*.5f-210,h*.5f-44,420,54,session.Game.Result<0?"各方基地失守":session.Game.Result==1?"蓝方胜利":"电脑 "+(session.Game.Result-1)+" 胜利",HudCanvas.gold,25,true,true);
                 canvas.Text(w*.5f-210,h*.5f+7,420,30,"指挥基地归零    ·    选择生成战区开始新局",HudCanvas.ink,14,false,true);return;
+            }
+            if(TaskMode){
+                DrawDesk(w,h);ContactReadout(w);return;
             }
             ContactReadout(w);
             CommandBank(w,h,one);

@@ -103,6 +103,8 @@ Fogvale.Combat	public Fogvale.FireControl.FireControl(Fogvale.ICombatField field
 Fogvale.Combat	public Fogvale.Place Fogvale.Round.From
 Fogvale.Combat	public Fogvale.Place Fogvale.Round.To
 Fogvale.Combat	public Fogvale.Round.Round()
+Fogvale.Combat	public bool Fogvale.FireControl.CanFire(Fogvale.Unit u, Fogvale.Contact t)
+Fogvale.Combat	public bool Fogvale.FireControl.Drop(Fogvale.Unit u, Fogvale.Place point)
 Fogvale.Combat	public bool Fogvale.FireControl.Seen(int side, Fogvale.Contact t)
 Fogvale.Combat	public bool Fogvale.Round.Air
 Fogvale.Combat	public double Fogvale.Round.Damage
@@ -221,6 +223,7 @@ Fogvale.Construction	public double Fogvale.Workforce.EstimatedRate(Fogvale.Proje
 Fogvale.Construction	public enum Fogvale.ProjectState : int
 Fogvale.Construction	public event System.Action Fogvale.Construction.TickBegan
 Fogvale.Construction	public event System.Action Fogvale.Construction.TickEnded
+Fogvale.Construction	public event System.Action Fogvale.Construction.WorkChanged
 Fogvale.Construction	public event System.Action<Fogvale.Project, Fogvale.Operation> Fogvale.Construction.Applied
 Fogvale.Construction	public event System.Action<double> Fogvale.Construction.BeforeWork
 Fogvale.Construction	public int Fogvale.Construction.Ore { get; }
@@ -358,6 +361,7 @@ Fogvale.Contracts	Fogvale.ProjectKind.Dig = 1
 Fogvale.Contracts	Fogvale.ProjectKind.Fill = 2
 Fogvale.Contracts	Fogvale.ProjectKind.None = 0
 Fogvale.Contracts	Fogvale.ProjectKind.Ramp = 3
+Fogvale.Contracts	Fogvale.ProjectKind.Road = 6
 Fogvale.Contracts	Fogvale.ProjectKind.Tunnel = 5
 Fogvale.Contracts	Fogvale.Shape.Cube = 0
 Fogvale.Contracts	Fogvale.Shape.Ramp = 2
@@ -579,8 +583,10 @@ Fogvale.Entities	public bool Fogvale.Post.Busy { get; }
 Fogvale.Entities	public bool Fogvale.Post.Established
 Fogvale.Entities	public bool Fogvale.Post.Filling { get; }
 Fogvale.Entities	public bool Fogvale.Post.Live { get; }
+Fogvale.Entities	public bool Fogvale.Post.WasCancelled { get; internal set; }
 Fogvale.Entities	public bool Fogvale.Unit.Arrived { get; }
 Fogvale.Entities	public bool Fogvale.Unit.Attacking { get; }
+Fogvale.Entities	public bool Fogvale.Unit.BombRun { get; internal set; }
 Fogvale.Entities	public bool Fogvale.Unit.Ready { get; }
 Fogvale.Entities	public bool Fogvale.Unit.Retreating
 Fogvale.Entities	public bool Fogvale.Unit.Screen { get; }
@@ -621,6 +627,7 @@ Fogvale.Entities	public int Fogvale.Post.MaxHp { get; }
 Fogvale.Entities	public int Fogvale.Unit.Ammo
 Fogvale.Entities	public int Fogvale.Unit.Hp { get; internal set; }
 Fogvale.Entities	public int Fogvale.Unit.Load { get; }
+Fogvale.Entities	public int Fogvale.Unit.MissionId { get; internal set; }
 Fogvale.Entities	public int Fogvale.Unit.Plans { get; internal set; }
 Fogvale.Entities	public int Fogvale.Unit.Side { get; internal set; }
 Fogvale.Entities	public long Fogvale.Unit.CommandId { get; internal set; }
@@ -1101,6 +1108,7 @@ Fogvale.Rules	Fogvale.Targets.Vehicles = 2
 Fogvale.Rules	public Fogvale.FacilitySpec.FacilitySpec(string name, int tier, int hp, int cost, int seconds, int limit, int half, int sight, Fogvale.Weapon gun = null)
 Fogvale.Rules	public Fogvale.Troop.Troop(Fogvale.UnitSpec s, int tier, Fogvale.Armor armor, int hp, int cost, double time, int pop, int sight, Fogvale.Weapon gun = null, int seats = 0, int load = 1, Fogvale.Weapon second = null)
 Fogvale.Rules	public Fogvale.UnitSpec.UnitSpec()
+Fogvale.Rules	public Fogvale.Weapon Fogvale.Troop.BombWeapon { get; }
 Fogvale.Rules	public Fogvale.Weapon.Weapon(Fogvale.Fire type, Fogvale.Targets targets, int damage, double delay, double range, double radius = 0)
 Fogvale.Rules	public bool Fogvale.UnitSpec.Air
 Fogvale.Rules	public bool Fogvale.UnitSpec.Crush
@@ -1421,6 +1429,20 @@ Fogvale.World	@ref Fogvale.Perception
 Fogvale.World	@ref Fogvale.Rules
 Fogvale.World	@ref Fogvale.Terrain
 Fogvale.World	Fogvale.Foundation Fogvale.IFactionOrders.PreviewBuild(Fogvale.OrderContext actor, Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.Post ruin = null)
+Fogvale.World	Fogvale.MissionKind.Assault = 2
+Fogvale.World	Fogvale.MissionKind.Bomb = 3
+Fogvale.World	Fogvale.MissionKind.Engineering = 4
+Fogvale.World	Fogvale.MissionKind.Guard = 0
+Fogvale.World	Fogvale.MissionKind.Patrol = 1
+Fogvale.World	Fogvale.MissionState.Cancelled = 8
+Fogvale.World	Fogvale.MissionState.Completed = 5
+Fogvale.World	Fogvale.MissionState.Configuring = 1
+Fogvale.World	Fogvale.MissionState.Created = 0
+Fogvale.World	Fogvale.MissionState.Failed = 6
+Fogvale.World	Fogvale.MissionState.Interrupted = 7
+Fogvale.World	Fogvale.MissionState.Running = 4
+Fogvale.World	Fogvale.MissionState.Validating = 2
+Fogvale.World	Fogvale.MissionState.Waiting = 3
 Fogvale.World	bool Fogvale.IFactionOrders.Attack(Fogvale.OrderContext actor, Fogvale.Unit unit, Fogvale.Contact target)
 Fogvale.World	bool Fogvale.IFactionOrders.Build(Fogvale.OrderContext actor, Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.Post ruin = null)
 Fogvale.World	bool Fogvale.IFactionOrders.Cancel(Fogvale.OrderContext actor, Fogvale.Post site)
@@ -1447,10 +1469,20 @@ Fogvale.World	public Fogvale.Foundation Fogvale.Engagement.PreviewBuild(Fogvale.
 Fogvale.World	public Fogvale.FriendlySite Fogvale.FactionView.FindSite(System.Predicate<Fogvale.FriendlySite> match)
 Fogvale.World	public Fogvale.FriendlySite Fogvale.FactionView.Get(Fogvale.Facility kind)
 Fogvale.World	public Fogvale.Landscape Fogvale.Army.Scene { get; private set; }
+Fogvale.World	public Fogvale.Mission Fogvale.MissionDirector.Submit(int side, Fogvale.MissionRequest request, out string message, int replacing = 0)
+Fogvale.World	public Fogvale.MissionDirector Fogvale.Army.Missions { get; private set; }
+Fogvale.World	public Fogvale.MissionKind Fogvale.Mission.Kind { get; }
+Fogvale.World	public Fogvale.MissionKind Fogvale.MissionRequest.Kind
+Fogvale.World	public Fogvale.MissionRequest Fogvale.Mission.Request { get; }
+Fogvale.World	public Fogvale.MissionRequest Fogvale.MissionRequest.Copy()
+Fogvale.World	public Fogvale.MissionRequest.MissionRequest()
+Fogvale.World	public Fogvale.MissionState Fogvale.Mission.State { get; internal set; }
 Fogvale.World	public Fogvale.ObservedContact.ObservedContact()
 Fogvale.World	public Fogvale.Place Fogvale.Army.Base { get; private set; }
 Fogvale.World	public Fogvale.Place Fogvale.FriendlySite.At { get; }
 Fogvale.World	public Fogvale.Place Fogvale.FriendlyUnit.Position { get; }
+Fogvale.World	public Fogvale.Place Fogvale.MissionRequest.A
+Fogvale.World	public Fogvale.Place Fogvale.MissionRequest.B
 Fogvale.World	public Fogvale.Project Fogvale.FactionOrders.Create(Fogvale.ProjectRequest request, Fogvale.ProjectPlan plan)
 Fogvale.World	public Fogvale.ProjectPlan Fogvale.FactionOrders.Preview(Fogvale.ProjectRequest request)
 Fogvale.World	public Fogvale.Recon Fogvale.Engagement.Sight { get; }
@@ -1462,12 +1494,18 @@ Fogvale.World	public Fogvale.Unit Fogvale.Army.Spawn(Fogvale.UnitSpec s, Fogvale
 Fogvale.World	public Fogvale.VoxelWorld Fogvale.Army.World { get; }
 Fogvale.World	public Fogvale.Weapon Fogvale.FriendlyUnit.Gun { get; }
 Fogvale.World	public Fogvale.WorkId Fogvale.FriendlyUnit.Job { get; }
+Fogvale.World	public Fogvale.WorkId Fogvale.Mission.Work { get; internal set; }
+Fogvale.World	public System.Collections.Generic.Dictionary<Fogvale.Troop, int> Fogvale.MissionRequest.Counts
 Fogvale.World	public System.Collections.Generic.IReadOnlyList<(Fogvale.Place at, Fogvale.Facility kind)> Fogvale.FactionView.Known { get; }
 Fogvale.World	public System.Collections.Generic.IReadOnlyList<Fogvale.FriendlySite> Fogvale.FactionView.Sites { get; }
 Fogvale.World	public System.Collections.Generic.IReadOnlyList<Fogvale.FriendlyUnit> Fogvale.FactionView.Units { get; }
+Fogvale.World	public System.Collections.Generic.IReadOnlyList<Fogvale.Mission> Fogvale.MissionDirector.For(int side)
 Fogvale.World	public System.Collections.Generic.IReadOnlyList<Fogvale.ObservedContact> Fogvale.FactionView.Contacts { get; }
 Fogvale.World	public System.Collections.Generic.IReadOnlyList<Fogvale.Place> Fogvale.FactionView.Mines { get; }
 Fogvale.World	public System.Collections.Generic.IReadOnlyList<Fogvale.Round> Fogvale.Engagement.Rounds { get; }
+Fogvale.World	public System.Collections.Generic.IReadOnlyList<int> Fogvale.Mission.Units { get; }
+Fogvale.World	public System.Collections.Generic.List<Fogvale.Facility> Fogvale.MissionRequest.Priorities
+Fogvale.World	public System.Collections.Generic.List<int> Fogvale.MissionRequest.UnitIds
 Fogvale.World	public bool Fogvale.Army.Move(Fogvale.Unit u, Fogvale.Place target)
 Fogvale.World	public bool Fogvale.Army.Protected(int x, int z)
 Fogvale.World	public bool Fogvale.Army.Reachable(Fogvale.ProjectPlan plan)
@@ -1521,6 +1559,10 @@ Fogvale.World	public bool Fogvale.FriendlyUnit.Arrived { get; }
 Fogvale.World	public bool Fogvale.FriendlyUnit.Ready { get; }
 Fogvale.World	public bool Fogvale.FriendlyUnit.Retreating { get; }
 Fogvale.World	public bool Fogvale.FriendlyUnit.Sheltered { get; }
+Fogvale.World	public bool Fogvale.Mission.Terminal { get; }
+Fogvale.World	public bool Fogvale.MissionDirector.AutoDefend { get; set; }
+Fogvale.World	public bool Fogvale.MissionDirector.Cancel(int side, int id, out string message)
+Fogvale.World	public bool Fogvale.MissionRequest.Concentrated
 Fogvale.World	public bool Fogvale.SiteOffer.CanAssign(int unitId)
 Fogvale.World	public byte Fogvale.FactionView.At(int x, int z)
 Fogvale.World	public double Fogvale.Army.EstimatedRate(Fogvale.ProjectPlan plan, int count)
@@ -1533,6 +1575,9 @@ Fogvale.World	public double Fogvale.FriendlySite.Remaining { get; }
 Fogvale.World	public double Fogvale.FriendlyUnit.Radius { get; }
 Fogvale.World	public double Fogvale.FriendlyUnit.Rate { get; }
 Fogvale.World	public double Fogvale.FriendlyUnit.Speed { get; }
+Fogvale.World	public double Fogvale.Mission.Created { get; internal set; }
+Fogvale.World	public enum Fogvale.MissionKind : int
+Fogvale.World	public enum Fogvale.MissionState : int
 Fogvale.World	public event System.Action<Fogvale.Feedback> Fogvale.Army.Signal
 Fogvale.World	public float Fogvale.FactionView.Surface(int x, int z)
 Fogvale.World	public int Fogvale.Army.Available(Fogvale.ProjectPlan plan)
@@ -1564,6 +1609,14 @@ Fogvale.World	public int Fogvale.FriendlyUnit.Health { get; }
 Fogvale.World	public int Fogvale.FriendlyUnit.Hp { get; }
 Fogvale.World	public int Fogvale.FriendlyUnit.Id { get; }
 Fogvale.World	public int Fogvale.FriendlyUnit.Pop { get; }
+Fogvale.World	public int Fogvale.Mission.Id { get; internal set; }
+Fogvale.World	public int Fogvale.Mission.Side { get; internal set; }
+Fogvale.World	public int Fogvale.Mission.SpentAmmo { get; internal set; }
+Fogvale.World	public int Fogvale.MissionDirector.Assigned(int side, Fogvale.Troop type)
+Fogvale.World	public int Fogvale.MissionDirector.Available(int side, Fogvale.Troop type, int replacing = 0)
+Fogvale.World	public int Fogvale.MissionRequest.Ammo
+Fogvale.World	public int Fogvale.MissionRequest.Intensity
+Fogvale.World	public int Fogvale.MissionRequest.TargetPost
 Fogvale.World	public int Fogvale.SiteOffer.Cost { get; }
 Fogvale.World	public interface Fogvale.IFactionOrders
 Fogvale.World	public interface Fogvale.IMovementOrders
@@ -1591,6 +1644,11 @@ Fogvale.World	public sealed class Fogvale.FactionOrders
 Fogvale.World	public sealed class Fogvale.FactionView
 Fogvale.World	public sealed class Fogvale.FriendlySite
 Fogvale.World	public sealed class Fogvale.FriendlyUnit
+Fogvale.World	public sealed class Fogvale.Mission
+Fogvale.World	public sealed class Fogvale.MissionDirector
+Fogvale.World	public sealed class Fogvale.MissionRequest
+Fogvale.World	public static Fogvale.Place Fogvale.MissionDirector.BombPoint(Fogvale.MissionRequest request, int index)
+Fogvale.World	public static bool Fogvale.MissionDirector.IsScout(Fogvale.Troop type)
 Fogvale.World	public static class Fogvale.MapOrders
 Fogvale.World	public static double Fogvale.Engagement.Net(Fogvale.Fire type, double raw, Fogvale.Contact t)
 Fogvale.World	public static int Fogvale.MapOrders.Paint(this Fogvale.Army owner, int cx, int cy, int cz, bool add, int radius, Fogvale.Block brush)
@@ -1598,6 +1656,9 @@ Fogvale.World	public string Fogvale.Engagement.Message { get; private set; }
 Fogvale.World	public string Fogvale.FactionOrders.Message { get; }
 Fogvale.World	public string Fogvale.FriendlyUnit.Key { get; }
 Fogvale.World	public string Fogvale.FriendlyUnit.Reason { get; }
+Fogvale.World	public string Fogvale.Mission.Reason { get; internal set; }
+Fogvale.World	public string Fogvale.Mission.Result { get; internal set; }
+Fogvale.World	public string Fogvale.Mission.Status { get; internal set; }
 Fogvale.World	public string Fogvale.SiteOffer.Error { get; }
 Fogvale.World	public void Fogvale.Army.Deploy(bool range = false, bool garden = false)
 Fogvale.World	public void Fogvale.Army.DeployRules()

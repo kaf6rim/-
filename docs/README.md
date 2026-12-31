@@ -1,5 +1,7 @@
 # 资料地图
 
+现行入口为[作战席操作](design/MISSIONS.md)、[军事任务系统](architecture/MISSIONS.md)、[复测方法](engineering/MISSIONS.md)、[逐项验收](iterations/MISSION_CHECKS.md)和[自动接敌实验](research/MISSION_FIRE.md)。下文 COMMAND 记录前一版。
+
 指挥台与地表从 `research/COMMAND.md` 进入。视觉规则、操作图与实测分别见 `art/COMMAND.md`、`engineering/COMMAND.md`、`iterations/COMMAND.md`。
 
 从问题进入。表中每行是一个事实的维护位置。更新实现时同步对应说明，复测追加证据。历史意见、目标与当前可验证的行为分开维护。

@@ -19,6 +19,7 @@ namespace Fogvale
         readonly FieldHud overlay;
         readonly System.Action restartMatch;
         readonly RulesDesk rulesDesk;
+        internal Post InspectedSite=>rulesDesk.inspect;
         internal StrategyInput(
             LaunchOptions options, HudCanvas canvas, BattleSession session, FieldStyle lighting,
             MapTools terrainTools, UnitOrders unitOrders, ProjectControls worksUI, PlayerSettings preferences,

@@ -10,7 +10,7 @@ namespace Fogvale
 {
     // Only the explicit -fvCommandCheck launch path owns these devices. WindowInput
     // dispatches through the player HUD. Simulation time advances in named intervals.
-    internal sealed class CommandProbe
+    internal sealed partial class CommandProbe
     {
         readonly HudCanvas canvas;
         readonly BattleSession session;
@@ -54,7 +54,7 @@ namespace Fogvale
             // Unwind nested action iterators ourselves so a failed assertion or missing
             // fixture leaves the player with an exit code instead of an idle window.
             var stack=new Stack<IEnumerator>();
-            stack.Push(Exercise());
+            stack.Push(revision=="missions"?MissionExercise():Exercise());
             while(stack.Count>0){
                 object step=null;
                 try{
@@ -63,7 +63,9 @@ namespace Fogvale
                     step=current.Current;
                     if(step is IEnumerator child){stack.Push(child);continue;}
                 }catch(Exception e){
-                    Debug.LogException(e);failures++;break;
+                    Debug.LogException(e);failures++;
+                    if(revision=="missions")Capture("fault");
+                    break;
                 }
                 yield return step;
             }

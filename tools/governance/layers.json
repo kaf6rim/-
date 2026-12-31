@@ -264,6 +264,12 @@
       "FactionView",
       "Logistics",
       "MapOrders",
+      "MissionAssault",
+      "MissionBombing",
+      "MissionDeployment",
+      "MissionDirector",
+      "MissionTypes",
+      "MissionWorks",
       "Signals",
       "SummitDeployment",
       "WorkSession"

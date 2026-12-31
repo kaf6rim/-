@@ -32,6 +32,7 @@ namespace Fogvale
         // Hit testing and painting must execute the same layout.
         Action<float,float> layout;
         internal Func<float,Rect> productionArea;
+        internal Func<float,float,bool?> contextHit;
         internal Action acknowledge;
         internal void BindPanel(Action<float,float> draw)=>layout=draw;
 
@@ -148,9 +149,9 @@ namespace Fogvale
                 }
                 return true;
             }
-            bool over=options.rules&&((!worksUI.projects&&!squads.compact&&productionArea(w).Contains(canvas.pointer)||new Rect(w-145,84,129,30).Contains(canvas.pointer))||(worksUI.projects||squads.defence)&&new Rect(246,h-201,w-262,45).Contains(canvas.pointer))||new Rect(16,16,w-32,56).Contains(canvas.pointer)||(options.rules?new Rect(w-241,84,225,30):new Rect(w-244,83,228,38)).Contains(canvas.pointer)||
+            bool over=(options.rules?contextHit?.Invoke(w,h):null)??(options.rules&&((!worksUI.projects&&!squads.compact&&productionArea(w).Contains(canvas.pointer)||new Rect(w-145,84,129,30).Contains(canvas.pointer))||(worksUI.projects||squads.defence)&&new Rect(246,h-201,w-262,45).Contains(canvas.pointer))||new Rect(16,16,w-32,56).Contains(canvas.pointer)||(options.rules?new Rect(w-241,84,225,30):new Rect(w-244,83,228,38)).Contains(canvas.pointer)||
                 new Rect(16,h-259,219,243).Contains(canvas.pointer)||(options.rules?new Rect(246,h-156,w-262,140):new Rect(246,h-166,w-262,150)).Contains(canvas.pointer)||
-                worksUI.projects&&worksUI.WorkBounds(w).Contains(canvas.pointer)||canvas.moreOpen&&new Rect(w-237,76,221,254).Contains(canvas.pointer);
+                worksUI.projects&&worksUI.WorkBounds(w).Contains(canvas.pointer)||canvas.moreOpen&&new Rect(w-237,76,221,254).Contains(canvas.pointer));
             if(m.leftButton.wasPressedThisFrame){
                 if(over){canvas.clicking=true;layout(w,h);canvas.clicking=false;}
                 else if(canvas.moreOpen){canvas.moreOpen=false;return true;}

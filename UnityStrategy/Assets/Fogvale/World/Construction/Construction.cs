@@ -92,6 +92,28 @@ namespace Fogvale
         public ProjectPlan Preview(OrderContext actor,ProjectRequest request)
         {
             if(!Valid(actor))throw new ArgumentException("阵营不可用");
+            // Do not let a quote reveal the composition of unseen terrain,
+            // including empty slices of a tunnel or a partially visible crossing.
+            if(Battle!=null){
+                void RequireSight(int x,int z){
+                    if(!world.Inside(x,z)||!Battle.Visible(actor.Side,x,z))
+                        throw new ArgumentException("施工范围需要当前视野");
+                }
+                if(request.Kind==ProjectKind.Fill||request.Kind==ProjectKind.Dig){
+                    if(request.Area!=null)foreach(var at in request.Area)RequireSight(at.X,at.Z);
+                }else{
+                    Site a=request.Start,b=request.End;
+                    RequireSight(a.X,a.Z);RequireSight(b.X,b.Z);
+                    int x=b.X-a.X,z=b.Z-a.Z;
+                    bool axis=Abs(x)>=Abs(z);
+                    int dir=Sign(axis?x:z),length=Max(Abs(x),Abs(z));
+                    if(request.Width<2||request.Width>12)throw new ArgumentException("工程宽度为 2–12 格");
+                    for(int i=0;i<=length;i++)for(int j=0;j<request.Width;j++){
+                        int k=j-(request.Width-1)/2;
+                        RequireSight(a.X+(axis?dir*i:k),a.Z+(axis?k:dir*i));
+                    }
+                }
+            }
             var p=Engineering.Plan(world,request,Battle!=null);
             if(Battle!=null)foreach(var a in p.Actions)if(!Battle.Visible(actor.Side,a.Point.X,a.Point.Z))
                 throw new ArgumentException("施工范围需要当前视野");
@@ -238,7 +260,8 @@ namespace Fogvale
             }
             var here=world.Get(p.X,p.Y,p.Z);
             if(!op.Expected.Matches(here)||op.Expected.Natural!=here.Natural||
-                (job.Plan.Kind==ProjectKind.Fill&&!world.CanFill(p.X,p.Y,p.Z))){
+                (job.Plan.Kind==ProjectKind.Fill&&!world.CanFill(p.X,p.Y,p.Z))||
+                (job.Plan.Kind==ProjectKind.Road&&(world.WaterTop(p.X,p.Z)!=Column.Dry||world.Top(p.X,p.Z)!=p.Y+1))){
                 Block(job,"施工位置已改变，请取消并重新预览"); return;
             }
             double rate=workforce.ArrivedRate(job.Id,op);

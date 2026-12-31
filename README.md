@@ -1,5 +1,7 @@
 # 雾谷战区
 
+**当前源码**　任务指挥、河谷废墟与树形、湖岸修正、远方战况栏已合入同一工程。[合并复核与复测方法](docs/iterations/VALLEY_MERGE.md)列出源码与本机历史 Windows 包的区别。
+
 **任务式指挥版**　完整解压本机包 releases/Fogvale-Missions-R2-Win64.zip，运行 Start-Fogvale.cmd。点击己方建筑管理、空地派兵或修建、敌楼进攻，按 T 管理任务。[上手操作](docs/design/MISSIONS.md) · [任务接口](docs/architecture/MISSIONS.md) · [复测](docs/engineering/MISSIONS.md) · [验收表](docs/iterations/MISSION_CHECKS.md)。下文的指挥台版、各自启动器和旧按键仅用于历史对照。
 
 单机体素军事 RTS。玩家与独立的 AI 阵营在同一张动态地图上侦察、争矿、施工、攻防。桥面受损会改变实际支撑，前线部队与后续增援都受影响。

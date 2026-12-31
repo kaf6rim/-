@@ -52,6 +52,14 @@ namespace Fogvale
             Size=size; MinXZ=-size/2; MaxY=maxY; columns=(Column[])initial.Clone();
             versions=new long[Across*Across]; editedCounts=new int[versions.Length];
             Water=new WaterSimulation(this);
+            // Finalize natural beds once, after initial flow and before observers
+            // or vegetation exist. Spill cells stay flowing, never new sources.
+            for(int i=0;i<columns.Length;i++){
+                var c=columns[i];
+                if(c.Skin>=Block.Path||Water.Top(i%Size+MinXZ,i/Size+MinXZ)<=c.Base+.01)continue;
+                var bed=c.Skin<Block.Clay?Block.Sand:c.Skin;
+                columns[i]=new Column(c.Base,bed,Cover.None,c.Water,0,c.Humidity);
+            }
         }
         public bool Inside(int x,int z)=>(uint)(x-MinXZ)<Size&&(uint)(z-MinXZ)<Size;
         int Index(int x,int z)=>(z-MinXZ)*Size+x-MinXZ;

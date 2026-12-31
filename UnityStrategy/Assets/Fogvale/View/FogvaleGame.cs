@@ -158,7 +158,10 @@ namespace Fogvale
         }
         void LateUpdate(){
             if(session==null)return;
-            if(options.capture==null&&session.bodies!=null)session.bodies.DrawScenery(mapCamera);
+            if(options.capture==null&&session.bodies!=null){
+                var remote=rulesDesk.PrepareWatch();
+                session.bodies.DrawScenery(mapCamera,remote);
+            }
             if(options.capture==null&&session.bodies!=null)session.bodies.Present((float)(session.accumulator/Engineering.Tick),Mathf.Min(Time.unscaledDeltaTime,.1f),session.Rig.Distance,unitOrders.selection);
         }
         void OnGUI()
@@ -185,6 +188,7 @@ namespace Fogvale
             if(press!=null)Destroy(press);
             if(refuse!=null)Destroy(refuse);
             recording.EndRecord("closed");
+            rulesDesk?.ReleaseWatch();
             overlay.ReleaseFront();
             worksUI.ReleasePreview();
             session.Dispose();

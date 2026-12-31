@@ -437,7 +437,7 @@ namespace Fogvale
                 canvas.Text(w*.5f-210,h*.5f+7,420,30,"指挥基地归零    ·    选择生成战区开始新局",HudCanvas.ink,14,false,true);return;
             }
             if(TaskMode){
-                DrawDesk(w,h);ContactReadout(w);return;
+                DrawDesk(w,h);ContactReadout(w);DrawWatch();return;
             }
             ContactReadout(w);
             CommandBank(w,h,one);

@@ -4,7 +4,7 @@
 
 **状态归属**　源场景和打包入口由集成负责人独占，构建写独立目录。
 
-**入口**　ProjectChecks.Verify、ProjectSetup.Build、Workshop。跨域调用遵守[线程、事件与错误约定](../DOMAINS.md)。
+**入口**　ProjectChecks.Verify、ProjectSetup.Build、Workshop、ValleyStudio。场景检查分别校验 Workshop 和动态加载的 Valley 资源。ValleyStudio.Check 仅读取，显式执行 Sync 才会写回贴图导入设置、材质和预制件。跨域调用遵守[线程、事件与错误约定](../DOMAINS.md)。
 
 **直接依赖**　World、Client、Contracts、Rules、Terrain、Navigation、Generation、Construction、Meshing、Recording、Entities、Economy、AI、Combat、Presentation、UI、Environment、Perception、Events。这里只列项目内程序集，完整边见[编译图](../CURRENT.md)。
 

@@ -1,6 +1,10 @@
 # 雾谷战区 · 开发入口
 
-本轮[交付与限制](docs/iterations/MISSIONS.md)和[性能证据](docs/iterations/MISSION_PERFORMANCE.md)对应构建 828f5fb。修改观察或调度需复测失视、同阵营快照和固定种子账本。
+当前源码已合入河谷废墟、林地、湖岸修正和可收起的远方战况栏。先读[合并复核与验收边界](docs/iterations/VALLEY_MERGE.md)。下列 Windows 记录对应各自构建，不能代替合并后的实机复测。
+
+任务指挥版的[交付与限制](docs/iterations/MISSIONS.md)和[性能证据](docs/iterations/MISSION_PERFORMANCE.md)对应构建 828f5fb。修改观察或调度需复测失视、同阵营快照和固定种子账本。
+
+城镇和树木从 `docs/art/TOWNS.md` 进入。沿用 `UnityStrategy/ArtSource/Valley` 的可编辑工程，地形层管理建筑占地，画面层只取树形与碎料。先复核水岸、地基、通路和远近树冠，再用正式版检查。原美术演示版验收见 `docs/iterations/TOWNS.md`。构建前只读检查两套模型，禁止用重新生成源稿来掩盖引用错误。
 
 默认玩家操作改为任务式指挥。先看[操作](docs/design/MISSIONS.md)、[模拟契约](docs/architecture/MISSIONS.md)、[验证](docs/engineering/MISSIONS.md)和[追踪表](docs/iterations/MISSION_CHECKS.md)。下文 COMMAND 是改版前对照。保留 UnityStrategy 数值，Balance-1.2 单独回归。无轰炸能力时两个菜单均灰显且点击说明。-fvMissionCheck 跑新窗口，-fvCommandCheck 仅跑旧探针对照。
 

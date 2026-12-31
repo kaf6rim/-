@@ -77,6 +77,34 @@ namespace Fogvale
         double[] distance,lake;
         int[] nearest;
         double maxRadius;
+        // Protect both the original basin and its interpolated shoreline. A deep
+        // valley cut on a nearby branch must not punch through the lake rim.
+        float[] ShoreLimits(float[] level,float[] radius,float[] filled)
+        {
+            if(LakeCount==0)return null;
+            var queue=new Queue<int>();
+            var limit=new float[n];
+            Array.Fill(limit,float.PositiveInfinity);
+            for(int i=0;i<n;i++)if(!double.IsNaN(lake[i])){
+                limit[i]=0;
+                queue.Enqueue(i);
+            }
+            while(queue.Count>0){
+                int i=queue.Dequeue();
+                float distance=limit[i];
+                foreach(var (dx,dz) in Dirs){
+                    int j=Neighbor(i,dx,dz);
+                    if(j<0||!float.IsPositiveInfinity(limit[j]))continue;
+                    limit[j]=distance+Step;
+                    queue.Enqueue(j);
+                }
+                // One atlas cell for the lake footprint and one for interpolation.
+                // Beyond that, allow one metre of incision per two metres inland.
+                limit[i]=Max(0,distance-2*Step)*.5f;
+                if(radius[i]>0&&distance>0)level[i]=Max(level[i],filled[i]-limit[i]);
+            }
+            return limit;
+        }
         void Drainage()
         {
             RiverNodes=LakeCount=0; maxRadius=0;
@@ -143,6 +171,7 @@ namespace Fogvale
                     if(radius[i]>0) level[i]=(float)b.level;
                 }
             }
+            var cutLimit=ShoreLimits(level,radius,filled);
             foreach(int i in order){
                 int p=parent[i];
                 if(radius[i]>0&&double.IsNaN(lake[i])&&p>=0&&radius[p]>0)
@@ -150,7 +179,7 @@ namespace Fogvale
             }
             MakeCurves(parent,level,radius,flow,mass);
             Shallows();
-            Carve();
+            Carve(cutLimit);
         }
     }
 }

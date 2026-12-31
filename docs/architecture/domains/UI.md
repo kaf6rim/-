@@ -4,7 +4,7 @@
 
 **状态归属**　交互选区、编组、当前预览和面板状态。工人候选通过明确选择入口传给玩家适配器。
 
-**入口**　BattleSession、UnitOrders、SquadOrders、ProjectControls、RulesDesk、TacticalMap。跨域调用遵守[线程、事件与错误约定](../DOMAINS.md)。
+**入口**　BattleSession、UnitOrders、SquadOrders、ProjectControls、RulesDesk、TacticalMap。RemoteWatch 从本方观察取得远方部队、受击地点和可见对手。WatchPanels 处理侧栏开合、滑块及主镜头定位。收起时保留本方分组及警报，停止辅助镜头取景并释放纹理。跨域调用遵守[线程、事件与错误约定](../DOMAINS.md)。
 
 **直接依赖**　Contracts、Terrain、Rules、Navigation、Generation、Construction、Entities、Economy、Combat、Meshing、World、AI、Recording、Presentation、Environment、Perception、Events。这里只列项目内程序集，完整边见[编译图](../CURRENT.md)。
 

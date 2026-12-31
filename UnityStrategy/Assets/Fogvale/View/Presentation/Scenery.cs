@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
+[assembly:System.Runtime.CompilerServices.InternalsVisibleTo("Fogvale.Client")]
 namespace Fogvale
 {
     public sealed partial class ArmyView
@@ -29,7 +30,7 @@ namespace Fogvale
         readonly Dictionary<string,Batch> groups=new Dictionary<string,Batch>();
         readonly Dictionary<int,Sector> sectors=new Dictionary<int,Sector>();
         HashSet<TreeState>[] fallen;
-        readonly Plane[] planes=new Plane[6];
+        readonly Plane[] planes=new Plane[6],remotePlanes=new Plane[6];
         public int Submitted {get;private set;}
         // Use the existing residential blocks and their gate directions. A shared scar
         // gives nearby lots a damage gradient without adding barriers or changing the map.
@@ -48,12 +49,40 @@ namespace Fogvale
             }
             return key;
         }
+        string TreeAsset(Landmark item){
+            // Select once from original soil and water. No response to hidden edits.
+            var w=army.World;
+            int x=item.X,z=item.Z;
+            var soil=w.Original(x,z);
+            uint hash=unchecked((uint)(x*73856093^z*19349663^w.LandscapeSeed));
+            hash=unchecked((hash^(hash>>16))*0x7feb352du);
+            bool wet=false;
+            for(int dz=-5;dz<=5&&!wet;dz+=2)for(int dx=-5;dx<=5;dx+=2){
+                if(!w.Inside(x+dx,z+dz))continue;
+                var water=w.Original(x+dx,z+dz).Water;
+                if(water!=Column.Dry&&Mathf.Abs(soil.Base-water)<4){wet=true;break;}
+            }
+            string species=item.Model;
+            if(species=="pine"){
+                if(soil.Forest>152||soil.Base>84&&(hash&3)!=0)species="spruce";
+            }else if(wet&&(hash&3)!=0)species="willow";
+            return "valley_"+species+(hash>>10)%3;
+        }
         void EnvironmentModels(){
             if(army.Scene==null)return;
             fallen=new HashSet<TreeState>[army.Battle?.Teams.Length??0];
             for(int side=0;side<fallen.Length;side++)fallen[side]=new HashSet<TreeState>();
             Batch Group(string name,bool small){
                 if(groups.TryGetValue(name,out var existing))return existing;
+                if(name.StartsWith("valley_")){
+                    var rig=Resources.Load<GameObject>("Valley/"+name);
+                    if(!rig)throw new System.InvalidOperationException("Missing Valley prefab "+name);
+                    var source=rig.transform.Find("body");
+                    bool crown=char.IsDigit(name[name.Length-1])||name.EndsWith("L");
+                    return groups[name]=new Batch{mesh=source.GetComponent<MeshFilter>().sharedMesh,
+                        material=source.GetComponent<MeshRenderer>().sharedMaterial,relic=!crown,shade=!small,
+                        color=new MaterialPropertyBlock(),memory=new MaterialPropertyBlock()};
+                }
                 if(name.StartsWith("ruin_")||name.StartsWith("city_")||name.StartsWith("street_")){
                     var source=ModelCatalog.WorkshopModel(name).transform.Find("body");
                     var paint=Own(new Material(source.GetComponent<MeshRenderer>().sharedMaterial){name=name});
@@ -84,9 +113,12 @@ namespace Fogvale
                 if(!sectors.TryGetValue(id,out var sector))sectors[id]=sector=new Sector{bounds=new Bounds(p,Vector3.zero)};
                 sector.bounds.Encapsulate(new Bounds(p+Vector3.up*7,new Vector3(15,17,15)));
                 bool tree=item.Model=="pine"||item.Model=="oak"||item.Model=="birch";
-                var near=Group(StreetAsset(item),item.Small);
-                var far=tree?Group(item.Model+"Low",false):near;
-                sector.scenery.Add(new Instance{turn=Quaternion.Euler(0,item.Turns*90,0),
+                string model=tree?TreeAsset(item):StreetAsset(item);
+                var near=Group(model,item.Small);
+                var far=tree?Group(model+"L",false):near;
+                float yaw=item.Turns*90;
+                if(tree)yaw+=((item.X*13^item.Z*59)&31)-15;
+                sector.scenery.Add(new Instance{turn=Quaternion.Euler(0,yaw,0),
                     near=near,far=far,item=item,trunk=tree?Group(item.Model=="birch"?"birchTrunk":"trunk",false):null});
             }
             Debug.Log($"Scenery instancing={SystemInfo.supportsInstancing}, {army.Scene.TreeCount} trees {army.Scene.Buildings} buildings {army.Scene.Objects.Count} instances, {sectors.Count} sectors");
@@ -114,7 +146,7 @@ namespace Fogvale
             if(count>0){Shader.SetGlobalVectorArray("_BrushPos",brushPos);Shader.SetGlobalVectorArray("_BrushDir",brushDir);}
         }
         bool StreetObstructed(Landmark item){
-            int rx=item.Model=="street_cellar"||item.Model=="street_lamp"?2:1;
+            int rx=item.Model=="valley_yard"||item.Model=="street_cellar"||item.Model=="street_lamp"?2:1;
             int rz=item.Model=="street_cellar"?2:1;
             if(item.Turns%2!=0)(rx,rz)=(rz,rx);
             for(int x=item.X-rx;x<=item.X+rx;x++)for(int z=item.Z-rz;z<=item.Z+rz;z++){
@@ -123,18 +155,27 @@ namespace Fogvale
             }
             return false;
         }
-        public void DrawScenery(Camera cam){
+        public void DrawScenery(Camera cam)=>DrawScenery(cam,null);
+        internal void DrawScenery(Camera cam,Camera remote){
             this.eye=cam;
             if(sectors.Count==0)return;
             GeometryUtility.CalculateFrustumPlanes(cam,planes);
+            if(remote!=null)GeometryUtility.CalculateFrustumPlanes(remote,remotePlanes);
             var eye=DetailEye;
             int quality=VisualQuality.Detail;
             float detail=quality==0?52:quality==1?100:145;
             float ground=quality==0?45:quality==1?90:135;
+            // Keep the primary models at the front of each renderer pool.
+            // An intermittent capture should not reassign the whole main scene.
+            for(int pass=0;pass<(remote==null?1:2);pass++)
             foreach(var patch in sectors.Values){
                 var bounds=patch.bounds;
                 bounds.Expand(19);
-                if(!GeometryUtility.TestPlanesAABB(planes,bounds))continue;
+                // Submit each sector once. Remote-only sectors retain the same
+                // side's visibility checks and use the inexpensive far models.
+                bool primary=pass==0;
+                if(!GeometryUtility.TestPlanesAABB(primary?planes:remotePlanes,bounds))continue;
+                if(!primary&&GeometryUtility.TestPlanesAABB(planes,bounds))continue;
                 foreach(var inst in patch.scenery){
                     var p=inst.item;
                     bool live=true;
@@ -151,17 +192,17 @@ namespace Fogvale
                     }
                     float dx=p.X-eye.x,dz=p.Z-eye.z,dy=p.Y-eye.y,d=dx*dx+dy*dy+dz*dz;
                     if(p.Small){
-                        if(d>ground*ground)continue;
+                        if(!primary||d>ground*ground)continue;
                         if(live&&(inst.near.relic?StreetObstructed(p):
                             army.Battle!=null&&army.Map.Protected(p.X,p.Z)||army.World.HasEdits(p.X,p.Z)||army.World.WaterTop(p.X,p.Z)>p.Y+.05))continue;
                     }
                     // URP render requests and the game loop both see the same persistent renderers.
                     float range=detail*(.88f+p.Scale*.14f);
-                    var batch=d<range*range?inst.near:inst.far;
+                    var batch=primary&&d<range*range?inst.near:inst.far;
                     // Clear only crowns immediately around the lens. Keep the
                     // trunk visible and the physical footprint unchanged.
                     if(live&&!cam.orthographic&&inst.trunk!=null&&p.Tree.Phase==TreePhase.Standing&&dy<0&&dy> -14*p.Scale){
-                        float radius=(p.Model=="pine"?4.8f:3.9f)*p.Scale+1;
+                        float radius=(p.Model=="birch"?4.6f:5.4f)*p.Scale+1;
                         if(dx*dx+dz*dz<radius*radius)batch=inst.trunk;
                     }
                     if(batch.pool.Count==batch.used){

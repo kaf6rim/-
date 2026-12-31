@@ -4,7 +4,7 @@
 
 **状态归属**　模型、材质、动画和特效缓存。不能通过 GameObject 反推 HP、建成或存活。
 
-**入口**　ArmyView、FortMesh、ReconDisplay、ModelCatalog、MapCamera。跨域调用遵守[线程、事件与错误约定](../DOMAINS.md)。
+**入口**　ArmyView、FortMesh、ReconDisplay、ModelCatalog、MapCamera。Scenery 根据世界提供的地标选择 [Valley 近远景](../../art/TOWNS.md)，StreetPlan 只补装饰。远方镜头与主镜头共用当前阵营的视野和倒树记忆。仅远方镜头可见的区块使用远景树，重叠区块只提交一次。跨域调用遵守[线程、事件与错误约定](../DOMAINS.md)。
 
 **直接依赖**　Contracts、Terrain、Rules、Navigation、Generation、Construction、Entities、Economy、Combat、Meshing、World、Environment、Perception、Events。这里只列项目内程序集，完整边见[编译图](../CURRENT.md)。
 

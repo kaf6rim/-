@@ -34,19 +34,25 @@ try{
  for(let i=0;i<120;i++){if(await run("typeof Blockbench!='undefined' && Blockbench.setup_successful && typeof Codecs.project=='object'"))break;await sleep(250)}
  console.log(await run("[Blockbench.version,typeof BBPlugin,typeof Mesh,typeof Codecs.project,typeof THREE,typeof Preview,typeof require,typeof newProject,typeof Texture,typeof Canvas,typeof Format]"))
  let input=path.resolve('tools/unity/strategy/atelier')
- let code=['studio','air','vehicle','crew','post','ruins','export'].map(k=>fs.readFileSync(input+'/'+k+'.js','utf8')).join('\n')
+ const valley=set==='valley'||set.startsWith('valley_')
+ const folder=valley?'Valley':'Workshop'
+ const scripts=valley?['studio','valley','valleyTown','export']:['studio','air','vehicle','crew','post','ruins','export']
+ let code=scripts.map(k=>fs.readFileSync(input+'/'+k+'.js','utf8')).join('\n')
  await run('(()=>{'+code+'\n})()')
  const catalog=await run('fogvale.keys')
- const keys=set==='all'?catalog:[...new Set(set.split(','))]
+ const keys=set==='all'||set==='valley'?catalog:[...new Set(set.split(','))]
  if(!keys.length||keys.some(k=>!catalog.includes(k)))throw Error('Unknown model set '+set)
  for(let key of keys){
    if(!/^[a-z0-9_.]+$/i.test(key))throw Error(key)
-   let file='UnityStrategy/ArtSource/'+key+'.bbmodel'
+   let base='UnityStrategy/ArtSource/'+(valley?'Valley/':'')
+   fs.mkdirSync(base,{recursive:true})
+   let file=base+key+'.bbmodel'
    if(rebuild&&fs.existsSync(file))fs.copyFileSync(file,dir+'/'+key+'.before.bbmodel')
    let src=rebuild?await run('fogvale.build("'+key+'")'):fs.readFileSync(file,'utf8')
    let {chunks,sheet,atlas,size}=await run('fogvale.review("'+key+'",'+JSON.stringify(src)+')')
    const png=url=>Buffer.from(url.split(',')[1],'base64')
-   let out='UnityStrategy/Assets/Fogvale/Art/Workshop/'
+   let out='UnityStrategy/Assets/Fogvale/Art/'+folder+'/'
+   fs.mkdirSync(out,{recursive:true})
    fs.writeFileSync(dir+'/'+key+'.png',png(sheet))
    if(!fs.existsSync(out+'Enamel.png'))fs.writeFileSync(out+'Enamel.png',png(atlas))
    else if(!fs.readFileSync(out+'Enamel.png').equals(png(atlas)))throw Error("Atlas differs from the shared Enamel.png")

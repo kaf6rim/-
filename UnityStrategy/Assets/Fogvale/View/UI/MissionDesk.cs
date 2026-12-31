@@ -99,7 +99,7 @@ namespace Fogvale
         bool? ContextHit(float w,float h){
             if(!TaskMode)return null;
             bool hit(Rect r)=>r.Contains(canvas.pointer);
-            return hit(new Rect(16,16,w-32,56))||hit(new Rect(16,h-259,219,243))||
+            return WatchHit(canvas.pointer)||hit(new Rect(16,16,w-32,56))||hit(new Rect(16,h-259,219,243))||
                 (desk==Desk.Works?hit(worksUI.WorkBounds(w))||hit(ToolShelf(w,h)):hit(Sheet(w,h)));
         }
         Post HitSite(Vector2 pos,bool ground,Vector3Int hit){
@@ -182,10 +182,11 @@ namespace Fogvale
                 }
                 squads.quote=null;
             }
-            if(m.rightButton.wasPressedThisFrame&&desk!=Desk.Map){
+            bool onWatch=WatchPointer(m);
+            if(!onWatch&&m.rightButton.wasPressedThisFrame&&desk!=Desk.Map){
                 CancelPane();return;
             }
-            bool over=!canvas.hidden&&overlay.HudPointer(m);
+            bool over=onWatch||!canvas.hidden&&overlay.HudPointer(m);
             if(canvas.settingsOpen||miniMap.TacticalMapExpanded){
                 picking=areaDraw=worksUI.endDrag=false;recheckDraft=true;return;
             }

@@ -79,7 +79,10 @@ namespace Fogvale
                 // Keep the meadow sightline, forest lens and fall corridor clear.
                 Reserve(-22,19,13,16);Reserve(17,-6,5,6);Reserve(-9,51,11,10);
             }
-            if(w.Camps?.Strategic==true&&a.Register!=null)Aftermath(w.Camps);
+            if(w.Camps?.Strategic==true&&a.Register!=null){
+                Aftermath(w.Camps);
+                Townships(w.Camps);
+            }
             Plants();
             w.RootSupport=(x,y,z)=>roots.TryGetValue((x,z),out var tree)&&y==tree.Root.Y-1;
         }
@@ -167,6 +170,12 @@ namespace Fogvale
             }
             if(count!=0)Villages.Add(new Place(cx,w.Top(cx,cz),cz));
         }
+        // A dry centre alone can sit on a single voxel between two channels.
+        bool DryRoots(int x,int z){
+            for(int j=z-1;j<=z+1;j++)for(int i=x-1;i<=x+1;i++)
+                if(!Dry(i,j))return false;
+            return true;
+        }
         void Plants(){
             for(int z=w.MinXZ+3;z<=w.MaxXZ-3;z++)for(int x=w.MinXZ+3;x<=w.MaxXZ-3;x++){
                 int k=Index(x,z); double pick=H(x,z,9122);
@@ -180,7 +189,8 @@ namespace Fogvale
                 double share=Max(wood,grove*(.22+wet*.58));
                 int turn=(int)(H(x,z,279)*4);
                 bool flat=Abs(y-w.Top(x-1,z))<=1&&Abs(y-w.Top(x+1,z))<=1&&Abs(y-w.Top(x,z-1))<=1&&Abs(y-w.Top(x,z+1))<=1;
-                if(occupied[k]==0&&flat&&!rock&&c.Skin!=Block.Sand&&pick<.0012+.047*share*share+(bank?.018:0)){
+                if(occupied[k]==0&&flat&&!rock&&c.Skin!=Block.Sand&&c.Skin!=Block.Clay&&
+                    pick<.0012+.047*share*share+(bank?.018:0)&&DryRoots(x,z)){
                     bool pine=y>84||wet<.34||Field(x,z,seed,63,420,2)<-.18;
                     string model=pine?"pine":H(x,z,72)<.27?"birch":"oak";
                     float scale=(float)(.66+.53*H(x,z,74));

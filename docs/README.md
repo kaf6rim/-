@@ -1,5 +1,7 @@
 # 资料地图
 
+[当前源码合并复核](iterations/VALLEY_MERGE.md) · [废墟和树木制作](art/TOWNS.md) · [Valley 资产清单](art/valley.csv) · [原美术演示版验收](iterations/TOWNS.md)
+
 [交接与已知问题](iterations/MISSIONS.md) · [性能报告](iterations/MISSION_PERFORMANCE.md) · [源码和工作分配](iterations/MISSION_SOURCES.md)
 
 现行入口为[作战席操作](design/MISSIONS.md)、[军事任务系统](architecture/MISSIONS.md)、[复测方法](engineering/MISSIONS.md)、[逐项验收](iterations/MISSION_CHECKS.md)和[自动接敌实验](research/MISSION_FIRE.md)。下文 COMMAND 记录前一版。

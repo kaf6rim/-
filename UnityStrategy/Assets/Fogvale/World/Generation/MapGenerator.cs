@@ -76,6 +76,7 @@ namespace Fogvale
             Parallel.For(0,size,workers,z=>{
                 for(int x=0;x<size;x++) columns[z*size+x]=Expand(x+min,z+min);
             });
+            ShapeBanks(columns);
             deployment?.Grade(columns,size);
             if(camps!=null)foreach(var site in camps.Sites)if(!site.Foundation(columns,size))return null;
             var result=new VoxelWorld(size,range+192,columns,seed,camps);

@@ -18,6 +18,7 @@ namespace Fogvale.Editor {
             var scene=transient?EditorSceneManager.OpenScene(scenePath,OpenSceneMode.Additive):loaded;
             try {
                 Workshop.Check();
+                ValleyStudio.Check();
                 var roots=scene.GetRootGameObjects();
                 var games=roots.SelectMany(go=>go.GetComponentsInChildren<FogvaleGame>(true)).ToArray();
                 if(games.Length!=1) throw new InvalidDataException("Expected one FogvaleGame");

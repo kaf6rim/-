@@ -128,6 +128,22 @@ namespace Fogvale
                 default:return Cover.Short;
             }
         }
+        // A sloping channel is rounded independently at each metre. Patch only
+        // small notches in its 1.5 m shoulder, never dam a natural drop.
+        void ShapeBanks(Column[] cells)
+        {
+            for(int i=0;i<cells.Length;i++){
+                var c=cells[i];
+                if(c.Water>c.Base)continue;
+                int h=c.Base;
+                if(i%size>0)h=Max(h,cells[i-1].Water);
+                if(i%size<size-1)h=Max(h,cells[i+1].Water);
+                if(i>=size)h=Max(h,cells[i-size].Water);
+                if(i<cells.Length-size)h=Max(h,cells[i+size].Water);
+                if(h<=c.Base||h-c.Base>2)continue;
+                cells[i]=new Column(h,c.Skin==Block.Stone?Block.Stone:Block.Gravel,humidity:c.Humidity);
+            }
+        }
         Column Expand(int x,int z)
         {
             var p=Probe(x,z); var r=Closest(p,x,z);

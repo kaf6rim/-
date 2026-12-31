@@ -126,21 +126,30 @@ namespace Fogvale
             }
             foreach(var s in reaches){Adjust(s.a); Adjust(s.b);}
         }
-        void Carve()
+        void Carve(float[] cutLimit)
         {
             double span=size*profile.valley,extent=span*2.5;
             var cut=new float[n];
+            var bank=new float[n];
+            Array.Fill(bank,float.NegativeInfinity);
             foreach(var s in reaches){
                 Node a=s.a,b=s.b;
                 double depth=Max(8,((Probe(a.x,a.z).At(raw)-a.level)+(Probe(b.x,b.z).At(raw)-b.level))*.65);
                 foreach(int i in Bounds(a,b,extent+Max(a.radius,b.radius))){
                     double dist=s.Project(X(i),Z(i),out double t),d=Max(0,dist-Mix(a.radius,b.radius,t));
                     if(d>=extent) continue;
-                    double cap=Mix(a.level,b.level,t)+1.5+LuantiTerrain.Rise(d,span,depth);
+                    // A lower reach can cut a valley across the bank of a higher
+                    // one. Keep the local shoulder and taper it into the valley.
+                    double level=Mix(a.level,b.level,t);
+                    bank[i]=Max(bank[i],(float)(level-Max(0,d-Step)*.5));
+                    double cap=level+1.5+LuantiTerrain.Rise(d,span,depth);
                     cut[i]=(float)Max(cut[i],Max(0,raw[i]-cap)*(1-Smooth(span*1.5,extent,d)));
                 }
             }
-            for(int i=0;i<n;i++) carved[i]=raw[i]-cut[i];
+            for(int i=0;i<n;i++){
+                float drop=cutLimit==null?cut[i]:Min(cut[i],cutLimit[i]);
+                carved[i]=Max(raw[i]-drop,Min(raw[i],bank[i]));
+            }
         }
 
         struct River

@@ -4,7 +4,7 @@
 
 **状态归属**　只管理实例引用与序列化入口，场景脚本 GUID 必须保持。
 
-**入口**　FogvaleGame.Compose、Unity 生命周期回调。跨域调用遵守[线程、事件与错误约定](../DOMAINS.md)。
+**入口**　FogvaleGame.Compose、Unity 生命周期回调。LateUpdate 先向战况栏请求本帧辅助镜头，再把主镜头和可选辅助镜头交给 ArmyView.DrawScenery。关闭战况栏后仅处理主镜头。跨域调用遵守[线程、事件与错误约定](../DOMAINS.md)。
 
 **直接依赖**　World、Contracts、Rules、Terrain、Navigation、Generation、Construction、Meshing、Recording、Entities、Economy、AI、Combat、Presentation、UI、Probes、Environment、Perception、Events。这里只列项目内程序集，完整边见[编译图](../CURRENT.md)。
 

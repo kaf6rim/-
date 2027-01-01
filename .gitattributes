@@ -9,6 +9,7 @@
 *.bin binary
 *.fvmesh binary
 *.bbmodel text eol=lf
+*.blend binary
 *.prefab text eol=lf
 *.png binary
 *.glb binary

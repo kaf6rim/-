@@ -1,6 +1,6 @@
 # 恢复、验证和本地发行
 
-当前任务式指挥的真窗口、三方回归和 Windows 交付按[复测说明](MISSIONS.md)。
+目录、归档和交付分工见[工作区规范](WORKSPACE.md)。当前任务式指挥的真窗口、三方回归和 Windows 交付按[复测说明](MISSIONS.md)。
 
 分域开发先看[工作树与测试](PARALLEL.md)。本机保留原远端，以下仅在独立副本移除本地克隆来源。
 
@@ -8,7 +8,7 @@
 
 ## 输入与画面验收
 
-同目录 `COMMAND.md` 记录信息架构、操作图、窗口输入试验、地形图册及指标口径。使用内置音频模块。Settings.cs 结尾的脚本由集成树接管。当前版本复验见 `docs/iterations/COMMAND.md`。
+[旧版指挥台](COMMAND.md)记录信息架构、操作图、窗口输入试验、地形图册及指标口径。合并版结果见[本轮验收](../iterations/INTEGRATION.md)。
 
 ## 从本地提交检出
 
@@ -19,14 +19,14 @@ git clone --no-local . reports/recheck
 Set-Location reports/recheck
 git remote remove origin
 python -B tools/governance/local_assets.py restore ../../local-archive/Strategy-1.0-required.zip
-./tools/governance/verify.ps1
+./tools/governance/verify.ps1 -Full
 ./tools/unity/strategy/build.ps1
 ./tools/unity/strategy/player.ps1 -Output reports/game -Seed 38 -Land plains -Opponents 2 -Limit 2500 -Window
 ./tools/unity/strategy/audit.ps1 reports/game
-python -B tools/governance/package.py --root . --output ../../releases/alpha-recheck.zip
+python -B tools/governance/package.py --root . --output ../../releases/Fogvale-Win64.zip
 ~~~
 
-上方移除的是**新验证副本**自动产生的本地来源。原仓库无需远端。发布目录须已存在。每一步应成功后再继续。缺外置材料见[恢复说明](../art/README.md)。构建脚本拒绝覆盖已有播放器。窗口运行使用正式模拟和自动蓝方，默认按批次执行，加 `-Realtime` 才是 1 倍速。会在指定目录写入玩家日志、截图、帧和 FVR2。无窗口时使用离屏 URP，相同画面负载不能直接假定。出现错误保留日志和输出，另取目录重试。
+上方移除的是**新验证副本**自动产生的本地来源。原仓库无需远端。如已有同名整包，先按归档规范保存，或选用新输出名。每一步应成功后再继续。缺外置材料见[恢复说明](../art/README.md)。构建脚本拒绝覆盖已有播放器。窗口运行使用正式模拟和自动蓝方，默认按批次执行，加 `-Realtime` 才是 1 倍速。会在指定目录写入玩家日志、截图、帧和 FVR2。无窗口时使用离屏 URP，相同画面负载不能直接假定。出现错误保留日志和输出，另取目录重试。
 
 ## 维护入口
 

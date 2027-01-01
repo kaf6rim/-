@@ -3,6 +3,7 @@
 TEXTURE2D_ARRAY(_SoilMaps); SAMPLER(sampler_SoilMaps);
 TEXTURE2D(_Climate); SAMPLER(sampler_Climate);
 TEXTURE2D(_Street); SAMPLER(sampler_Street);
+TEXTURE2D(_FieldHistory); SAMPLER(sampler_FieldHistory);
 TEXTURE2D(_Biome); SAMPLER(sampler_Biome);
 TEXTURE2D(_GroundY); SAMPLER(sampler_GroundY);
 float4 _MapScale;
@@ -26,8 +27,48 @@ half Field(float2 p,float layer){
     float3 weights=b*b*b;weights=weights*weights*b*(.4+.6*heights);
     return dot(weights,heights)/max(.00001,dot(weights,float3(1,1,1)));
 }
+// Dedicated mesh tags 15..18 = cultivated caps. Tag 19 is the exposed
+// topsoil section, including the rim of a newly excavated shell hole.
+half3 FarmSoil(float3 p,half3 n,float tag){
+    float2 pos=p.xz-n.xz*.04;
+    float2 cell=floor(pos+.5);
+    float2 st=cell*_MapScale.x+_MapScale.y;
+    float2 history=SAMPLE_TEXTURE2D_LOD(_FieldHistory,sampler_FieldHistory,st,0).rg;
+    float2 samplePos=n.y>.5?pos:float2(dot(p.xz,abs(n.zx)),p.y);
+    float2 pixel=floor(samplePos*12);
+    float fleck=frac(dot(frac(float3(pixel.xyx)*float3(.1031,.11369,.13787)),float3(31.32,17.41,13.25)));
+    float variation=frac(dot(cell,float2(.3518,.7521)));
+    float distant=smoothstep(25,82,_FieldEye.w);
+    float grain=lerp(fleck,.5,distant);
+    float3 silt=float3(.195,.109,.060);
+    if(tag>18.5){
+        float baseY=round(SAMPLE_TEXTURE2D_LOD(_GroundY,sampler_GroundY,st,0).r*65535)+_MapScale.w;
+        float depth=baseY-p.y+.068*(grain-.5);
+        silt=lerp(float3(.111,.054,.027),float3(.203,.115,.066),step(.22,depth));
+        silt=lerp(silt,float3(.263,.159,.085),step(.73,depth));
+        silt*=1+.44*(grain-.5);
+    }else{
+        float crossRow=tag==16?pos.y:pos.x;
+        float trench=step(.32,abs(frac(crossRow+.5)-.5));
+        float berm=step(17.5,tag);
+        float state=round(history.r*255);
+        float edgelight=lerp(1.04-.29*trench,.945,distant);
+        silt*=lerp(edgelight,.83,berm)*(.91+.18*variation+.49*(grain-.5));
+        if(n.y<.5)silt*=.69;
+        // Alternate bare soil, volunteer weeds and remnant ears in the
+        // distance, using the same seeded cell state as the near geometry.
+        float3 green=float3(.123,.183,.042);
+        float3 straw=float3(.379,.254,.091);
+        float3 tint=state==2?green:state==3?lerp(green,straw,.45):straw;
+        float density=state==0?0:state==1?.19:state==2?.68:state==3?.49:state==4?.29:.62;
+        silt=lerp(silt,tint,density*lerp(.19,1,distant));
+    }
+    float charAmount=smoothstep(.015,.75,history.g*(.92+.16*grain));
+    return lerp(silt,float3(.031,.023,.017)*(.69+.56*grain),charAmount);
+}
 half3 SoilColor(float3 p,half3 n,float3 uv){
-    half3 original=SAMPLE_TEXTURE2D_ARRAY(_Tiles,sampler_Tiles,uv.xy,uv.z).rgb;
+    if(uv.z>=14.5)return FarmSoil(p,n,round(uv.z));
+    half3 original=SAMPLE_TEXTURE2D_ARRAY(_Tiles,sampler_Tiles,uv.xy,min(14,uv.z)).rgb;
     if(uv.z>=11.5)return original;
     float tile=round(uv.z);
     float2 xy=p.xz-n.xz*.04;
@@ -160,6 +201,11 @@ half3 SoilColor(float3 p,half3 n,float3 uv){
         // Terrain occlusion is capped at 115/255. The darker range is ash.
         half charred=1-smoothstep(.04,.54,land.b);
         col=lerp(col,half3(.044,.033,.026)*(.56+1.7*l),charred*.92*soot);
+        // Ground exposed below a cultivated cap must retain the same soot.
+        float2 history=SAMPLE_TEXTURE2D_LOD(_FieldHistory,sampler_FieldHistory,st,0).rg;
+        float severity=smoothstep(.015,.77,history.g+history.g*.21*micro)*soot;
+        float3 cinders=lerp(float3(.065,.039,.023),float3(.026,.025,.021),history.g);
+        col=lerp(col,cinders*(.7+1.45*l+micro*.68),severity*.96);
     }
     col*=clamp(1+coarse*.53+area*.27+micro*.22,.56,1.4);
     return col;

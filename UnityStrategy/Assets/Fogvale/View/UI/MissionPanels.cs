@@ -40,6 +40,7 @@ namespace Fogvale
             var box=Sheet(w,h);
             float x=box.x+16,y=box.y+12;
             string title=desk switch{
+                Desk.Grid=>Livery.Label(Side)+"    /    旧矿区防护阵列",
                 Desk.Ground=>$"地块   X {marker.I}    Z {marker.J}",
                 Desk.Site=>(inspect.Side==Side?"":"敌方  ")+inspect.Spec.Name+"   #"+inspect.Id.ToString("D3"),
                 Desk.Unit=>member.Spec.Name+"   #"+member.Id.ToString("D3"),
@@ -59,6 +60,7 @@ namespace Fogvale
             canvas.Shade(new Rect(x,y+43,body,1),line);
             y+=55;
             switch(desk){
+                case Desk.Grid: GridDetails(x,y);break;
                 case Desk.Ground:
                     if(ActionKey(x,y+5,116,"修建")){OpenDesk(Desk.Build);return;}
                     if(ActionKey(x+124,y+5,116,"派兵")){EnterPlan(MissionKind.Guard);return;}
@@ -72,6 +74,11 @@ namespace Fogvale
             }
         }
         void PersonCard(float x,float y,Unit u){
+            var field=session.Game.HomeField(Side);
+            var who=new Contact(u);
+            if(field.Capacity(who)>0){
+                Row(x,y+211,$"临时生命 +{field.Buffer(who)} / {field.Capacity(who)}     罩内火力 +{field.FireBonus(who):0.#%}",gold,14);
+            }
             Row(x,y,$"生命  {u.Hp} / {u.Type.Health}       视野  {u.Type.Sight} m      {unitOrders.states[(int)u.State]}",mint);
             canvas.Rail(x,y+31,body,u.Hp/(float)u.Type.Health,mint);
             var gun=u.Type.Gun;
@@ -128,6 +135,15 @@ namespace Fogvale
                         Reply(session.Game.Upgrade(p),locked?"请先升级指挥基地":"检查矿石和当前等级");return;
                     }
                     if(locked)Row(x,y+37,"需要先升级指挥基地",soft,13);
+                    else{
+                        int cost=TrialRules.UpgradeCost(spec,p.Level);
+                        int missing=cost-Team.Ore;
+                        if(missing>0){
+                            string wait=Team.Capacity<cost?"仓容不足，请先扩仓":Team.Income<=0?"当前没有矿石收入":
+                                $"按当前产量约需 {Math.Ceiling(60d*missing/Team.Income)} 秒";
+                            Row(x,y+37,$"还缺 {missing} 矿    ·    "+wait,gold,13);
+                        }
+                    }
                 }else Row(x,y,"已达最高等级",gold);
                 y+=69;
             }
@@ -183,7 +199,12 @@ namespace Fogvale
                     Band(x,y,p.Kind==Facility.Flak?"对空火力    /    飞行目标":p.Kind==Facility.Battery?"穿甲火力    /    对地反坦克炮":"机枪火力    /    对地拦截");
                     Row(x,y+35,$"基础伤害  {gun.Damage*TrialRules.GunPower(p.Level):0.#}     射速 {TrialRules.GunRate(p.Level)/gun.Delay:0.##} 发 / 秒",ink);
                     Row(x,y+70,$"射程  {gun.Range} m       视野  {TrialRules.Sight(spec,p.Level)} m",mint);
-                    Row(x,y+104,"命中伤害取决于目标装甲和防护",soft,13);break;
+                    var home=session.Game.HomeField(Side);
+                    var source=new Contact(p);
+                    if(home.Capacity(source)>0)
+                        Row(x,y+104,$"临时生命 +{home.Buffer(source)} / {home.Capacity(source)}     罩内火力 +{home.FireBonus(source):0.#%}",gold,14);
+                    else Row(x,y+104,"命中伤害取决于目标装甲和防护",soft,13);
+                    break;
             }
         }
         void Production(float x,float y){

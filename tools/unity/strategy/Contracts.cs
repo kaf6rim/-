@@ -180,6 +180,88 @@ public static class Contracts
         Check(!map.Stand(At(2),Roster.worker)&&map.Stand(At(2),Roster.tank)&&!map.Stand(At(3),Roster.tank),"capability split missing");
         return $"dry=1 workerWater={Roster.worker.Water} tankWater={Roster.tank.Water} wade={Roster.worker.Wade}/{Roster.tank.Wade}";
     }
+    static string GridVolley(){
+        var a=Match();var b=a.Battle;var f=b.HomeField(0);
+        var pos=a.Units.First(u=>u.Side==0).Position;
+        var friendly=a.Spawn(TrialRules.Find("rifle").Spec,pos);
+        var invader=a.Spawn(TrialRules.Find("rifle").Spec,pos,side:1);
+        friendly.Focus=new Contact(invader);invader.Focus=new Contact(friendly);
+        b.Observe();a.Works.Tick();
+        var defensive=b.Rounds.Single(r=>r.Source.U==friendly);
+        var incoming=b.Rounds.Single(r=>r.Source.U==invader);
+        Check(defensive.Damage==17.5&&incoming.Damage==10,"home/away volley");
+        Check(friendly.Hp==100&&f.Buffer(new Contact(friendly))==90,"actual temporary damage");
+        int before=invader.Hp;
+        Check(before<=82,"defensive fire did not hit");
+        var p=b.Current.Get(Facility.MachineGun);
+        int hp=p.Hp;
+        Until(a,()=>b.Current.Ore>=TrialRules.Headquarters[0],12,"ore");
+        Check(b.Upgrade(b.Current.Get(Facility.Command)),"upgrade");
+        Until(a,()=>b.Current.Level(Facility.Command)>=2,40,"tier 2");
+        Until(a,()=>b.Current.Ore>=TrialRules.UpgradeCost(p.Spec,p.Level),90,"gun upgrade price");
+        Check(b.Upgrade(p),"gun upgrade");
+        b.Hit(new Contact(p),Fire.AP,1,false);
+        Check(p.Busy&&p.Hp==hp,"fully absorbed hit stopped upgrade");
+        b.Hit(new Contact(p),Fire.AP,p.MaxHp+10,false);
+        Check(!p.Busy&&p.Hp<hp,"real damage did not stop upgrade");
+        return $"defense={defensive.Damage} incoming={incoming.Damage} enemyHP={before} interrupted=true";
+    }
+    static string OpeningGrid(){
+        var a=Match();var b=a.Battle;
+        var grid=b.HomeField(0);var team=b.Current;
+        Check(team.Ore==720&&grid.Remaining==300&&grid.Strength==1,"opening defaults");
+        int checkedCorners=0;
+        for(int i=0;i<b.Teams.Length;i++)foreach(var p in b.Teams[i].Sites){
+            var local=b.HomeField(i);
+            var lot=p.Site.Lot;
+            foreach(int x in new[]{-1,1})foreach(int z in new[]{-1,1}){
+                double r=local.Center.Distance(new Place(lot.X+x*lot.HalfX,lot.Bottom,lot.Z+z*lot.HalfZ));
+                Check(local.Radius-r>=3&&p.OpeningSite,"incomplete footprint");checkedCorners++;
+            }
+            Check(i==0||grid.Reduction(p)==0,"cross-side query");
+        }
+        var hq=team.Get(Facility.Command);
+        int hp=hq.Hp;
+        for(int n=0;n<10;n++)b.Hit(new Contact(hq),Fire.AP,1,false);
+        Check(hq.Hp==hp-1,"fractional mitigation");
+        var turret=team.Get(Facility.MachineGun);
+        var gun=new Contact(turret);
+        Check(grid.Capacity(gun)==turret.MaxHp&&grid.FireBonus(gun)==1.5,"gun strength");
+        b.Hit(gun,Fire.AP,turret.MaxHp+50,false);
+        Check(grid.Buffer(gun)==0&&turret.Hp==turret.MaxHp-5,"layer order");
+        var added=new Post(0,555,turret.Site);
+        Check(grid.Reduction(added)==0&&grid.Buffer(new Contact(added))==added.MaxHp,"new gun classification");
+        var rifle=a.Spawn(TrialRules.Find("rifle").Spec,a.Units[0].Position);
+        var person=new Contact(rifle);
+        Place Point(double distance)=>new Place(grid.Center.X+distance,grid.Center.Y,grid.Center.Z);
+        var origin=rifle.Position;
+        rifle.Position=Point(20);
+        Check(grid.Capacity(person)==100&&grid.FireBonus(person)==.75,"unit strength");
+        b.Hit(person,Fire.Bullet,24,false);
+        Check(grid.Buffer(person)==76&&rifle.Hp==100,"unit buffer");
+        rifle.Position=Point((grid.Radius+20)/2);
+        Check(grid.Buffer(person)==26&&grid.FireBonus(person)==.375,"radial attenuation");
+        rifle.Position=Point(grid.Radius+1);
+        Check(grid.Buffer(person)==0&&grid.FireBonus(person)==0,"boundary");
+        rifle.Position=origin;
+        rifle.Transport=a.Units[1];
+        Check(grid.Buffer(person)==0,"passenger support");
+        rifle.Transport=null;
+        b.Switch();b.Switch();
+        Check(b.HomeField(0).Buffer(person)==76&&grid.FireBonus(new Contact(a.Units[0]))==0,"reentry or unarmed unit");
+        var bomber=a.Spawn(Roster.bomber,origin);
+        Check(grid.FireBonus(new Contact(bomber))==0,"bomb bonus");
+        Until(a,()=>a.Works.Time>=179.99,181,"stable period");
+        Check(b.HomeField(0).Remaining==120&&b.HomeField(0).Strength==1,"premature fade");
+        Until(a,()=>a.Works.Time>=239.99,61,"quadratic fade");
+        Check(Math.Abs(b.HomeField(0).Strength-.75)<1e-7&&b.HomeField(0).Buffer(person)==51,"decay");
+        Until(a,()=>a.Works.Time>=299.99,61,"burnout");
+        Check(b.HomeField(0).Strength==0&&b.HomeField(0).Buffer(person)==0&&rifle.Hp==100,"expiry changed base HP");
+        b.Hit(person,Fire.Bullet,10,false);
+        b.Hit(new Contact(hq),Fire.AP,10,false);
+        Check(rifle.Hp==90&&hq.Hp==hp-11,"post-expiry damage");
+        return $"corners={checkedCorners} radius={grid.Radius} phases=1/0.75/0 spent=24 hp={rifle.Hp}";
+    }
     public static void Run(string directory){
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
         using var csv=File.CreateText(Path.Combine(directory,"summary.csv"));
@@ -195,6 +277,8 @@ public static class Contracts
             csv.Flush();
         }
         Test("bridge",Bridge);Test("vision",Vision);Test("foundation",Foundation);Test("wading",Wading);
+        Test("opening-grid",OpeningGrid);
+        Test("grid-volley",GridVolley);
         Check(failures==0,$"{failures} contract(s) failed. See summary.csv");
     }
 }

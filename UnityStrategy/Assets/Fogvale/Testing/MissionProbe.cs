@@ -16,7 +16,8 @@ namespace Fogvale
         static string Section=>LaunchOptions.Arg("-fvMissionSection","front");
         internal static void PrepareMission(Army army){
             var b=army.Battle;
-            if(Section=="sites"){PrepareSites(army);}
+            if(Section=="village"){PrepareValley(army);}
+            else if(Section=="sites"){PrepareSites(army);}
             else if(Section=="strike"){
                 var point=b.Teams[1].Get(Facility.Command).At;
                 army.Spawn(Roster.spotter,point);
@@ -81,10 +82,53 @@ namespace Fogvale
                     try{suite(Verify);}catch(Exception ex){Debug.LogException(ex);Verify(suite.Method.DeclaringType.Name,false,ex.Message);}
                     yield return end;
                 }
-            }else if(Section=="strike")yield return Strike();
+            }else if(Section=="village")yield return ValleyExercise();
+            else if(Section=="grid")yield return GridExercise();
+            else if(Section=="strike")yield return Strike();
             else if(Section=="stress")yield return Stress();
             else if(Section=="sites")yield return Facilities();
             else yield return Front();
+        }
+        IEnumerator GridExercise(){
+            var team=game.Current;
+            var home=team.Get(Facility.Command);
+            var field=game.HomeField(0);
+            Capture("01-dome");
+            Verify("grid-start",Has("阵列波纹")&&Has("护罩倒计时")&&team.Ore==TrialRules.StartOre,
+                $"ore={team.Ore} radius={field.Radius} time={field.Remaining}");
+            yield return Press("阵列波纹");
+            Capture("02-buildings");
+            Verify("grid-open",Has("防区建筑")&&Has("驻防部队")&&!Has("修建"),"opening sites="+team.Sites.Count);
+            yield return Press("驻防部队");
+            Capture("03-garrison");
+            yield return Tap(Key.Escape);
+            yield return Tap(Key.Space);
+            yield return Press("护罩倒计时");
+            Verify("grid-pause",session.paused&&Has("防区建筑")&&game.HomeField(0).Remaining==field.Remaining,"paused");
+            yield return Tap(Key.Space);
+            yield return Tap(Key.Escape);
+            yield return OpenSite(home);Capture("04-ore");
+            yield return Tap(Key.Escape);yield return Tap(Key.Home);
+            yield return Tap(Key.F2);
+            Verify("grid-side",game.Active==1&&Has("阵列波纹"),"active="+game.Active);
+            yield return Press("阵列波纹");Capture("05-other");
+            yield return Tap(Key.F2);
+            yield return Advance(3600);
+            Capture("05b-stable");
+            Verify("grid-stable",game.HomeField(0).Strength==1&&game.HomeField(0).Remaining==120,"180 seconds");
+            yield return Advance(1200);
+            yield return Press("阵列波纹");Capture("06-decay");
+            Verify("grid-decay",Math.Abs(game.HomeField(0).Strength-.75)<1e-6&&game.HomeField(0).Remaining==60,"240 seconds");
+            yield return Tap(Key.Escape);
+            yield return Advance(900);Capture("07-faint");
+            yield return Look(home.At,16);Capture("07b-relays");
+            yield return Tap(Key.Home);
+            yield return Advance(300);Capture("08-expired");
+            Verify("grid-expired",!Has("阵列波纹")&&!Has("护罩倒计时")&&game.HomeField(0).Strength==0&&home.Hp==home.MaxHp,"300 seconds");
+            yield return Look(home.At,16);Capture("09-relays");
+            yield return Advance(180);
+            yield return OpenSite(home);
+            Verify("grid-release",Has("升级")&&input.InspectedSite==home,"normal gameplay");
         }
         IEnumerator Front(){
             var team=game.Current;
@@ -170,6 +214,7 @@ namespace Fogvale
             yield return Tap(Key.T);Capture("12-completion");
             Verify("fill-done",fill?.State==ProjectState.Completed&&Latest?.State==MissionState.Completed,Latest?.Status);
             yield return Tap(Key.Escape);yield return OpenSite(home);
+            yield return Advance(1200,()=>team.Ore>=TrialRules.UpgradeCost(home.Spec,home.Level));
             yield return Press("升级");Capture("13-upgrade");
             yield return Advance(1100,()=>!home.Busy);yield return Advance(2);
             Verify("03-upgrade",home.Level==2&&Latest?.State==MissionState.Completed,$"L{home.Level} {Latest?.Status}");

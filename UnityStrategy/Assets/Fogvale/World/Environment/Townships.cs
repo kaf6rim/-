@@ -4,35 +4,43 @@ using static System.Math;
 
 namespace Fogvale {
     public sealed partial class Landscape {
-        // The old level lots mark the historic centre. Survey its dry, connected
-        // terraces AFTER bridges, mines, approach corridors and shell holes.
-        // A district adds real landmarks, never a second pathfinding map.
+        // Survey a connected terrace after the camps, ore routes and old
+        // craters are known. A shoreline works can itself anchor a town.
         void Townships(CampPlan plan){
-            // Sparse or very broken maps can have no hamlets. Look again on dry
-            // terraces near a valley road or a shoreline, without forcing a pad.
-            int goal=Max(1,w.Size*w.Size/67000);
-            if(Villages.Count<goal){
-                var options=new List<(int score,int x,int z)>();
-                for(int x=w.MinXZ+52;x<w.MaxXZ-52;x+=13)
-                for(int z=w.MinXZ+52;z<w.MaxXZ-52;z+=13){
-                    if(!Dry(x,z)||occupied[Index(x,z)]!=0||w.Original(x,z).Forest>180)continue;
-                    int level=0,edge=0,y=(int)w.Top(x,z);
-                    for(int i=-24;i<=24;i+=6)for(int j=-24;j<=24;j+=6){
-                        if(!Dry(x+i,z+j))edge++;
-                        else if(Abs(w.Top(x+i,z+j)-y)<=1)level++;
-                        if(Roads[Index(x+i,z+j)]>80)edge+=4;
-                    }
-                    if(level>=24)options.Add((level+Min(21,edge*2),x,z));
+            Waterfront(plan);
+            int goal=Max(1,w.Size*w.Size/63000);
+            var options=new List<(int score,int x,int z)>();
+            for(int x=w.MinXZ+52;x<w.MaxXZ-52;x+=11)
+            for(int z=w.MinXZ+52;z<w.MaxXZ-52;z+=11){
+                if(!Dry(x,z)||occupied[Index(x,z)]!=0||w.HasEdits(x,z)||Scorch[Index(x,z)]>100)continue;
+                int flat=0,wet=0,road=0,bench=0;
+                double y=w.Top(x,z);
+                for(int i=-36;i<=36;i+=6)for(int j=-36;j<=36;j+=6){
+                    int a=x+i,b=z+j,k=Index(a,b);
+                    if(!Dry(a,b)){wet++;continue;}
+                    if(Roads[k]>100)road++;
+                    if(occupied[k]!=0||w.HasEdits(a,b))continue;
+                    if(Abs(w.Top(a,b)-y)<=2)flat++;
+                    if(Abs(w.Top(a+3,b)-w.Top(a-3,b))<=1&&Abs(w.Top(a,b+3)-w.Top(a,b-3))<=1)bench++;
                 }
-                options.Sort((a,b)=>a.score!=b.score?b.score.CompareTo(a.score):Index(a.x,a.z).CompareTo(Index(b.x,b.z)));
-                foreach(var (_,x,z) in options){
-                    if(Villages.Count>=goal)break;
-                    var p=new Place(x,w.Top(x,z),z);
-                    if(Villages.Exists(v=>v.Distance(p)<115)||Array.Exists(plan.Sites,a=>a.At(w).Distance(p)<99))continue;
-                    Village(x,z,false);
-                }
+                if(flat<38||bench<60)continue;
+                // A perfectly level map edge should not outrank a usable river
+                // terrace with an arterial road and room to expand.
+                int rim=Max(0,Max(Abs(x),Abs(z))+88-w.Size/2);
+                int score=Min(104,flat)+Min(134,bench)*2+Min(72,wet*7)+Min(110,road*16)
+                    -w.Original(x,z).Forest/5-2*rim+(int)(H(x,z,883)*15);
+                foreach(var span in Spans)
+                    if(Min(span.start.Distance(new Place(x,y,z)),span.end.Distance(new Place(x,y,z)))<67)score+=65;
+                options.Add((score,x,z));
             }
-            if(Villages.Count>0)Waterfront(plan);
+            options.Sort((a,b)=>a.score!=b.score?b.score.CompareTo(a.score):Index(a.x,a.z).CompareTo(Index(b.x,b.z)));
+            foreach(var (_,x,z) in options){
+                if(Villages.Count>=goal)break;
+                var p=new Place(x,w.Top(x,z),z);
+                if(Villages.Exists(v=>v.Distance(p)<117)||Array.Exists(plan.Sites,a=>a.At(w).Distance(p)<99))continue;
+                Villages.Add(p);
+            }
+            LinkTowns();
             foreach(var hub in Villages)ExpandTown(plan,hub);
         }
 
@@ -51,9 +59,9 @@ namespace Fogvale {
                     while(d<=13&&Dry(x+u*d,z+v*d))d++;
                     if(d>13||Abs(w.Top(x,z)-w.WaterTop(x+u*d,z+v*d))>5)continue;
                     int cx=x-u*21,cz=z-v*21;
-                    if(!w.Inside(cx-30,cz-30)||!w.Inside(cx+30,cz+30)||!Dry(cx,cz))continue;
+                    if(!w.Inside(cx-51,cz-51)||!w.Inside(cx+51,cz+51)||!Dry(cx,cz))continue;
                     var centre=new Place(cx,w.Top(cx,cz),cz);
-                    if(Villages.Exists(p=>p.Distance(centre)<98)||Array.Exists(plan.Sites,p=>p.At(w).Distance(centre)<93))continue;
+                    if(Villages.Exists(p=>p.Distance(centre)<117)||Array.Exists(plan.Sites,p=>p.At(w).Distance(centre)<93))continue;
                     int lo=(int)w.Top(x,z),hi=lo;
                     bool ok=true;
                     for(int a=-4;a<=4&&ok;a++)for(int b=-3;b<=3;b++){
@@ -77,7 +85,7 @@ namespace Fogvale {
             banks.Sort((a,b)=>a.rank!=b.rank?b.rank.CompareTo(a.rank):a.x!=b.x?a.x.CompareTo(b.x):a.z!=b.z?a.z.CompareTo(b.z):a.t.CompareTo(b.t));
             foreach(var b in banks){
                 var hub=new Place(b.cx,w.Top(b.cx,b.cz),b.cz);
-                if(Villages.Exists(p=>p.Distance(hub)<98))continue;
+                if(Villages.Exists(p=>p.Distance(hub)<117))continue;
                 int u=east[b.t],v=north[b.t];
                 field.Map.Register(new Barrier(b.x,b.z,u==0?9:7,u==0?7:9,b.lo,9+b.hi-b.lo));
                 Objects.Add(new Landmark("valley_pump",b.x,b.hi,b.z,b.t,1,false));Buildings++;
@@ -94,7 +102,7 @@ namespace Fogvale {
 
         void ExpandTown(CampPlan plan,Place hub){
             int cx=hub.I,cz=hub.J,pattern=unchecked(cx*71+cz*311+w.LandscapeSeed);
-            int extent=37+(int)(H(cx,cz,816)*11);
+            int extent=40+(int)(H(cx,cz,816)*7);
             const int R=51,N=2*R+1;
             int Id(int x,int z)=>(z-cz+R)*N+x-cx+R;
             int X(int i)=>cx+i%N-R;
@@ -102,6 +110,7 @@ namespace Fogvale {
             // Trace parcels back to the square along dry steps. Reuse a painted
             // connection where possible instead of paving a whole square grid.
             var parent=new int[N*N];
+            var distance=new int[N*N];
             Array.Fill(parent,-1);
             int start=Id(cx,cz);
             if(!Dry(cx,cz)||field.Map.Protected(cx,cz))return;
@@ -109,24 +118,54 @@ namespace Fogvale {
             var queue=new Queue<int>();
             queue.Enqueue(start);
             int[] step=(pattern&1)==0?new[]{1,-1,N,-N}:new[]{N,-N,1,-1};
-            while(queue.Count>0){
-                int i=queue.Dequeue(),x=X(i),z=Z(i);
-                foreach(int delta in step){
-                    int j=i+delta;
-                    if(parent[j]>=0)continue;
-                    int a=X(j),b=Z(j);
-                    if(Abs(a-cx)>R-1||Abs(b-cz)>R-1||!Dry(a,b)||Abs(w.Top(a,b)-w.Top(x,z))>1||
-                        w.HasEdits(a,b)||field.Map.Protected(a,b)||Scorch[Index(a,b)]>213)continue;
-                    parent[j]=i;queue.Enqueue(j);
+            void Flood(){
+                while(queue.Count>0){
+                    int i=queue.Dequeue(),x=X(i),z=Z(i);
+                    foreach(int delta in step){
+                        int j=i+delta;
+                        if(parent[j]>=0)continue;
+                        int a=X(j),b=Z(j);
+                        if(Abs(a-cx)>R-1||Abs(b-cz)>R-1||!Dry(a,b)||Abs(w.Top(a,b)-w.Top(x,z))>1||
+                            w.HasEdits(a,b)||field.Map.Protected(a,b)||Scorch[Index(a,b)]>213)continue;
+                        parent[j]=i;distance[j]=distance[i]+1;queue.Enqueue(j);
+                    }
                 }
             }
-
+            Flood();
             void Paint(int x,int z,int strength){
                 if(!Dry(x,z)||w.HasEdits(x,z)||field.Map.Protected(x,z))return;
                 int k=Index(x,z);
                 int age=(int)(strength*(1-Scorch[k]/330.0)*(.85+.15*H(x,z,767)));
                 Roads[k]=Max(Roads[k],(byte)age);
             }
+            // Follow the surveyed contour if the nominal axis encounters rock,
+            // water or a protected site. Re-seed parcel access from both streets.
+            var spine=new List<int>{start};
+            bool alongX=(pattern&1)==0;
+            void Avenue(int dir,bool main){
+                int end=start,best=0;
+                for(int i=0;i<parent.Length;i++){
+                    if(parent[i]<0)continue;
+                    int u=X(i)-cx,v=Z(i)-cz;
+                    if(alongX!=main)(u,v)=(v,u);
+                    u*=dir;
+                    if(u<6||u>(main?extent:extent-7)||Abs(v)>10||distance[i]>u+14)continue;
+                    int score=3*u-3*Abs(v)-distance[i];
+                    if(score>best){best=score;end=i;}
+                }
+                for(int i=end;i!=parent[i];i=parent[i]){
+                    spine.Add(i);
+                    int x=X(i),z=Z(i),r=main?2:1;
+                    for(int a=-r;a<=r;a++)for(int b=-r;b<=r;b++){
+                        if(Abs(a)+Abs(b)>r||Abs(w.Top(x+a,z+b)-w.Top(x,z))>1)continue;
+                        Paint(x+a,z+b,a==0&&b==0?255:main?183:134);
+                    }
+                }
+            }
+            Avenue(1,true);Avenue(-1,true);Avenue(1,false);Avenue(-1,false);
+            Array.Fill(parent,-1);
+            foreach(int i in spine){parent[i]=i;distance[i]=0;queue.Enqueue(i);}
+            Flood();
             // Hard surface breaks off at the waterline and at changes of level.
             for(int dz=-7;dz<=7;dz++)for(int dx=-7;dx<=7;dx++){
                 int x=cx+dx,z=cz+dz;
@@ -134,7 +173,7 @@ namespace Fogvale {
                 Paint(x,z,Max(Abs(dx),Abs(dz))<7?230:128);
             }
             bool Access(int i,bool draw){
-                for(;i!=start;i=parent[i]){
+                for(;i!=parent[i];i=parent[i]){
                     int x=X(i),z=Z(i);
                     if(field.Map.Protected(x,z))return false;
                     if(!draw)continue;
@@ -160,7 +199,8 @@ namespace Fogvale {
                     if(r<minR||r>maxR||parent[Id(x,z)]<0||occupied[Index(x,z)]!=0)continue;
                     if(!square&&Roads[Index(x,z)]>30)continue;
                     if(Array.Exists(plan.Sites,s=>Abs(s.X-x)+Abs(s.Z-z)<63))continue;
-                    int t=Abs(dx)>Abs(dz)?(dx>0?3:1):(dz>0?2:0);
+                    // A row faces its street, not the far end of the block.
+                    int t=Abs(dx)<Abs(dz)?(dx>0?3:1):(dz>0?2:0);
                     int shore=99;
                     if(pump){
                         for(int j=0;j<4;j++)for(int d=4;d<=13;d++){
@@ -176,22 +216,25 @@ namespace Fogvale {
                     int gateZ=z+(t==0?1:t==2?-1:0)*(rz+2)*(pump?-1:1);
                     if(Abs(gateX-cx)>=R||Abs(gateZ-cz)>=R)continue;
                     int entry=Id(gateX,gateZ);
-                    if(parent[entry]<0)continue;
+                    if(parent[entry]<0||distance[entry]>22)continue;
+                    int apronX=gateX-Sign(gateX-x),apronZ=gateZ-Sign(gateZ-z);
+                    if(!Dry(apronX,apronZ)||w.HasEdits(apronX,apronZ)||field.Map.Protected(apronX,apronZ)||
+                        Abs(w.Top(gateX,gateZ)-w.Top(apronX,apronZ))>1)continue;
                     int lo=(int)w.Top(x,z),hi=lo;
                     bool ok=true;
                     for(int a=x-rx;a<=x+rx&&ok;a++)for(int b=z-rz;b<=z+rz;b++){
                         if(!Dry(a,b)||occupied[Index(a,b)]!=0||w.HasEdits(a,b)||field.Map.Protected(a,b)||
-                            !square&&Roads[Index(a,b)]>45){ok=false;break;}
+                            Roads[Index(a,b)]>(square?230:45)||square&&(Abs(a-cx)<=1||Abs(b-cz)<=1)){ok=false;break;}
                         int y=(int)w.Top(a,b);lo=Min(lo,y);hi=Max(hi,y);
                         if(hi-lo>(tank?0:1)){ok=false;break;}
                     }
-                    if(!ok||Abs(hi-w.Top(gateX,gateZ))>1||!Access(entry,false))continue;
+                    if(!ok||Abs(hi-w.Top(apronX,apronZ))>1||Abs(hi-w.Top(gateX,gateZ))>1||!Access(entry,false))continue;
                     if(square&&Abs(hi-hub.Y)>1)continue;
                     // Do not sever the surveyed approach with its own new building.
-                    for(int i=entry;i!=start;i=parent[i])
+                    for(int i=entry;i!=parent[i];i=parent[i])
                         if(Abs(X(i)-x)<=rx&&Abs(Z(i)-z)<=rz){ok=false;break;}
                     if(!ok)continue;
-                    double score=H(x,z,439)*3+(hi-lo)*3.2;
+                    double score=H(x,z,439)*2+(hi-lo)*3.2+distance[entry]*1.2;
                     if(pump)score+=shore*2+.125*r;
                     else if(name=="tower"||gun)score+=Abs(r-(gun?extent-5:24))-Min(6,hi-hub.Y)*1.82;
                     else score+=Abs(dx-targetX)+Abs(dz-targetZ);
@@ -202,11 +245,8 @@ namespace Fogvale {
                 if(gun)pt=(pt+2)%4;
                 int sx=pt%2==0?width:depth,sz=pt%2==0?depth:width;
                 int damage=((pattern&1)==0?px-cx:pz-cz)*((pattern&2)==0?1:-1)+pattern%9;
-                if(name=="tenement"&&damage>0){name="breach";height=10;}
-                if(name=="tenement"&&H(px,pz,266)<.48){name="arcade";height=8;}
-                if(name=="breach"&&H(px,pz,517)<.52){name="mill";height=7;}
-                if(name=="cottage"&&H(px,pz,583)<.46){name="barn";height=5;}
-                string id=tank?"ruin.tank":"valley_"+name;
+                bool old=name=="hall"||name=="hq"||name=="library"||name=="forge";
+                string id=old?name:tank?"ruin.tank":"valley_"+name;
                 field.Map.Register(new Barrier(px,pz,sx,sz,baseY,height+py-baseY));
                 Objects.Add(new Landmark(id,px,py,pz,pt,1,false));
                 if(tank)Wrecks++;else Buildings++;
@@ -218,7 +258,7 @@ namespace Fogvale {
                     int a=px+side,b=pz+n;
                     if(!Dry(a,b)||Abs(w.Top(a,b)-py)>1)continue;
                     bool front=pt==0?n>sz/2:pt==2?n< -sz/2:pt==1?side>sx/2:side< -sx/2;
-                    Paint(a,b,front?186:68);
+                    Paint(a,b,(pump?!front:front)?186:68);
                 }
                 // Blast staining fans out from the facade, fading before
                 // the next lot. No extra digging, resources or speed modifiers.
@@ -234,27 +274,37 @@ namespace Fogvale {
                 }
                 return true;
             }
-            // Keep a lane across the square. Waterfront and ridge sites are
-            // optional. Rows along the busier axis thin into outlying cottages.
-            int sign=(pattern&2)==0?1:-1;
-            PlaceLot("fountain",5,5,3,4*sign,4,6,4,7);
+            // The side nearest a supply road is the mill and freight end.
+            int RoadSide(int d){
+                int n=0;
+                for(int u=17;u<=45;u++)for(int v=-22;v<=22;v++)
+                    if(Roads[Index(cx+(alongX?u*d:v),cz+(alongX?v:u*d))]>190)n++;
+                return n;
+            }
+            int sign=RoadSide(1)>=RoadSide(-1)?1:-1;
+            bool Lot(string name,int width,int depth,int height,int u,int v,int spread,int min=10,int max=47)
+                =>PlaceLot(name,width,depth,height,alongX?u*sign:v,alongX?v:u*sign,spread,min,Min(max,extent));
+            Lot("fountain",5,5,3,5,5,5,5,8);
             if(!Objects.Exists(o=>o.Model=="valley_pump"&&Abs(cx-o.X)+Abs(cz-o.Z)<50))
-                PlaceLot("pump",9,7,9,0,0,extent,12,extent);
-            if((pattern&24)!=24)PlaceLot("tower",5,5,12,0,0,31,16,30);
-            int count=0,limit=5+(int)(H(cx,cz,308)*4);
-            foreach(int d in new[]{13,25,36})foreach(int u in new[]{-1,1})foreach(int v in new[]{1,-1}){
-                int x=sign*u*d,z=v*(d==25?17:10);
-                if((pattern&1)!=0)(x,z)=(z,x);
-                if(count<limit&&PlaceLot("tenement",11,7,12,x,z,8,11,extent-3))count++;
-            }
-            if((pattern&4)==0||count>=7)PlaceLot("battery",7,7,3,0,0,extent,27,extent);
-            if((pattern&32)!=0||count>=6)PlaceLot("tank",3,5,2,sign*11,-9,14,8,25);
+                Lot("pump",9,7,9,0,0,extent,12);
+            if(!Lot("hall",9,12,9,-10,-10,8,11,24))Lot("hq",9,8,9,-10,-10,9,11,24);
+            Lot("mill",11,7,7,25,10,11,18);
+            Lot("forge",8,11,8,13,-10,8,10,26);
+            Lot("barn",8,5,5,29,-9,10,21);
+            if((pattern&24)!=24)Lot("tower",5,5,12,0,0,31,16,30);
             int homes=0;
-            for(int j=0;j<14&&homes<Max(4,11-count);j++){
-                double angle=j*2.39996+H(cx,cz,178)*6.28;
-                int r=j%3==0?21:extent-6;
-                if(PlaceLot("cottage",8,5,6,Place.Cell(r*Cos(angle)),Place.Cell(r*Sin(angle)),8,16,extent))homes++;
+            foreach(int u in new[]{-12,-25,-37})foreach(int v in new[]{9,-9}){
+                string kind=u==-12?"arcade":u==-37&&v<0?"breach":"tenement";
+                if(Lot(kind,11,7,kind=="arcade"?8:kind=="breach"?10:12,u,v,8))homes++;
             }
+            if(homes>=3)Lot("library",12,12,9,10,11,8,12,26);
+            int farmSide=(pattern&2)==0?1:-1;
+            Lot("barn",8,5,5,-9,32*farmSide,13,27);
+            foreach(int v in new[]{22,-22,34,-34})foreach(int u in new[]{-9,9}){
+                if(homes<9&&Lot("cottage",8,5,6,u,v,11,14))homes++;
+            }
+            if((pattern&4)==0||homes>=7)Lot("battery",7,7,3,0,0,extent,27);
+            if((pattern&32)!=0||homes>=6)Lot("tank",3,5,2,11,-9,14,8,25);
         }
     }
 }

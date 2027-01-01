@@ -27,10 +27,11 @@ namespace Fogvale
                     reserve.Remove(u.Id);continue;
                 }
                 if(slot==null)reserve.Add(u.Id,slot=new MissionSlot{Anchor=u.Position});
-                double best=u.Type.Sight;
+                double best=Recon.MaxReach(u.Type.Sight);
                 Contact? nearest=null;
                 foreach(var t in enemies){
-                    if((u.Type.Gun.Targets&t.Class)==0||slot.Anchor.Distance(t.At)>u.Type.Sight)continue;
+                    if((u.Type.Gun.Targets&t.Class)==0||
+                       slot.Anchor.Distance(t.At)>Recon.Reach(u.Type.Sight,slot.Anchor.Y+u.Spec.Height*.9,t.At.Y+Recon.Marker))continue;
                     double d=u.Position.Distance(t.At);
                     if(d<=best){best=d;nearest=t;}
                 }
@@ -117,7 +118,7 @@ namespace Fogvale
                 if((gun.Targets&t.Class)==0)continue;
                 double d=u.Position.Distance(t.At);
                 bool objective=attack&&t.P!=null&&t.P.Id==m.Draft.TargetPost;
-                if(d>u.Type.Sight+Min(18,u.Type.Sight/3)&&!objective)continue;
+                if(d>Recon.MaxReach(u.Type.Sight)&&!objective)continue;
                 if(!attack&&!area.Contains(t.At)&&d>gun.Range){
                     double x=Max(area.X,Min(area.X+area.Width-1,t.At.X));
                     double z=Max(area.Z,Min(area.Z+area.Depth-1,t.At.Z));

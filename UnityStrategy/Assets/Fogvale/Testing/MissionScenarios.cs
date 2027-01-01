@@ -116,8 +116,13 @@ namespace Fogvale
                 $"scans={b.Intel[0].Revision-before} newCells={b.Intel[0].Explored.Count-seen}");
         }
 
-        static void Assault(Action<string,bool,string> check){
+        static void Assault(Action<string,bool,string> check,bool early){
             var a=Arena();var b=a.Battle;
+            // Test late-game tank retargeting after the emergency grid has burnt out.
+            if(!early){
+                Advance(a,TrialRules.GridEnd);
+                check("assault-grid-off",b.HomeField(1).Strength==0,"time="+a.Works.Time);
+            }
             var enemy=b.Teams[1];
             var target=enemy.Get(Facility.Extractor);
             var next=enemy.Get(Facility.Depot);
@@ -143,11 +148,16 @@ namespace Fogvale
             request.Priorities.Clear();
             Advance(a,.5);
             bool wounded=attackers.Any(u=>u.Hp>0&&u.Hp<u.Type.Health*.5&&u.MissionId==m.Id&&!u.Retreating);
-            check("23.Priority",m.Request.Priorities.Count==2&&attackers.Any(u=>u.Focus?.P==target),
+            check(early?"grid-early-priority":"23.Priority",m.Request.Priorities.Count==2&&attackers.Any(u=>u.Focus?.P==target),
                 $"selected={m.Request.TargetPost} extractor={target.Id} hp={target.Hp}");
             double elapsed=0;
             while(elapsed<42&&target.Hp>0){Advance(a,.5);elapsed+=.5;}
             Advance(a,.5);
+            if(early){
+                check("grid-early-assault",target.Hp>0&&attackers.All(u=>u.Hp==0)&&m.Terminal,
+                    $"protected mine={target.Hp}/{target.MaxHp} surviving attackers={attackers.Count(u=>u.Hp>0)}");
+                return;
+            }
             check("26.Retarget",target.Hp==0&&m.Request.TargetPost==next.Id,
                 $"elapsed={elapsed:F1} next={m.Request.TargetPost} depot={next.Id} hp={target.Hp}");
             check("25.HoldOrder",wounded&&!m.Terminal&&attackers.All(u=>!u.Retreating)&&attackers.Any(u=>u.MissionId==m.Id&&u.Hp>0),
@@ -241,6 +251,7 @@ namespace Fogvale
         static void EngineeringMission(Action<string,bool,string> check){
             var a=Arena();var b=a.Battle;
             var p=b.Teams[0].Get(Facility.Command);
+            Advance(a,8); // First 20 ore at the normal opening rate.
             int ore=b.Current.Ore;
             bool submitted=b.Upgrade(p);
             var task=a.Missions.For(0).FirstOrDefault();
@@ -268,7 +279,8 @@ namespace Fogvale
         internal static void Run(Action<string,bool,string> check){
             Deploy(check);
             Patrol(check);
-            Assault(check);
+            Assault(check,true);
+            Assault(check,false);
             ContactTest(check,"plain",false);
             ContactTest(check,"plain",true);
             ContactTest(check,"ridge",false);

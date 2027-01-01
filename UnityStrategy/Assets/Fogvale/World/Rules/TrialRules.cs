@@ -61,7 +61,9 @@ namespace Fogvale
         };
         public static int PlacedCost(int cost,Grade grade)=>grade==Grade.Light?
             Max(1,(int)Floor(cost*Strength(grade))):(int)Ceiling(cost*Strength(grade));
-        public const int StartOre=1080,MaxLevel=5,QueueLimit=14,ReserveCapacity=480,BoostCost=35;
+        public const int StartOre=720,MaxLevel=5,QueueLimit=14,ReserveCapacity=480,BoostCost=35;
+        public const int GridStable=180,GridEnd=300,GridRadius=56,GridCore=20,GridMargin=3;
+        public const double GridReduction=.9,GridGunBonus=1.5,GridUnitBonus=.75,GridBuffer=1;
         public const double StructureDamageMultiplier=.33,RetreatSpeed=1.35,DropTime=2.5,
             CraterThreshold=65,CraterFactor=.48,ShieldDelay=12,Recovery=18,AmmoPeriod=12,BoostSeconds=32,VisionInterval=.35,Survival=.5;
         public static readonly int[] Income={170,213,250,280,300},Cap={1280,1580,1880,2170,2450},Population={26,42,60,78,96};

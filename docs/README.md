@@ -1,17 +1,21 @@
-# 资料地图
+# 雾谷战区 · 资料地图
 
-[当前源码合并复核](iterations/VALLEY_MERGE.md) · [废墟和树木制作](art/TOWNS.md) · [Valley 资产清单](art/valley.csv) · [原美术演示版验收](iterations/TOWNS.md)
+第一次玩先看[作战席操作](design/MISSIONS.md)。接手开发先看[本轮合并与验收](iterations/INTEGRATION.md)和[目录使用规范](engineering/WORKSPACE.md)。同一条规则只在一个位置维护，历史记录保留当时的种子、版本和失败样本。
 
-[交接与已知问题](iterations/MISSIONS.md) · [性能报告](iterations/MISSION_PERFORMANCE.md) · [源码和工作分配](iterations/MISSION_SOURCES.md)
+## 本轮功能
 
-现行入口为[作战席操作](design/MISSIONS.md)、[军事任务系统](architecture/MISSIONS.md)、[复测方法](engineering/MISSIONS.md)、[逐项验收](iterations/MISSION_CHECKS.md)和[自动接敌实验](research/MISSION_FIRE.md)。下文 COMMAND 记录前一版。
+|内容|规则与实现|实验和证据|
+|---|---|---|
+|任务、开局经济、防护阵列|[操作](design/MISSIONS.md) · [任务契约](architecture/MISSIONS.md)|[窗口复测](engineering/MISSIONS.md) · [追踪表](iterations/MISSION_CHECKS.md) · [交战研究](research/MISSION_FIRE.md)|
+|山谷聚落、给水供电、农田和记忆|[美术规范](art/TOWNS.md) · [环境归属](architecture/domains/Environment.md)|[聚落实测](iterations/SETTLEMENTS.md) · [模型清单](art/valley.csv)|
+|选址、矿石、地形与视野|[生成机制](architecture/STRATEGY_TERRAIN.md) · [三维观察](research/STRATEGY_VISION.md)|[仿真](iterations/STRATEGY_TERRAIN.md) · [实战与断桥](iterations/STRATEGY_BATTLES.md) · [反方复核](iterations/STRATEGY_REDTEAM.md)|
+|桥梁、坡道、隧道|[模型与截面](art/ENGINEERING.md) · [表现归属](architecture/domains/Presentation.md)|[可复现几何检查](../tools/unity/strategy/atelier/engineering/) · [交通变化](research/STRATEGY_TRAFFIC.md)|
 
-指挥台与地表从 `research/COMMAND.md` 进入。视觉规则、操作图与实测分别见 `art/COMMAND.md`、`engineering/COMMAND.md`、`iterations/COMMAND.md`。
-
-从问题进入。表中每行是一个事实的维护位置。更新实现时同步对应说明，复测追加证据。历史意见、目标与当前可验证的行为分开维护。
+## 长期维护
 
 |问题|权威入口|状态和维护责任|
 |---|---|---|
+|山谷为何成为战场，玩家为谁而战|[故事背景](design/README.md#故事背景)|核心设定。山谷地理、战前聚落、矿脉争夺与玩家目标|
 |如何开局和下令，规则是什么|[设计](design/README.md) · [全参数表](design/PARAMETERS.md)|现行。规则作者改源码后重新生成表|
 |事实和写权限在哪里|[世界模型](architecture/WORLD_MODEL.md) · [领域边界和调用图](architecture/DOMAINS.md)|按字段确定实际写入者与更新顺序|
 |如何并行修改和验收|[22 个领域说明](architecture/domains/README.md) · [分支与所有权](engineering/PARALLEL.md) · [两轮并行记录](iterations/PARALLEL_EVIDENCE.md) · [交付和遗留风险](iterations/PARALLEL.md)|集成负责人冻结接口和共享文件，开发者在各自工作树复测|
@@ -26,14 +30,6 @@
 
 状态用语为**已实现**、**已决定待实施**、**待验证**、**历史/停用**。已实现以当前源码与可重现结果为准，运行差异另留记录，不能仅靠文档判定通过。
 
-## 本机历史索引
+## 版本复盘
 
-原始资料沿用原路径，避免破坏旧链接。旧项目指南、历史过程、原版架构、专项验收不作为当前规范，不随新检出复制。下列路径均相对本机工作区。
-
-|组|旧资料|
-|---|---|
-|协作与里程碑|`AGENT_GUIDE.md`、`docs/PROGRESS.md`、`docs/MODULE_INDEX.md`、`docs/UNITY_MIGRATION.md`|
-|设计与旧数值|`docs/GAME_DESIGN.md`、`docs/BALANCE.md`、`docs/RULES_TEST.md`|
-|工程和美术|`docs/ART_ASSETS.md`、`docs/CAMPS.md`、`docs/GARRISON.md`、`docs/RTS_HANDOFF.md`|
-|历史原型与审计|`docs/ARCHITECTURE.md`、`docs/AUDIT_REPORT.md`|
-|原始上下文及归档|`docs/archive/`、`instruction/`、`reports/`。仅按明确的追溯需求读取，不迁入现行设计层|
+按[版本索引](releases/README.md)定位历次构建。早期[指挥台](engineering/COMMAND.md)、[任务指挥](iterations/MISSIONS.md)、[性能数据](iterations/MISSION_PERFORMANCE.md)、[河谷合并](iterations/VALLEY_MERGE.md)和[原美术版](iterations/TOWNS.md)分别对应各自的代码和验收环境。历史文件中的“当前”指记录写成时。旧资产、日志与本机项目按[归档映射](engineering/WORKSPACE.md#历史资料)查找。

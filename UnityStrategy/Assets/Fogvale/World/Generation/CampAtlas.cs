@@ -14,6 +14,7 @@ namespace Fogvale
         const int GateSteps=5;
         sealed class Survey
         {
+            public Survey alternative;
             public int a,b;
             public int[] path;
             public int[] sites;
@@ -179,7 +180,9 @@ namespace Fogvale
                 proposals.Add(new Survey{a=a,b=sites[1],path=routes[0],sites=sites.ToArray(),routes=routes.ToArray(),
                     score=Min(1.16,worst/goal)+.16*quality/Factions});
             }
-            return proposals.OrderByDescending(p=>p.score);
+            var ordered=proposals.OrderByDescending(p=>p.score);
+            if(OriginalMap)return ordered;
+            return PreferSites(ordered.ToList(),open,goal);
         }
 
         // Dampen short-wavelength curvature, retaining the hillside's first
@@ -254,7 +257,7 @@ namespace Fogvale
                     sites[k]=Orient(s.sites[k],true);if(sites[k]==null)return null;
                 }
                 var routes=Array.ConvertAll(s.routes,r=>Array.ConvertAll(r,i=>(X(i),Z(i))));
-                return new CampPlan(sites[0],sites[1],routes[0],0,routes[0].Length-1,sites,routes);
+                return new CampPlan(sites[0],sites[1],routes[0],0,routes[0].Length-1,sites,routes,OriginalMap);
             }
             var a=Orient(s.a,true);if(a==null)return null;
             var b=Orient(s.b,false);if(b==null)return null;

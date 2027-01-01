@@ -71,7 +71,11 @@ namespace Fogvale
                 JsonUtility.FromJson<SummitPlan>(Resources.Load<TextAsset>("Summit").text):null;
             if(options.fieldBuild&&options.aiCount>3)options.size=1024;
             var gen=options.garden?null:new MapGenerator(long.Parse(options.seed),options.landscape,options.size,options.heightRange);
-            if(options.rules&&gen!=null){gen.OpposingBases=true;gen.Factions=options.fieldBuild?options.aiCount+1:2;}
+            if(options.rules&&gen!=null){
+                gen.OpposingBases=true;
+                gen.Factions=options.fieldBuild?options.aiCount+1:2;
+                gen.OriginalMap=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-fvOriginalMap")>=0;
+            }
             loadClock.Restart();
             var next=options.garden?ArtGarden.Create():options.range?WorksRange.Create():gen.Generate(summit); generationMs=loadClock.ElapsedMilliseconds;
             View?.Dispose();

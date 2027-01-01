@@ -47,7 +47,8 @@ namespace Fogvale {
                     if(!w.Inside(x-rx,z-rz)||!w.Inside(x+rx,z+rz))return null;
                     int y=(int)w.Top(x,z);
                     for(int i=x-rx;i<=x+rx;i++)for(int j=z-rz;j<=z+rz;j++)
-                        if(occupied.Contains((i,j))||army.Map.Protected(i,j)||w.Top(i,j)!=y||w.WaterTop(i,j)>y||w.HasEdits(i,j))return null;
+                        if(occupied.Contains((i,j))||army.Scene.Crops?[(j-w.MinXZ)*w.Size+i-w.MinXZ]>0||
+                            army.Map.Protected(i,j)||w.Top(i,j)!=y||w.WaterTop(i,j)>y||w.HasEdits(i,j))return null;
                     for(int i=x-rx;i<=x+rx;i++)for(int j=z-rz;j<=z+rz;j++)occupied.Add((i,j));
                     return new Landmark(id=="rubble"?"ruin.rubble":id=="yard"?"valley_yard":"street_"+id,x,y,z,turn,1,true);
                 }
@@ -63,9 +64,6 @@ namespace Fogvale {
                         if(ByStreet(sx*j,sz)&&rnd.Next(4)!=0&&Piece("curb",sx*j,sz*3,sz==1?0:2,1,1) is Landmark curb)yield return curb;
                         if(ByStreet(sx,sz*j)&&rnd.Next(4)!=0&&Piece("curb",sx*3,sz*j,sx==1?3:1,1,1) is Landmark edge)yield return edge;
                     }
-                    int lead=rnd.Next(7,15);
-                    if(ByStreet(sx*lead,sz)&&Piece("lamp",sx*lead,sz*5,rnd.Next(2)*2,2,1) is Landmark fallen)yield return fallen;
-                    else if(ByStreet(sx,sz*lead)&&Piece("lamp",sx*5,sz*lead,rnd.Next(2)*2+1,2,1) is Landmark post)yield return post;
                     // Fragments spill from a missing kerb, leaving the junction
                     // and the through lane open. The quiet side has fewer groups.
                     bool heavy=Scar(key,sx*12,sz*12)>0;

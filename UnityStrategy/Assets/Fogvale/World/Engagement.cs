@@ -35,7 +35,9 @@ namespace Fogvale
         public Recon[] Intel {get;}
         public Recon Sight=>Intel[Active];
         public bool Visible(int side,int x,int z)=>vision.Visible(side,x,z);
-        public bool See(Unit u)=>u.Hp>0&&!u.Sheltered&&u.Transport==null&&(u.Side==Active||Visible(Active,u.Position.I,u.Position.J));
+        public bool Visible(int side,Unit u)=>u.Hp>0&&!u.Sheltered&&u.Transport==null&&
+            (u.Side==side||Intel[side].ContactVisible(u));
+        public bool See(Unit u)=>Visible(Active,u);
         public void Observe(){
             scan=TrialRules.VisionInterval;
             vision.Observe(army.Units,Posts,teamSites);
@@ -58,6 +60,8 @@ namespace Fogvale
         readonly Army army;
         readonly VoxelWorld w;
         public readonly Force[] Teams;
+        readonly HomeField[] grid;
+        public HomeField HomeField(int side)=>grid[side].AtTime(army.Works.Time);
         public readonly List<Post> Posts=new List<Post>();
         public int Active {get;private set;}
         public int Result {get;private set;}
@@ -65,9 +69,10 @@ namespace Fogvale
         public string Message {get;private set;}="";
         internal Engagement(Army a){
             army=a;w=a.World;
-            weapons=new FireControl(this,a.Map);
+            weapons=new FireControl(this,a.Map,Visible);
             a.Works.Bind(new WorkSession(this));
             Teams=new Force[w.Camps?.Sites.Length??2];Intel=new Recon[Teams.Length];
+            grid=new HomeField[Teams.Length];
             vision=new VisionOrders(Intel);
             teamSites=side=>Teams[side].Sites;
             sites=new BuildingWorks(this,Teams,a.Works,a.Map);
@@ -92,6 +97,7 @@ namespace Fogvale
         internal void Begin(){
             for(int i=0;i<Teams.Length;i++){
                 if(Teams[i].Sites.Count!=7)throw new InvalidOperationException("开局设施不完整 "+i);
+                grid[i]=new HomeField(Teams[i].Get(Facility.Command).At,Teams[i].Sites);
                 Intel[i]=new Recon(w);
             }
             Observe();

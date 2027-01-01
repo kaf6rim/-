@@ -48,6 +48,8 @@ public sealed class DesignTables
     void Economy()
     {
         Section("经济与人口");
+        Line($"旧矿区防护阵列在开局 {R.GridStable} 秒内稳压，随后按平方曲线衰减，至第 {R.GridEnd} 秒熔断。半径至少 {R.GridRadius} 米，比最远初始占地外角至少多 {R.GridMargin} 米。");
+        Line($"满功率初始设施减伤 {R.GridReduction:0%}。阵地炮位和驻军对罩内敌军火力分别增加 {R.GridGunBonus:0%} 和 {R.GridUnitBonus:0%}，临时生命最多为基础上限的 {R.GridBuffer:0%}。驻军距总部 {R.GridCore} 米外线性递减至边界。");
         Line($"每方开局 {R.StartOre} 矿。没有有效采集器时，存活的指挥基地每分钟补给 {R.EmergencyIncome} 矿。没有可用仓库时容量为 {R.ReserveCapacity}。满仓暂停采集。");
         Line($"各列按对应设施自身等级读取。起始矿按本方开局矿点位置识别。生产队列上限 {R.QueueLimit}，排队即占用人口。");
         Header("等级 起始矿/分 外矿/分 仓库容量 兵营人口 兵工厂新增兵种");

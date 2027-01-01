@@ -12,6 +12,7 @@ namespace Fogvale
             if(!(radius>0)||!World.Inside(p.I,p.J))return 0;
             radius=Min(radius,12);
             Works.Blast(p,radius,Units);
+            Scene?.ScorchBlast(p,radius);
             var mat=World.At(p.I,(int)Floor(p.Y-.05),p.J,true);
             Emit(Cue.Blast,p,mat==Block.Air?Block.Dirt:mat,radius);
             return Scene?.BreakRoots(p,radius)??0;

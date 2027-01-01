@@ -1,8 +1,12 @@
 # 环境与遗迹 · Fogvale.Environment
 
+聚落选田时沿道路可达范围寻找整片等高的天然土。逐行检查田内、田埂和同高接路口，禁止为种田削坡或填水。无合格地块就跳过。耕地方向与地类由环境层提供，麦草外观由表现层生成。[验收](../../iterations/SETTLEMENTS.md)
+
 **运行职责和输入输出**　装配层提供地形、障碍和能力。爆炸决定树木倒伏，在倒伏完成时释放障碍。
 
-**状态归属**　环境物、树根与倒伏阶段。爆炸请求来自战斗，人员任务交工程处理。
+**状态归属**　环境物、树根、倒伏阶段、聚落道路、设施端点、耕地与持续烧痕。爆炸请求来自战斗，人员任务交工程处理。维护支路和田块不改导航成本。设施与作物不产出资源。
+
+**生成顺序**　[TownRoutes](../../../UnityStrategy/Assets/Fogvale/World/Environment/TownRoutes.cs) 连接镇心与桥隧，地块沿街落位。[Utilities](../../../UnityStrategy/Assets/Fogvale/World/Environment/Utilities.cs) 选整组电网、取水点、溢流坝和路灯。[Farmland](../../../UnityStrategy/Assets/Fogvale/World/Environment/Farmland.cs) 沿可达道路筛平地，记录作物行向及独立的对局烧痕。半径来自现有爆炸。初始遗迹着色保持独立。
 
 **入口**　LandscapeInputs、Landscape、Feedback。战略地图先完成桥线、矿区与弹坑布置，再由 [Townships](../../../UnityStrategy/Assets/Fogvale/World/Environment/Townships.cs) 检查干燥地基、门前通路和泵站取水方向，登记真实阻挡，最后种树。树根中心及相邻八格必须干燥。[合并复核](../../iterations/VALLEY_MERGE.md)。跨域调用遵守[线程、事件与错误约定](../DOMAINS.md)。
 

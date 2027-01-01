@@ -9,7 +9,7 @@ namespace Fogvale
     // One contextual sheet owns the next click. The simulation owns every accepted order.
     internal sealed partial class RulesDesk
     {
-        enum Desk { Map, Ground, Site, Unit, Build, Place, Works, Plan, Book }
+        enum Desk { Map, Ground, Site, Unit, Build, Place, Works, Plan, Book, Grid }
         Desk desk;
         Place marker;
         Unit member;
@@ -39,6 +39,7 @@ namespace Fogvale
         void OpenDesk(Desk next){
             ClearAction();
             desk=next;page=0;member=null;inspect=null;unitOrders.selection.Clear();worksUI.SelectCrew();
+            roster=false;
             draft=null;tracked=null;faulted=null;replacing=0;areaDraw=areaReady=picking=onTarget=amending=nestedBuild=false;
             terrainTools.cursor.enabled=terrainTools.hovering=false;
             canvas.panelStart=Time.unscaledTime;
@@ -88,7 +89,7 @@ namespace Fogvale
         Rect Sheet(float w,float h){
             const float width=396;
             float height=desk switch{
-                Desk.Ground=>128, Desk.Unit=>320,
+                Desk.Ground=>128, Desk.Unit=>320, Desk.Grid=>583,
                 Desk.Site=>inspect?.Side!=Side?214:inspect?.Kind==Facility.Arsenal?643:412,
                 Desk.Build=>537, Desk.Place=>275, Desk.Book=>Tasks.Count==0?239:365+LedgerRows,
                 Desk.Plan=>draft?.Kind==MissionKind.Bomb?351+BombRows:462+TeamRows, _=>0
@@ -96,10 +97,11 @@ namespace Fogvale
             return new Rect(w-width-16,92,width,Mathf.Min(height,h-108));
         }
         Rect ToolShelf(float w,float h)=>new Rect((w-802)*.5f,h-79,802,63);
+        float LabelWidth(Post site)=>site==null||session.Rig.Span<=58||!site.Live?116:24+13*site.Spec.Name.Length;
         bool? ContextHit(float w,float h){
             if(!TaskMode)return null;
             bool hit(Rect r)=>r.Contains(canvas.pointer);
-            return WatchHit(canvas.pointer)||hit(new Rect(16,16,w-32,56))||hit(new Rect(16,h-259,219,243))||
+            return WatchHit(canvas.pointer)||hit(new Rect(16,16,w-32,56))||hit(new Rect(16,h-259,219,243))||OnGrid(GridBeacon(w,h),w)||
                 (desk==Desk.Works?hit(worksUI.WorkBounds(w))||hit(ToolShelf(w,h)):hit(Sheet(w,h)));
         }
         Post HitSite(Vector2 pos,bool ground,Vector3Int hit){
@@ -114,7 +116,7 @@ namespace Fogvale
                 var label=session.mapCamera.WorldToScreenPoint(point);
                 var d=(pos-(Vector2)label)/canvas.HudScale;
                 bool hiddenLabel=desk==Desk.Book&&tracked?.Terminal==false&&p.Side==Side&&p.Kind!=Facility.Command;
-                if(!hiddenLabel&&label.z>0&&Mathf.Abs(d.x)<=58&&d.y>=2&&d.y<=24&&(session.Rig.Span<=58||p.Kind==Facility.Command))
+                if(!hiddenLabel&&label.z>0&&Mathf.Abs(d.x)<=LabelWidth(p)*.5f&&d.y>=2&&d.y<=24&&(session.Rig.Span<=74||p.Kind==Facility.Command))
                     tag=p; // Same draw order as the labels. The last visible label is on top.
                 var bounds=new Bounds(point-Vector3.up*height*.5f,new Vector3((float)lot.HalfX*2,height,(float)lot.HalfZ*2));
                 if(label.z<=0||!bounds.IntersectRay(ray,out float dist))continue;
@@ -281,8 +283,10 @@ namespace Fogvale
             canvas.Casing(new Rect(16,16,w-32,56),badge);
             void Divider(float x)=>canvas.Shade(new Rect(x,26,1,36),line);
             canvas.Symbol(0,31,29,28,gold);
-            canvas.Text(70,21,122,25,"雾谷战区",ink,18,true);
-            canvas.Text(70,44,126,20,Livery.Label(Side)+"  /  作战席",soft);
+            if(!GridHeader()){
+                canvas.Text(70,21,122,25,"雾谷战区",ink,18,true);
+                canvas.Text(70,44,126,20,Livery.Label(Side)+"  /  作战席",soft);
+            }
             Divider(196);canvas.Shade(new Rect(210,28,4,32),badge);
             canvas.Digits(226,24,TimeSpan.FromSeconds(session.Works.Time).ToString(@"hh\:mm\:ss"),ink);
             canvas.Text(226,44,142,20,session.paused?"暂停下令":session.Game.Result!=0?"战斗结束":"战况实时",session.paused?gold:soft);

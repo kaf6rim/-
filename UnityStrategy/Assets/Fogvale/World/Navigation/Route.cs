@@ -106,6 +106,46 @@ namespace Fogvale
                 if(cuts!=null)Push(node,land,node.G+a.Distance(land)+2,cuts);
             }
         }
+        // Only for exhausted searches. The remaining fine frontier already
+        // owns real parent chains. Grow a coarser search backwards from the
+        // destination and verify each edge in the actual direction of travel.
+        Node recovered;
+        IEnumerable<int> Recover(int step,int extra){
+            var frontier=new Dictionary<(int,int),Node>();
+            int chunk=0;
+            foreach(var node in heap){
+                var p=node.Leg.End;
+                if(node.G==best[p])frontier[(p.I,p.J)]=node;
+                if(++chunk==16){chunk=0;yield return 0;}
+            }
+            var back=new Queue<Node>();
+            var seen=new HashSet<Place>{goal};
+            back.Enqueue(new Node{Leg=new Leg(goal)});
+            int remain=extra;
+            while(back.Count>0&&remain-->0){
+                var item=back.Dequeue();var at=item.Leg.End;
+                Expanded++;
+                for(int dz=-1;dz<=1;dz++)for(int dx=-1;dx<=1;dx++){
+                    if(!frontier.TryGetValue((at.I+dx,at.J+dz),out var forward)||
+                       !ground.Link(forward.Leg.End,at,spec))continue;
+                    var join=forward;
+                    for(var n=item;n!=null;n=n.Parent)if(!join.Leg.End.Equals(n.Leg.End))
+                        join=new Node{Leg=n.Leg,Parent=join};
+                    recovered=join;
+                    yield break;
+                }
+                foreach(var (dx,dz) in directions){
+                    int x=at.I+dx*step,z=at.J+dz*step;
+                    if(!ground.World.Inside(x,z))continue;
+                    var q=ground.Ground(x,z,at.Y);
+                    if(!seen.Contains(q)&&ground.Link(q,at,spec)){
+                        seen.Add(q);
+                        back.Enqueue(new Node{Leg=new Leg(q),Parent=item});
+                    }
+                }
+                yield return 0;
+            }
+        }
         IEnumerable<int> Search(){
             if(!spec.Mobile||spec.Air||!ground.Stand(from,spec)||!ground.Stand(goal,spec))yield break;
             double d=from.Distance(goal);
@@ -116,10 +156,23 @@ namespace Fogvale
                 Coarse=stride==3;
                 heap.Clear();best.Clear();Push(null,start,0);
                 int limit=Coarse?Min(45000,Max(256,(int)(d*d*.25))):45000;
-                while(heap.Count>0&&limit-->0){
-                    var node=Pop();var p=node.Leg.End;
-                    if(node.G!=best[p])continue;
-                    Expanded++;
+                while(heap.Count>0){
+                    Node node;
+                    if(limit--<=0){
+                        if(Coarse)break;
+                        int previous=Expanded;
+                        foreach(int tick in Recover(8,3000))yield return tick;
+                        // A wide stride may strand a goal in a narrow landing.
+                        if(recovered==null&&Expanded-previous<16)
+                            foreach(int tick in Recover(5,4000))yield return tick;
+                        if(recovered==null)yield break;
+                        node=recovered;
+                    }else{
+                        node=Pop();
+                        if(node.G!=best[node.Leg.End])continue;
+                        Expanded++;
+                    }
+                    var p=node.Leg.End;
                     if(p.Equals(goal)){
                         var list=new List<Leg>();
                         for(var t=node;t!=null;t=t.Parent)list.Add(t.Leg);

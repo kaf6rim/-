@@ -133,9 +133,12 @@ public sealed class Crisis:ActionJournal
         a.Journal=this;
         Mark("fixture",$"{name} HQ{home.Level} arsenal L{factory.Level} hp={factory.Hp} quarters L{barracks.Level}");
         if(name=="rescue"||name=="retry"){
-            b.Hit(new Contact(factory),Fire.AP,5000,false);
+            // This fixture starts after a catastrophic breach. Exercise real absorption too.
+            b.Hit(new Contact(factory),Fire.AP,50000,false);
+            Require(factory.Hp==0,"fixture did not penetrate the opening grid");
             if(name=="rescue"){
-                b.Hit(new Contact(barracks),Fire.AP,5000,false);
+                b.Hit(new Contact(barracks),Fire.AP,50000,false);
+                Require(barracks.Hp==0,"fixture did not destroy quarters");
                 foreach(var u in a.Units)if(u.Side==1)b.Hit(new Contact(u),Fire.AP,5000,false);
             }
         }

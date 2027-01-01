@@ -63,6 +63,9 @@ namespace Fogvale
             }
             session.Rig.Observations=session.View;
             if(options.fieldBuild)session.Rig.FrameHome(site.X,site.Z);else session.Rig.Frame(site.X,site.Z,38,.22f);
+            var grid=session.Game.HomeField(Side);
+            if(TaskMode&&grid.Strength>0)
+                session.Rig.Frame(grid.Center.I,grid.Center.J,(float)grid.Radius*1.21f,session.Rig.Heading);
             overlay.DrawTerrainMap();unitOrders.feedback=session.commander==null?"选择设施升级   ·   兵工厂训练   ·   F2 切换指挥方":"蓝方指挥   ·   兵工厂训练   ·   空格暂停下令";
         }
         internal void Flip(){if(session.commander==null){session.Game.Switch();HomeSide();}}
@@ -398,14 +401,16 @@ namespace Fogvale
             if(!canvas.clicking){
                 int routeMission=TaskMode&&desk==Desk.Book&&tracked?.Terminal==false?tracked.Id:0;
                 if(routeMission==0)squads.FieldOrdersHud(w,h);
-                void Tag(Place p,float up,float ratio,string text,bool ally,int owner){
+                var field=session.Game.HomeField(side);
+                void Tag(Place p,float up,float ratio,string text,bool ally,int owner,Contact entity){
                     var v=session.mapCamera.WorldToScreenPoint(new Vector3((float)p.X,(float)p.Y+up,(float)p.Z));
                     if(v.z<0)return;
                     float a=v.x/canvas.HudScale,b=(Screen.height-v.y)/canvas.HudScale;
                     if(a<0||a>w||b<75||b>h-22)return;
                     if(text!=""){
-                        canvas.FrameBox(new Rect(a-58,b-24,116,22),HudCanvas.panel,HudCanvas.line);
-                        canvas.Text(a-58,b-24,116,22,text,ally?HudCanvas.ink:HudCanvas.enemyInk,12,true,true);
+                        float width=LabelWidth(entity.P);
+                        canvas.FrameBox(new Rect(a-width/2,b-24,width,22),HudCanvas.panel,HudCanvas.line);
+                        canvas.Text(a-width/2,b-24,width,22,text,ally?HudCanvas.ink:HudCanvas.enemyInk,12,true,true);
                     }
                     if(focusFire&&!ally){
                         for(int sign=-1;sign<=1;sign+=2){
@@ -416,19 +421,24 @@ namespace Fogvale
                         }
                     }
                     canvas.Shade(new Rect(a-18,b,36,4),HudCanvas.panel);canvas.Shade(new Rect(a-18,b,36*ratio,3),SquadOrders.SideColor(owner));
+                    if(ally&&field.Strength>0){
+                        int buffer=field.Buffer(entity);
+                        if(buffer>0)canvas.Shade(new Rect(a-18,b+4,36f*buffer/(entity.P?.MaxHp??entity.U.Type.Health),2),HudCanvas.gold);
+                    }
                 }
                 foreach(var p in session.Game.Posts){
                     bool ally=p.Side==side;
                     if(ally?!p.Established&&p.Hp==0:!session.Game.Visible(side,p.At.I,p.At.J)||p.Hp==0)continue;
                     Tag(p.At,p.Hp==0?1:p.Kind==Facility.MachineGun?2.4f:5.6f,p.Hp/(float)p.MaxHp,
-                        (session.Rig.Span>58||routeMission!=0&&ally)&&p.Kind!=Facility.Command?"":p.Spec.Name+(p.Hp==0?" · 遗址":p.Building?" · 在建":"  "+p.Level),ally,p.Side);
+                        (session.Rig.Span>74||routeMission!=0&&ally)&&p.Kind!=Facility.Command?"":p.Spec.Name+(p.Hp==0?" · 遗址":p.Building?" · 在建":"  "+p.Level),ally,p.Side,new Contact(p));
                 }
                 foreach(var u in session.Troops.Units)if(session.Game.See(u))Tag(u.Position,(float)u.Spec.Height+.65f,u.Hp/(float)u.Type.Health,
-                    unitOrders.selection.Contains(u)&&unitOrders.selection.Count==1?u.Spec.Name:"",u.Side==side,u.Side);
+                    unitOrders.selection.Contains(u)&&unitOrders.selection.Count==1?u.Spec.Name:"",u.Side==side,u.Side,new Contact(u));
                 if(routeMission!=0)squads.FieldOrdersHud(w,h,routeMission);
             }
             if(TaskMode){
                 if(!canvas.clicking)DrawOverlay();
+                PaintBeacon(w,h);
                 Briefing(w,h);
             }else StatusRail(w);
             if(session.Game.Result!=0){

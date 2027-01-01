@@ -33,6 +33,7 @@ namespace Fogvale
         public Landscape(LandscapeInputs a,bool garden=false){
             field=a; w=a.World; seed=w.LandscapeSeed;
             Roads=field.Map.Roads=new byte[w.Size*w.Size];occupied=new byte[Roads.Length];
+            Burn=new byte[Roads.Length];
             int bx=a.Base.I,bz=a.Base.J;
             if(a.Summit!=null){
                 var cells=a.Summit.surface;
@@ -59,6 +60,22 @@ namespace Fogvale
                 Lane(bx-6,bz,bx-9,bz+10,1.4);
                 Village(bx,bz,true);
             }
+            if(plan?.Strategic!=true||field.Register==null)LegacyHamlets(a,plan);
+            }
+            if(garden){
+                // Keep the meadow sightline, forest lens and fall corridor clear.
+                Reserve(-22,19,13,16);Reserve(17,-6,5,6);Reserve(-9,51,11,10);
+            }
+            if(w.Camps?.Strategic==true&&a.Register!=null){
+                Aftermath(w.Camps);
+                Townships(w.Camps);
+                Utilities(w.Camps);
+                Farms();
+            }
+            Plants();
+            w.RootSupport=(x,y,z)=>roots.TryGetValue((x,z),out var tree)&&y==tree.Root.Y-1;
+        }
+        void LegacyHamlets(LandscapeInputs a,CampPlan plan){
             for(int i=0;i<w.Size*w.Size/5700;i++){
                 int x=w.MinXZ+32+(int)(H(i,436,15)*(w.Size-64));
                 int z=w.MinXZ+32+(int)(H(i,662,16)*(w.Size-64));
@@ -74,17 +91,6 @@ namespace Fogvale
                 for(int j=0;j<i;j++)if(p.Distance(Villages[j])<p.Distance(q))q=Villages[j];
                 if(p.Distance(q)<213)Lane(p.I,p.J,q.I,q.J,1.38);
             }
-            }
-            if(garden){
-                // Keep the meadow sightline, forest lens and fall corridor clear.
-                Reserve(-22,19,13,16);Reserve(17,-6,5,6);Reserve(-9,51,11,10);
-            }
-            if(w.Camps?.Strategic==true&&a.Register!=null){
-                Aftermath(w.Camps);
-                Townships(w.Camps);
-            }
-            Plants();
-            w.RootSupport=(x,y,z)=>roots.TryGetValue((x,z),out var tree)&&y==tree.Root.Y-1;
         }
         void CampRoads(CampPlan plan){
             foreach(var site in plan.Sites){
@@ -179,7 +185,7 @@ namespace Fogvale
         void Plants(){
             for(int z=w.MinXZ+3;z<=w.MaxXZ-3;z++)for(int x=w.MinXZ+3;x<=w.MaxXZ-3;x++){
                 int k=Index(x,z); double pick=H(x,z,9122);
-                if(pick>.134||Roads[k]>20||Scorch!=null&&Scorch[k]>80||!Dry(x,z))continue;
+                if(pick>.134||Roads[k]>20||Crops?[k]>0||Scorch!=null&&Scorch[k]>80||!Dry(x,z))continue;
                 var c=w.Original(x,z);int y=c.Base;
                 double wood=c.Forest/255.0,wet=c.Humidity/255.0;
                 bool bank=!Dry(x+2,z)||!Dry(x-2,z)||!Dry(x,z+2)||!Dry(x,z-2);

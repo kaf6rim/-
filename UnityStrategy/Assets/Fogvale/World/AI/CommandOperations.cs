@@ -57,10 +57,16 @@ namespace Fogvale
             detachment.Clear();detachment.Add(u);
             return Dispatch(detachment,role,goal,first,number)>0;
         }
+        // Global ids include unseen enemy spawns. Stagger retries and lot
+        // clearing by the stable order of our own roster instead.
+        int LocalNumber(FriendlyUnit u){
+            for(int i=0;i<team.Units.Count;i++)if(team.Units[i]==u)return i+1;
+            throw new InvalidOperationException("Missing friendly unit");
+        }
         void Failed(FriendlyUnit u,Role role,Place at,string reason){
             Note(reason,at,u.Id);
             if(u.Ready&&!u.Job.Assigned)orders.Stop(u);
-            missions.Remove(u);retry[u]=now+6+u.Id%5;
+            missions.Remove(u);retry[u]=now+6+LocalNumber(u)%5;
             if(role==Role.Scout||role==Role.Survey)Avoid(at,45);
             if(Assault(role)){failedApproaches++;nextWave=Min(nextWave,now+8);}
             Reroutes++;
@@ -72,7 +78,9 @@ namespace Fogvale
             foreach(var t in targets){
                 if((gun.Targets&t.Class)==0)continue;
                 double d=u.Position.Distance(t.At);
-                if(d>gun.Range+4)continue;
+                if(d>u.ResponseRange(t))continue;
+                if(task!=null&&(task.Role==Role.Defence||task.Role==Role.Patrol||task.Role==Role.Escort)&&
+                    d>gun.Range&&task.Goal.Distance(t.At)>u.ResponseRange(t))continue;
                 if(t.Class==Targets.Aircraft)d-=gun.Range*3;
                 else if(t.Facility==Facility.Command)d-=gun.Range*2;
                 else if(t.Facility.HasValue&&t.Gun!=null||t.Class==Targets.Vehicles&&gun.Type==Fire.AP)d-=gun.Range;

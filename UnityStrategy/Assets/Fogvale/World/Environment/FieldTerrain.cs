@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using static System.Math;
 
 namespace Fogvale
@@ -29,7 +30,10 @@ namespace Fogvale
                     choices.Add((Abs(d-(frontier?20:65))+.38*Abs(at.Y-center.Y)+H(x,z,712)*6,at));
                 }
                 choices.Sort((p,q)=>p.score!=q.score?p.score.CompareTo(q.score):Index(p.at.I,p.at.J).CompareTo(Index(q.at.I,q.at.J)));
-                foreach(var entry in choices){
+                // Preserve the original ordering and lazy fallback. Survey real
+                // foundation work before committing any land to a candidate.
+                IEnumerable<(Place at,int fill,double height)> Pads(){
+                  foreach(var entry in choices){
                     var at=entry.at;
                     int x=at.I,z=at.J;
                     bool good=true;double lo=at.Y,hi=at.Y,total=0;
@@ -43,6 +47,14 @@ namespace Fogvale
                         }
                     }
                     if(!good||hi*(2*r+1)*(2*r+1)-total>TrialRules.MaxFill)continue;
+                    int fill=(int)(hi*(2*r+1)*(2*r+1)-total);
+                    yield return (at,fill,hi);
+                  }
+                }
+                var ordered=plan.OriginalMap?Pads():RankPads(Pads(),center,frontier);
+                foreach(var entry in ordered){
+                    var at=entry.at;
+                    int x=at.I,z=at.J;
                     Place? path=null;double best=frontier?50:101;
                     foreach(var lane in lanes){
                         double d=lane.Distance(at);
@@ -57,7 +69,7 @@ namespace Fogvale
                         Reserve(Place.Cell(start.X+t*(x-start.X)),Place.Cell(start.Z+t*(z-start.Z)),2,2);
                     }
                     Reserve(x,z,r+3,r+3);
-                    var mine=new Place(x,hi,z);
+                    var mine=new Place(x,entry.height,z);
                     plan.Mines.Add(mine);
                     ExternalMines.Add((mine,start));
                     return true;
@@ -74,6 +86,45 @@ namespace Fogvale
                 }
             }
             plan.Mines.Sort((p,q)=>Index(p.I,p.J).CompareTo(Index(q.I,q.J)));
+        }
+
+        const int SurveyLimit=128,TargetFill=36;
+        IEnumerable<(Place at,int fill,double height)> RankPads(
+            IEnumerable<(Place at,int fill,double height)> source,Place center,bool frontier){
+            // Time equivalent of a fill voxel: two standard workers and the
+            // extra purchase, recovered at the level-one external mine rate.
+            double seconds=TrialRules.FoundationSeconds/2+60.0*TrialRules.FoundationOre/TrialRules.FrontIncome[0];
+            double target=frontier?20:65;
+            var spec=Roster.worker;
+            double Travel(Place at){
+                double duration=0;
+                var route=new Route(field.Map,spec,center,at);
+                if(!route.Advance(1600)||route.Path.Count==0)return double.PositiveInfinity;
+                var a=center;
+                foreach(var leg in route.Path){
+                    var b=leg.End;
+                    double distance=a.Distance(b);
+                    int samples=Max(1,(int)Ceiling(distance*2));
+                    for(int i=0;i<samples;i++){
+                        double f=(i+.5)/samples;
+                        var p=field.Map.Ground(a.X+f*(b.X-a.X),a.Z+f*(b.Z-a.Z),a.Y+f*(b.Y-a.Y));
+                        duration+=distance/(samples*spec.Speed*field.Map.Factor(p,spec));
+                    }
+                    a=b;
+                }
+                return duration;
+            }
+            using var pads=source.GetEnumerator();
+            var pool=new List<(Place at,int fill,double height)>();
+            while(pool.Count<SurveyLimit&&pads.MoveNext())pool.Add(pads.Current);
+            // Never forbid the fallback when a bounded search times out. The
+            // subsequent swept worker spur to the certified dry network is mandatory.
+            var candidates=pool.OrderBy(p=>Abs(p.fill-TargetFill)*seconds+Abs(center.Distance(p.at)-target)/spec.Speed);
+            var best=candidates.Take(6).Select(p=>(pad:p,walk:Travel(p.at)))
+                .OrderBy(e=>Abs((e.pad.fill-TargetFill)*seconds+e.walk-target/spec.Speed));
+            foreach(var e in best)yield return e.pad;
+            foreach(var e in candidates.Skip(6))yield return e;
+            while(pads.MoveNext())yield return pads.Current;
         }
     }
 }

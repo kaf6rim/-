@@ -38,6 +38,7 @@ public static class CombatChecks
         public IReadOnlyList<Post> Posts=>posts;
         public IReadOnlyList<Post> Sites(int side)=>posts.FindAll(p=>p.Side==side);
         public int Sides=>2;
+        public HomeField HomeField(int side)=>default;
         public bool Visible(int side,int x,int z)=>Map.World.Inside(x,z);
         public bool Protected(int x,int z)=>Map.Protected(x,z);
         public ICombatLog Log=>this;

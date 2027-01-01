@@ -14,12 +14,6 @@ DATA = "FogvaleStrategy_Data/"
 STREAM = DATA + "StreamingAssets/"
 LAUNCH = "Start-Fogvale.cmd"
 MANIFEST = "manifest.json"
-CMD = (
-    '@echo off\r\n'
-    'cd /d "%~dp0" || exit /b 1\r\n'
-    'start "" ".\\FogvaleStrategy.exe" -force-d3d11 -screen-fullscreen 0 '
-    '-screen-width 1440 -screen-height 900 -fvQuality standard %*\r\n'
-).encode("ascii")
 
 
 def check(ok, message):
@@ -140,7 +134,8 @@ def package(root, output):
             "File sizes and SHA-256 hashes are in manifest.json (excluding itself).\r\n"
             f"See {STREAM}Notices, Meadow and Units for asset notices and licenses.\r\n"
             "Source document links refer to the corresponding checkout.\r\n")
-    extras = {LAUNCH: CMD, "LOCAL_ALPHA.txt": note.encode("utf-8")}
+    launcher = (root / LAUNCH).read_text(encoding="ascii").replace("\n", "\r\n")
+    extras = {LAUNCH: launcher.encode("ascii"), "LOCAL_ALPHA.txt": note.encode("utf-8")}
     if (root / "THIRD_PARTY.md").is_file():
         extras["THIRD_PARTY.md"] = (root / "THIRD_PARTY.md").read_bytes()
     names = [*files, *extras, MANIFEST]

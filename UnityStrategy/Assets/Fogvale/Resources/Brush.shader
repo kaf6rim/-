@@ -15,9 +15,11 @@ Shader "Fogvale/Brush" {
     O o;float3 p=TransformObjectToWorld(i.p);
     float h=i.stem.x;
     float dist=_FieldEye.w>0?max(_FieldEye.w,distance(p,_FieldEye.xyz)):distance(p,_WorldSpaceCameraPos);
-    float radius=49+23*_FieldDetail;
+    // StrategyCamera supplies focus and orthographic half-height. Retain the
+    // cultivated rows and river banks a little longer than individual grasses.
+    float radius=i.stem.y>20.5?78+22*_FieldDetail:49+23*_FieldDetail;
     float fade=1-smoothstep(.7*radius,radius,dist);
-    if(h>.01&&fade>0){
+    if(h>.01&&fade>0&&i.stem.y<26.5){
      float2 bend=0;
      [loop] for(int j=0;j<_BrushCount;j++){
       float3 d=p-_BrushPos[j].xyz;
@@ -54,6 +56,7 @@ Shader "Fogvale/Brush" {
     half3 base=i.layer>7.5?half3(.138,.342,.082):half3(.266,.401,.078);
     if(i.layer>4.5&&i.layer<7.5)base=half3(.585,.421,.163);
     half3 leaf=base*(.33+1.65*l);
+    if(i.layer>20.5)leaf=c.rgb/max(.5,c.a);
     if(i.layer>11.5&&i.layer<17.5&&(c.r>c.g*.91||c.b>c.g*.91))leaf=lerp(c.rgb,l,.14)*1.17;
     Light sun=GetMainLight(TransformWorldToShadowCoord(i.ws),true,false);
     half back=saturate(dot(normalize(i.ws-_WorldSpaceCameraPos),sun.direction));

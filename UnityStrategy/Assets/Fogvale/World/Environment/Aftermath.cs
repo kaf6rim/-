@@ -79,8 +79,6 @@ namespace Fogvale
                 var q=path[j+1];
                 Cluster(p.x+side*Sign(p.z-q.z)*19,p.z+side*Sign(q.x-p.x)*19,number++);
             }
-            foreach(var hamlet in Villages)if(H(hamlet.I,hamlet.J,580)<.6)
-                Cluster(hamlet.I+20,hamlet.J,number++);
             for(int i=0;i<w.Size*w.Size/37500;i++)
                 Cluster(w.MinXZ+29+(int)(H(i,91,464)*(w.Size-58)),w.MinXZ+29+(int)(H(61,i,465)*(w.Size-58)),number++);
             if(ShellHoles>0)w.Water.Settle();

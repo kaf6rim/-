@@ -63,13 +63,14 @@ public static class MapChecks
             builtTick=(int)Math.Round(a.Works.Time/Engineering.Tick);
         }
         var bridges=s.Spans.Count(r=>r.kind==ProjectKind.Bridge);
-        csv.WriteLine($"{seed},{land},{size},{n},{gen.LayoutPass},{generation},{t.ElapsedMilliseconds},{gap:F2},{c.Mines.Count},{nearest.Min():F2},{nearest.Max():F2},{maxFill},{builtTick},{bridges},{s.Spans.Count-bridges},{s.Wrecks},{s.ShellHoles},{s.BrokenRoad}");
+        var tunnels=s.Spans.Count(r=>r.kind==ProjectKind.Tunnel);
+        csv.WriteLine($"{seed},{land},{size},{n},{gen.LayoutPass},{generation},{t.ElapsedMilliseconds},{gap:F2},{c.Mines.Count},{nearest.Min():F2},{nearest.Max():F2},{maxFill},{builtTick},{bridges},{s.Spans.Count-bridges-tunnels},{s.Wrecks},{s.ShellHoles},{s.BrokenRoad},{tunnels}");
     }
     public static void Run(string dir,bool sweep){
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
         using var csv=File.CreateText(Path.Combine(dir,"maps.csv"));csv.AutoFlush=true;
         using var err=File.CreateText(Path.Combine(dir,"exceptions.txt"));err.AutoFlush=true;
-        csv.WriteLine("seed,terrain,size,factions,layoutPass,generationMs,deployTotalMs,minSeparation,mines,minExpansion,maxExpansion,maxFill,firstExtractorTick,bridges,ramps,largeRuins,craters,roadScars");
+        csv.WriteLine("seed,terrain,size,factions,layoutPass,generationMs,deployTotalMs,minSeparation,mines,minExpansion,maxExpansion,maxFill,firstExtractorTick,bridges,ramps,largeRuins,craters,roadScars,tunnels");
         int ok=0,bad=0;
         void Case(long seed,string land,int size,int count,bool march){
             try{Measure(csv,seed,land,size,count,march);ok++;}

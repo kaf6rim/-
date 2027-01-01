@@ -45,13 +45,17 @@ namespace Fogvale
         public readonly List<Place> Mines=new List<Place>();
         public readonly (int x,int z)[][] Routes;
         public readonly bool Strategic;
+        public readonly bool OriginalMap;
         public readonly (int x,int z)[] Road;
         public readonly int First,Last;
         public CampPlan(Site a,Site b,(int,int)[] road,int first,int last,Site[] sites=null,(int,int)[][] routes=null){
             Main=a; Front=b; Road=road; First=first; Last=last;
+            OriginalMap=true;
             Strategic=sites!=null;
             Sites=sites??new[]{a,b};Routes=routes??new[]{road};
         }
+        public CampPlan(Site a,Site b,(int,int)[] road,int first,int last,Site[] sites,(int,int)[][] routes,bool originalMap)
+            :this(a,b,road,first,last,sites,routes){OriginalMap=originalMap;}
         public Place Point(IHeightQuery w,int index){
             var p=Road[index];
             return new Place(p.x,w.Top(p.x,p.z),p.z);

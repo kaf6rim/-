@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using static System.Math;
 using static Fogvale.Noise;
@@ -38,14 +37,6 @@ namespace Fogvale
             if(deployment!=null)return Reference(deployment);
             if(OpposingBases&&(Factions<2||Factions>MaxFactions))
                 throw new ArgumentOutOfRangeException(nameof(Factions),$"{size} 地图支持 2–{MaxFactions} 方，5、6 方请选择 1024 地图。");
-            foreach(var camps in Layouts()){
-                var result=ExpandWorld(null,camps);
-                if(result!=null&&camps.Fits(result))return result;
-            }
-            throw new InvalidOperationException($"当前地形无法容纳 {Factions} 个相互连通的营地，请更换种子或扩大地图。");
-        }
-        internal IEnumerable<CampPlan> Layouts()
-        {
             // Keep the seed and noise fields. If the watershed is fragmented,
             // vary the bearing, then move the broad belt before routing rivers.
             for(LayoutPass=0;LayoutPass<12;LayoutPass++){
@@ -54,12 +45,24 @@ namespace Fogvale
                 ConnectShoulders();
                 Drainage();
                 var original=(float[])carved.Clone();
-                foreach(var pair in Pairs()){
+                VoxelWorld Validate(Survey pair){
                     Array.Copy(original,carved,n);
                     var camps=Shape(pair,original);
-                    if(camps!=null)yield return camps;
+                    if(camps==null)return null;
+                    var result=ExpandWorld(null,camps);
+                    return result!=null&&camps.Fits(result)?result:null;
+                }
+                foreach(var pair in Pairs()){
+                    var result=Validate(pair);
+                    if(result==null)continue;
+                    if(pair.alternative!=null){
+                        var test=Validate(pair.alternative);
+                        if(test!=null&&ImprovesAccess(result,test))return test;
+                    }
+                    return result;
                 }
             }
+            throw new InvalidOperationException($"当前地形无法容纳 {Factions} 个相互连通的营地，请更换种子或扩大地图。");
         }
         public VoxelWorld Reference(SummitPlan deployment=null)
         {

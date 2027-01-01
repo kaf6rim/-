@@ -17,7 +17,7 @@ namespace Fogvale {
                 w.Camps.Mines.Add(new Place(-69,0,-13));w.Camps.Mines.Add(new Place(69,0,-13));
                 w.Camps.Mines.Add(new Place(-23,0,-15));w.Camps.Mines.Add(new Place(23,0,-15));
 #else
-                w=new VoxelWorld(size,512,cells,camps:new CampPlan(a,b,Array.Empty<(int,int)>(),0,0));
+                w.Camps=new CampPlan(a,b,Array.Empty<(int,int)>(),0,0);
 #endif
             }
             var army=new Army(w);

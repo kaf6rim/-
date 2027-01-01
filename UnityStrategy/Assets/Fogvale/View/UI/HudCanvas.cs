@@ -84,7 +84,36 @@ namespace Fogvale
             }
             GUI.color=Color.white;
         }
+        Texture2D pulseMask;
+        internal void Pulse(Vector2 at,Color tint,float power,float phase,bool focus){
+            if(pulseMask==null){
+                const int n=64;
+                var pixels=new Color32[n*n*2];
+                for(int y=0;y<n;y++)for(int x=0;x<n;x++){
+                    float d=Vector2.Distance(new Vector2(x+.5f,y+.5f),new Vector2(32,32));
+                    pixels[y*n*2+x]=new Color(1,1,1,Mathf.Clamp01(30-d));
+                    pixels[y*n*2+x+n]=new Color(1,1,1,Mathf.Clamp01(2-Mathf.Abs(d-28)));
+                }
+                pulseMask=new Texture2D(n*2,n,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp};
+                pulseMask.SetPixels32(pixels);pulseMask.Apply(false,true);
+            }
+            void Dot(float r,Color color,bool ring=false){
+                GUI.color=color;
+                GUI.DrawTextureWithTexCoords(new Rect(at.x-r,at.y-r,2*r,2*r),pulseMask,new Rect(ring?.5f:0,0,.5f,1));
+            }
+            Color old=GUI.color;
+            float alpha=Mathf.Sqrt(power);
+            for(int i=0;i<2;i++){
+                float t=Mathf.Repeat(phase+i*.5f,1);
+                Dot(9+18*t,new Color(tint.r,tint.g,tint.b,(1-t)*alpha),true);
+            }
+            float size=(focus?10:8)+Mathf.Sin(phase*Mathf.PI*2);
+            Dot(size+2,new Color(shadow.r,shadow.g,shadow.b,alpha));
+            tint.a=alpha;Dot(size,tint);Dot(size*.4f,new Color(1,1,1,alpha));
+            GUI.color=old;
+        }
         internal void Release(){
+            if(pulseMask!=null)Object.Destroy(pulseMask);
             if(plate!=null)Object.Destroy(plate);
             if(readout!=null)Object.Destroy(readout);
         }

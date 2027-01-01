@@ -25,11 +25,15 @@ namespace Fogvale
 
     public static class ChunkMesher
     {
+        // Mesh tags only, outside the material atlas. Four cap variants
+        // correspond to the two row directions, fallow and the headland.
+        public const int Bed=15,SoilWall=19;
         const int N=ChunkSize,S=N+2;
         struct Cell {
             public int top,low;
             public double water;
             public Block skin;
+            public byte crop;
             public bool changed,used;
         }
         static int I(int x,int z)=>(z+1)*S+x+1;
@@ -44,7 +48,7 @@ namespace Fogvale
                 int sum=0; bool dry=true;
                 for(int b=-1;b<=3&&dry;b++) for(int a=-1;a<=3;a++){
                     var c=cells[I(x+a,z+b)];
-                    if(c.water!=Column.Dry){dry=false; break;}
+                    if(c.water!=Column.Dry||c.crop!=0){dry=false; break;}
                     if(a>=0&&a<3&&b>=0&&b<3) sum+=c.top;
                 }
                 if(!dry) continue;
@@ -56,7 +60,7 @@ namespace Fogvale
                 }
             }
         }
-        static bool Matches(Cell c,Cell other)=>!other.used&&c.skin==other.skin&&c.top==other.top;
+        static bool Matches(Cell c,Cell other)=>!other.used&&c.top==other.top&&c.crop==other.crop&&(c.crop!=0||c.skin==other.skin);
         static void Cap(Cell[] cells,List<Quad> output,int x,int z,int ox,int oz)
         {
             Cell c=cells[I(x,z)];
@@ -70,7 +74,7 @@ namespace Fogvale
                 h++;
             }
             for(int a=0;a<w;a++) for(int b=0;b<h;b++) cells[I(x+a,z+b)].used=true;
-            output.Add(new Quad(x+ox,c.top,z+oz,w,h,Face.Up,(int)c.skin));
+            output.Add(new Quad(x+ox,c.top,z+oz,w,h,Face.Up,c.crop!=0?Bed+c.crop-1:(int)c.skin));
         }
         static void Wall(List<Quad> output,int x,int z,int bottom,int top,Face face,int tile)
         {
@@ -91,7 +95,7 @@ namespace Fogvale
             int y=c.top;
             if(bottom>=y) return;
             if(c.skin==Block.Stone){ Wall(output,x,z,bottom,y,face,(int)Block.Stone); return; }
-            Wall(output,x,z,y-1,y,face,Side(c.skin));
+            Wall(output,x,z,y-1,y,face,c.crop!=0?SoilWall:Side(c.skin));
             if(bottom<y-1) Wall(output,x,z,y-2,y-1,face,(int)Block.Dirt);
             if(bottom<y-2) Wall(output,x,z,y-3,y-2,face,(int)Block.Sand);
             if(bottom<y-3) Wall(output,x,z,y-4,y-3,face,(int)Block.Gravel);
@@ -102,15 +106,17 @@ namespace Fogvale
         static void EditedWall(VoxelWorld world,List<Quad> output,Cell c,Cell other,int x,int z,int dx,int dz,Face face)
         {
             int start=other.low;
-            Block run=Block.Air;
+            int run=-1;
             for(int y=start;y<=c.top;y++){
                 var block=y<c.top&&world.CubeAt(x+dx,y,z+dz)==Block.Air?world.CubeAt(x,y,z,true):Block.Air;
-                if(block==run) continue;
-                if(run!=Block.Air) Wall(output,x,z,start,y,face,Side(run));
-                start=y; run=block;
+                int tile=block==Block.Air?-1:c.crop!=0&&y==c.top-1?SoilWall:Side(block);
+                if(tile==run) continue;
+                if(run>=0) Wall(output,x,z,start,y,face,run);
+                start=y; run=tile;
             }
         }
-        public static ChunkMesh Build(VoxelWorld world,int id,bool coarse)
+        public static ChunkMesh Build(VoxelWorld world,int id,bool coarse)=>Build(world,id,coarse,null);
+        public static ChunkMesh Build(VoxelWorld world,int id,bool coarse,byte[] crops)
         {
             var result=new ChunkMesh();
             int ox=world.MinXZ+id%world.Across*N,oz=world.MinXZ+id/world.Across*N;
@@ -122,6 +128,10 @@ namespace Fogvale
                 c.water=world.WaterTop(wx,wz);
                 c.skin=world.CubeAt(wx,c.top-1,wz,true);
                 c.changed=world.Inside(wx,wz)&&world.Edited(world.ChunkAt(wx,wz))&&world.HasEdits(wx,wz);
+                if(crops!=null&&world.Inside(wx,wz)){
+                    byte crop=crops[(wz-world.MinXZ)*world.Size+wx-world.MinXZ];
+                    if(crop!=0&&world.SurfaceIntact(wx,wz)&&c.top==world.Original(wx,wz).Base)c.crop=crop;
+                }
             }
             if(coarse&&!world.Edited(id)) Reduce(cells);
             for(int z=0;z<N;z++) for(int x=0;x<N;x++){

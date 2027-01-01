@@ -97,7 +97,7 @@ namespace Fogvale
             Tag('@');w.Write(side);w.Write(battle.Intel[side].Revision);w.Write(f.Ore);
             w.Write(f.Population);w.Write(battle.Used(side));w.Write(f.Income);w.Write(f.Capacity);
             foreach(var u in army.Units){
-                if(u.Hp<=0||u.Side!=side&&(!u.Ready||!battle.Visible(side,u.Position.I,u.Position.J)))continue;
+                if(u.Hp<=0||u.Side!=side&&(!u.Ready||!battle.Visible(side,u)))continue;
                 w.Write(u.Id);Pos(w,u.Position);w.Write(u.Hp);w.Write(u.Heading);w.Write(u.Spec.Key);
             }
             foreach(var p in battle.Posts){

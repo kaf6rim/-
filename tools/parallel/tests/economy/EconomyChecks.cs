@@ -59,7 +59,9 @@ public sealed class EconomyChecks : ActionJournal, IOrderIssuer
         Check(entries.Count==2&&entries[0]==(home.Id,1,"mine")&&entries[1]==(front.Id,1,"mine"),"mine carry or source");
         production.Produce(1,12);
         Check(Team.Ore==TrialRules.StartOre+2+Team.Income/5,"combined mine income");
-        production.Produce(1,60);
+        // Allow both mines time to reach capacity from the configured opening balance.
+        double refill=60d*(Team.Capacity-Team.Ore+2)/Team.Income;
+        production.Produce(1,refill);
         Check(Team.Capacity==TrialRules.Cap[0]&&Team.Ore==Team.Capacity,"warehouse cap");
         var prior=(entries.Count,home.Remainder,front.Remainder);
         production.Produce(1,60);
@@ -85,7 +87,7 @@ public sealed class EconomyChecks : ActionJournal, IOrderIssuer
         production.Produce(1,1);
         Check(Team.Training==1&&gateChecks==0,"paused factory made progress");
         factory.Building=false;
-        production.Produce(1,240);
+        production.Produce(1,60d*(Team.Capacity-Team.Ore+1)/Team.Income);
         Check(Team.Ore==Team.Capacity&&Team.Queue.Count==1&&gateChecks==1,"blocked deployment lost paid unit");
         Check(production.CancelTraining(side)&&Team.Ore==Team.Capacity+rifle.Cost,"refund clipped at storage limit");
         Check(Team.Training==0&&production.Used(1)==0&&!production.CancelTraining(side),"empty queue refund or population");

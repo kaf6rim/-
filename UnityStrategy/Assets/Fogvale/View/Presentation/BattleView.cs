@@ -26,6 +26,7 @@ namespace Fogvale
             escortInk=Own(new Material(domeInk));escortInk.SetVector("_FieldColor",new Vector4(1,.48f,.075f,1));
             traceInk=Own(new Material(selected));traceInk.SetColor("_BaseColor",new Color(1,.68f,.21f));
             canopy=Own(new FortMesh(1).Screen());
+            InitHomeCanopies();
             InitRecon();
         }
         void Field(Vector3 pos,float radius,bool escort=false){
@@ -54,6 +55,7 @@ namespace Fogvale
             foreach(var p in battle.Posts){
                 bool local=p.Side==battle.Active;
                 bool show=play&&!p.Filling&&p.Hp>0&&(local||battle.Visible(battle.Active,p.At.I,p.At.J));
+                if(p.Kind==Facility.Command)DrawHomeCanopy(p,show,local);
                 lots.TryGetValue(p.Id,out var pair);
                 if(!show){
                     if(pair.body!=null){pair.body.gameObject.SetActive(false);pair.basePlate.gameObject.SetActive(false);}

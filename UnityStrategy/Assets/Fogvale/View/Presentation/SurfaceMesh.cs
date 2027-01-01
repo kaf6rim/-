@@ -58,41 +58,10 @@ namespace Fogvale
             for(int z=z0;z<z0+n;z++) for(int x=x0;x<x0+n;x++){
                 if(!world.HasEdits(x,z)) continue;
                 foreach(var (row,b) in world.Shapes(x,z)){
-                    var at=new GridPoint(x,row,z);
-                    Add(at,b);
-                    if(b.Kind==ProjectKind.Bridge&&b.Role==Part.Deck&&world.CableEdges.TryGetValue(at,out var cable))
-                        Rigging(at,b,cable.length,cable.offset,cable.side);
+                    Add(new GridPoint(x,row,z),b);
                 }
             }
             return Finish("Structures");
-        }
-        // Each span owns only the cable over that slab. The chunk rebuild on
-        // destruction removes both its floor and the corresponding hanger.
-        void Rigging(GridPoint p,Piece b,int length,int offset,int side){
-            var along=b.AlongX?Vector3.right:Vector3.forward;
-            var outer=(b.AlongX?Vector3.forward:Vector3.right)*side;
-            var origin=new Vector3(p.X,0,p.Z)+outer*.41f;
-            Vector3 Top(float x)=>origin+along*x+Vector3.up*Mathf.Lerp((float)b.Low,(float)b.High,x+.5f);
-            float Cable(float x){
-                float t=2*(offset+x)/length-1;
-                return 1.06f+Mathf.Min(5.6f,length*.12f)*t*t;
-            }
-            void Beam(Vector3 a,Vector3 c,float radius,Block material){
-                var u=outer*radius;
-                var v=Vector3.Cross((c-a).normalized,outer)*radius;
-                float tile=(int)material;
-                Face(a-u-v,a+u-v,c+u-v,c-u-v,tile);
-                Face(a+u+v,a-u+v,c-u+v,c+u+v,tile);
-                Face(a-u+v,a-u-v,c-u-v,c-u+v,tile);
-                Face(a+u-v,a+u+v,c+u+v,c+u-v,tile);
-                Face(c-u-v,c+u-v,c+u+v,c-u+v,tile);
-            }
-            var left=Top(-.5f);var right=Top(.5f);
-            Beam(left-Vector3.up*.17f,right-Vector3.up*.17f,.17f,Block.Wood);
-            Beam(left+Vector3.up*Cable(-.5f),right+Vector3.up*Cable(.5f),.08f,Block.Iron);
-            bool anchor=offset==0||offset==length;
-            if(anchor||offset%3==0)Beam(Top(0),Top(0)+Vector3.up*(Cable(0)+(anchor?.45f:0)),
-                anchor?.22f:.065f,anchor?Block.Wood:Block.Iron);
         }
     }
 }

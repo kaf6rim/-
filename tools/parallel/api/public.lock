@@ -86,6 +86,7 @@ Fogvale.Combat	@ref Fogvale.Events
 Fogvale.Combat	@ref Fogvale.Navigation
 Fogvale.Combat	@ref Fogvale.Rules
 Fogvale.Combat	@ref Fogvale.Terrain
+Fogvale.Combat	Fogvale.HomeField Fogvale.ICombatField.HomeField(int side)
 Fogvale.Combat	Fogvale.ICombatLog Fogvale.ICombatField.Log { get; }
 Fogvale.Combat	Fogvale.IWorkInterrupt Fogvale.ICombatField.Interrupt { get; }
 Fogvale.Combat	System.Collections.Generic.IReadOnlyList<Fogvale.Post> Fogvale.ICombatField.Posts { get; }
@@ -100,6 +101,7 @@ Fogvale.Combat	public Fogvale.Contact Fogvale.Round.Source
 Fogvale.Combat	public Fogvale.Contact Fogvale.Round.Target
 Fogvale.Combat	public Fogvale.Fire Fogvale.Round.Type
 Fogvale.Combat	public Fogvale.FireControl.FireControl(Fogvale.ICombatField field, Fogvale.Passage map)
+Fogvale.Combat	public Fogvale.FireControl.FireControl(Fogvale.ICombatField field, Fogvale.Passage map, System.Func<int, Fogvale.Unit, bool> visibleUnit)
 Fogvale.Combat	public Fogvale.Place Fogvale.Round.From
 Fogvale.Combat	public Fogvale.Place Fogvale.Round.To
 Fogvale.Combat	public Fogvale.Round.Round()
@@ -564,6 +566,7 @@ Fogvale.Entities	public Fogvale.EntityId Fogvale.Contact.Identity { get; }
 Fogvale.Entities	public Fogvale.Facility Fogvale.Post.Kind { get; }
 Fogvale.Entities	public Fogvale.FacilitySpec Fogvale.Post.Spec { get; }
 Fogvale.Entities	public Fogvale.Grade Fogvale.Post.Grade
+Fogvale.Entities	public Fogvale.HomeField.HomeField()
 Fogvale.Entities	public Fogvale.Place Fogvale.Contact.Aim { get; }
 Fogvale.Entities	public Fogvale.Place Fogvale.Contact.At { get; }
 Fogvale.Entities	public Fogvale.Place Fogvale.Post.At { get; }
@@ -578,11 +581,13 @@ Fogvale.Entities	public Fogvale.Troop Fogvale.Unit.Type { get; internal set; }
 Fogvale.Entities	public Fogvale.Unit Fogvale.Unit.Transport
 Fogvale.Entities	public Fogvale.WorkId Fogvale.Unit.Job { get; internal set; }
 Fogvale.Entities	public bool Fogvale.Contact.Live { get; }
+Fogvale.Entities	public bool Fogvale.HomeField.Covers(Fogvale.Place at)
 Fogvale.Entities	public bool Fogvale.Post.Building
 Fogvale.Entities	public bool Fogvale.Post.Busy { get; }
 Fogvale.Entities	public bool Fogvale.Post.Established
 Fogvale.Entities	public bool Fogvale.Post.Filling { get; }
 Fogvale.Entities	public bool Fogvale.Post.Live { get; }
+Fogvale.Entities	public bool Fogvale.Post.OpeningSite { get; internal set; }
 Fogvale.Entities	public bool Fogvale.Post.WasCancelled { get; internal set; }
 Fogvale.Entities	public bool Fogvale.Unit.Arrived { get; }
 Fogvale.Entities	public bool Fogvale.Unit.Attacking { get; }
@@ -591,6 +596,8 @@ Fogvale.Entities	public bool Fogvale.Unit.Ready { get; }
 Fogvale.Entities	public bool Fogvale.Unit.Retreating
 Fogvale.Entities	public bool Fogvale.Unit.Screen { get; }
 Fogvale.Entities	public bool Fogvale.Unit.Sheltered
+Fogvale.Entities	public double Fogvale.HomeField.FireBonus(Fogvale.Contact source)
+Fogvale.Entities	public double Fogvale.HomeField.Reduction(Fogvale.Post p)
 Fogvale.Entities	public double Fogvale.Post.Charge
 Fogvale.Entities	public double Fogvale.Post.Cooldown
 Fogvale.Entities	public double Fogvale.Post.Duration
@@ -618,6 +625,8 @@ Fogvale.Entities	public double Fogvale.Unit.YawRate
 Fogvale.Entities	public enum Fogvale.Activity : int
 Fogvale.Entities	public int Fogvale.Contact.RefId { get; }
 Fogvale.Entities	public int Fogvale.Contact.Side { get; }
+Fogvale.Entities	public int Fogvale.HomeField.Buffer(Fogvale.Contact target)
+Fogvale.Entities	public int Fogvale.HomeField.Capacity(Fogvale.Contact target)
 Fogvale.Entities	public int Fogvale.Post.Cost
 Fogvale.Entities	public int Fogvale.Post.FillCost
 Fogvale.Entities	public int Fogvale.Post.Filled
@@ -635,18 +644,23 @@ Fogvale.Entities	public readonly Fogvale.Barrier Fogvale.Compound.Lot
 Fogvale.Entities	public readonly Fogvale.Facility Fogvale.Compound.Type
 Fogvale.Entities	public readonly Fogvale.Place Fogvale.Compound.Gate
 Fogvale.Entities	public readonly Fogvale.Place Fogvale.Compound.Link
+Fogvale.Entities	public readonly Fogvale.Place Fogvale.HomeField.Center
 Fogvale.Entities	public readonly Fogvale.Post Fogvale.Contact.P
 Fogvale.Entities	public readonly Fogvale.Unit Fogvale.Contact.U
 Fogvale.Entities	public readonly Fogvale.UnitSpec Fogvale.Unit.Spec
 Fogvale.Entities	public readonly System.Collections.Generic.List<Fogvale.GridPoint> Fogvale.Post.FillSteps
 Fogvale.Entities	public readonly System.Collections.Generic.List<Fogvale.Leg> Fogvale.Unit.Path
 Fogvale.Entities	public readonly System.Collections.Generic.List<Fogvale.Unit> Fogvale.Unit.Cargo
+Fogvale.Entities	public readonly double Fogvale.HomeField.Radius
+Fogvale.Entities	public readonly double Fogvale.HomeField.Strength
 Fogvale.Entities	public readonly int Fogvale.Compound.Turns
+Fogvale.Entities	public readonly int Fogvale.HomeField.Remaining
 Fogvale.Entities	public readonly int Fogvale.Post.Id
 Fogvale.Entities	public readonly int Fogvale.Post.Side
 Fogvale.Entities	public readonly int Fogvale.Unit.Id
 Fogvale.Entities	public readonly struct Fogvale.Compound
 Fogvale.Entities	public readonly struct Fogvale.Contact
+Fogvale.Entities	public readonly struct Fogvale.HomeField
 Fogvale.Entities	public sealed class Fogvale.Post
 Fogvale.Entities	public sealed class Fogvale.Unit
 Fogvale.Entities	public string Fogvale.Unit.Reason
@@ -667,6 +681,14 @@ Fogvale.Environment	Fogvale.Cue.Strike = 0
 Fogvale.Environment	Fogvale.TreePhase.Falling = 1
 Fogvale.Environment	Fogvale.TreePhase.Removed = 2
 Fogvale.Environment	Fogvale.TreePhase.Standing = 0
+Fogvale.Environment	Fogvale.UtilityKind.Cable = 3
+Fogvale.Environment	Fogvale.UtilityKind.Feeder = 2
+Fogvale.Environment	Fogvale.UtilityKind.Intake = 5
+Fogvale.Environment	Fogvale.UtilityKind.Lamp = 4
+Fogvale.Environment	Fogvale.UtilityKind.Pylon = 0
+Fogvale.Environment	Fogvale.UtilityKind.Substation = 1
+Fogvale.Environment	Fogvale.UtilityKind.Weir = 6
+Fogvale.Environment	public Fogvale.FarmPlot.FarmPlot()
 Fogvale.Environment	public Fogvale.Feedback.Feedback()
 Fogvale.Environment	public Fogvale.Feedback.Feedback(Fogvale.Cue kind, Fogvale.Place at, Fogvale.Block material, float scale)
 Fogvale.Environment	public Fogvale.Landmark.Landmark()
@@ -675,8 +697,13 @@ Fogvale.Environment	public Fogvale.Landscape.Landscape(Fogvale.LandscapeInputs a
 Fogvale.Environment	public Fogvale.LandscapeInputs.LandscapeInputs(Fogvale.Passage map, System.Collections.Generic.IReadOnlyList<Fogvale.Unit> units, Fogvale.Place origin, Fogvale.SummitPlan summit, System.Action<int, Fogvale.Compound> register, System.Action<Fogvale.Cue, Fogvale.Place, Fogvale.Block, float> emit, System.Action<Fogvale.Place, double, double> splash)
 Fogvale.Environment	public Fogvale.Place Fogvale.TreeState.Tip(double t)
 Fogvale.Environment	public Fogvale.TreePhase Fogvale.TreeState.Phase { get; internal set; }
+Fogvale.Environment	public Fogvale.UtilitySite.UtilitySite()
 Fogvale.Environment	public Fogvale.VoxelWorld Fogvale.LandscapeInputs.World { get; }
+Fogvale.Environment	public System.Collections.Generic.IReadOnlyList<Fogvale.FarmPlot> Fogvale.Landscape.Plots { get; }
 Fogvale.Environment	public System.Collections.Generic.IReadOnlyList<Fogvale.TreeState> Fogvale.Landscape.FallingTrees { get; }
+Fogvale.Environment	public System.Collections.Generic.IReadOnlyList<Fogvale.UtilitySite> Fogvale.Landscape.Services { get; }
+Fogvale.Environment	public byte[] Fogvale.Landscape.Burn { get; }
+Fogvale.Environment	public byte[] Fogvale.Landscape.Crops { get; private set; }
 Fogvale.Environment	public byte[] Fogvale.Landscape.Scorch { get; private set; }
 Fogvale.Environment	public const double Fogvale.TreeState.Duration = 1.65
 Fogvale.Environment	public double Fogvale.TreeState.Angle(double t)
@@ -686,6 +713,8 @@ Fogvale.Environment	public double Fogvale.TreeState.X { get; internal set; }
 Fogvale.Environment	public double Fogvale.TreeState.Z { get; internal set; }
 Fogvale.Environment	public enum Fogvale.Cue : int
 Fogvale.Environment	public enum Fogvale.TreePhase : int
+Fogvale.Environment	public enum Fogvale.UtilityKind : int
+Fogvale.Environment	public event System.Action<int> Fogvale.Landscape.BurnChanged
 Fogvale.Environment	public int Fogvale.Landscape.BreakRoots(Fogvale.Place p, double radius)
 Fogvale.Environment	public int Fogvale.Landscape.BrokenRoad { get; private set; }
 Fogvale.Environment	public int Fogvale.Landscape.Buildings
@@ -696,11 +725,15 @@ Fogvale.Environment	public readonly Fogvale.Barrier Fogvale.TreeState.Foot
 Fogvale.Environment	public readonly Fogvale.Block Fogvale.Feedback.Material
 Fogvale.Environment	public readonly Fogvale.Cue Fogvale.Feedback.Kind
 Fogvale.Environment	public readonly Fogvale.Passage Fogvale.LandscapeInputs.Map
+Fogvale.Environment	public readonly Fogvale.Place Fogvale.FarmPlot.Gate
 Fogvale.Environment	public readonly Fogvale.Place Fogvale.Feedback.At
 Fogvale.Environment	public readonly Fogvale.Place Fogvale.LandscapeInputs.Base
 Fogvale.Environment	public readonly Fogvale.Place Fogvale.TreeState.Root
+Fogvale.Environment	public readonly Fogvale.Place Fogvale.UtilitySite.At
+Fogvale.Environment	public readonly Fogvale.Place Fogvale.UtilitySite.End
 Fogvale.Environment	public readonly Fogvale.SummitPlan Fogvale.LandscapeInputs.Summit
 Fogvale.Environment	public readonly Fogvale.TreeState Fogvale.Landmark.Tree
+Fogvale.Environment	public readonly Fogvale.UtilityKind Fogvale.UtilitySite.Kind
 Fogvale.Environment	public readonly System.Action<Fogvale.Cue, Fogvale.Place, Fogvale.Block, float> Fogvale.LandscapeInputs.Emit
 Fogvale.Environment	public readonly System.Action<Fogvale.Place, double, double> Fogvale.LandscapeInputs.Splash
 Fogvale.Environment	public readonly System.Action<int, Fogvale.Compound> Fogvale.LandscapeInputs.Register
@@ -714,17 +747,27 @@ Fogvale.Environment	public readonly bool Fogvale.Landmark.Small
 Fogvale.Environment	public readonly byte[] Fogvale.Landscape.Roads
 Fogvale.Environment	public readonly float Fogvale.Feedback.Scale
 Fogvale.Environment	public readonly float Fogvale.Landmark.Scale
+Fogvale.Environment	public readonly int Fogvale.FarmPlot.District
+Fogvale.Environment	public readonly int Fogvale.FarmPlot.HalfX
+Fogvale.Environment	public readonly int Fogvale.FarmPlot.HalfZ
+Fogvale.Environment	public readonly int Fogvale.FarmPlot.WaterDistance
+Fogvale.Environment	public readonly int Fogvale.FarmPlot.X
+Fogvale.Environment	public readonly int Fogvale.FarmPlot.Z
 Fogvale.Environment	public readonly int Fogvale.Landmark.Turns
 Fogvale.Environment	public readonly int Fogvale.Landmark.X
 Fogvale.Environment	public readonly int Fogvale.Landmark.Y
 Fogvale.Environment	public readonly int Fogvale.Landmark.Z
+Fogvale.Environment	public readonly int Fogvale.UtilitySite.District
 Fogvale.Environment	public readonly string Fogvale.Landmark.Model
+Fogvale.Environment	public readonly struct Fogvale.FarmPlot
 Fogvale.Environment	public readonly struct Fogvale.Feedback
 Fogvale.Environment	public readonly struct Fogvale.Landmark
+Fogvale.Environment	public readonly struct Fogvale.UtilitySite
 Fogvale.Environment	public sealed class Fogvale.Landscape
 Fogvale.Environment	public sealed class Fogvale.LandscapeInputs
 Fogvale.Environment	public sealed class Fogvale.TreeState
 Fogvale.Environment	public void Fogvale.Landscape.AdvanceTrees(double dt)
+Fogvale.Environment	public void Fogvale.Landscape.ScorchBlast(Fogvale.Place p, float radius)
 Fogvale.Events	@assembly
 Fogvale.Events	@ref Fogvale.Contracts
 Fogvale.Events	@ref Fogvale.Entities
@@ -760,6 +803,7 @@ Fogvale.Generation	public Fogvale.SummitPlan.SummitPlan()
 Fogvale.Generation	public Fogvale.VoxelWorld Fogvale.MapGenerator.Generate(Fogvale.SummitPlan deployment = null)
 Fogvale.Generation	public Fogvale.VoxelWorld Fogvale.MapGenerator.Reference(Fogvale.SummitPlan deployment = null)
 Fogvale.Generation	public bool Fogvale.MapGenerator.OpposingBases
+Fogvale.Generation	public bool Fogvale.MapGenerator.OriginalMap { get; set; }
 Fogvale.Generation	public bool Fogvale.SummitPlan.alongZ
 Fogvale.Generation	public const int Fogvale.ArtGarden.Level = 9
 Fogvale.Generation	public double Fogvale.MapGenerator.Angle { get; private set; }
@@ -811,6 +855,8 @@ Fogvale.Meshing	public Fogvale.ChunkMesh.ChunkMesh()
 Fogvale.Meshing	public Fogvale.Face Fogvale.Quad.Face
 Fogvale.Meshing	public Fogvale.Quad.Quad()
 Fogvale.Meshing	public Fogvale.Quad.Quad(int x, int y, int z, int w, int h, Fogvale.Face face, int tile)
+Fogvale.Meshing	public const int Fogvale.ChunkMesher.Bed = 15
+Fogvale.Meshing	public const int Fogvale.ChunkMesher.SoilWall = 19
 Fogvale.Meshing	public enum Fogvale.Face : byte
 Fogvale.Meshing	public int Fogvale.Quad.H
 Fogvale.Meshing	public int Fogvale.Quad.Tile
@@ -821,6 +867,7 @@ Fogvale.Meshing	public int Fogvale.Quad.Z
 Fogvale.Meshing	public readonly System.Collections.Generic.List<Fogvale.Quad> Fogvale.ChunkMesh.Solid
 Fogvale.Meshing	public sealed class Fogvale.ChunkMesh
 Fogvale.Meshing	public static Fogvale.ChunkMesh Fogvale.ChunkMesher.Build(Fogvale.VoxelWorld world, int id, bool coarse)
+Fogvale.Meshing	public static Fogvale.ChunkMesh Fogvale.ChunkMesher.Build(Fogvale.VoxelWorld world, int id, bool coarse, byte[] crops)
 Fogvale.Meshing	public static class Fogvale.ChunkMesher
 Fogvale.Meshing	public struct Fogvale.Quad
 Fogvale.Movement	@assembly
@@ -1120,6 +1167,10 @@ Fogvale.Rules	public const double Fogvale.TrialRules.CraterFactor = 0.48
 Fogvale.Rules	public const double Fogvale.TrialRules.CraterThreshold = 65
 Fogvale.Rules	public const double Fogvale.TrialRules.DropTime = 2.5
 Fogvale.Rules	public const double Fogvale.TrialRules.FoundationSeconds = 2.4
+Fogvale.Rules	public const double Fogvale.TrialRules.GridBuffer = 1
+Fogvale.Rules	public const double Fogvale.TrialRules.GridGunBonus = 1.5
+Fogvale.Rules	public const double Fogvale.TrialRules.GridReduction = 0.9
+Fogvale.Rules	public const double Fogvale.TrialRules.GridUnitBonus = 0.75
 Fogvale.Rules	public const double Fogvale.TrialRules.Recovery = 18
 Fogvale.Rules	public const double Fogvale.TrialRules.RetreatSpeed = 1.35
 Fogvale.Rules	public const double Fogvale.TrialRules.ShieldDelay = 12
@@ -1135,6 +1186,11 @@ Fogvale.Rules	public const int Fogvale.TrialRules.DomeRadius = 14
 Fogvale.Rules	public const int Fogvale.TrialRules.EmergencyIncome = 68
 Fogvale.Rules	public const int Fogvale.TrialRules.FieldRadius = 12
 Fogvale.Rules	public const int Fogvale.TrialRules.FoundationOre = 3
+Fogvale.Rules	public const int Fogvale.TrialRules.GridCore = 20
+Fogvale.Rules	public const int Fogvale.TrialRules.GridEnd = 300
+Fogvale.Rules	public const int Fogvale.TrialRules.GridMargin = 3
+Fogvale.Rules	public const int Fogvale.TrialRules.GridRadius = 56
+Fogvale.Rules	public const int Fogvale.TrialRules.GridStable = 180
 Fogvale.Rules	public const int Fogvale.TrialRules.MaxFill = 114
 Fogvale.Rules	public const int Fogvale.TrialRules.MaxLevel = 5
 Fogvale.Rules	public const int Fogvale.TrialRules.MaxRelief = 4
@@ -1142,7 +1198,7 @@ Fogvale.Rules	public const int Fogvale.TrialRules.MobileShield = 440
 Fogvale.Rules	public const int Fogvale.TrialRules.QueueLimit = 14
 Fogvale.Rules	public const int Fogvale.TrialRules.ReserveCapacity = 480
 Fogvale.Rules	public const int Fogvale.TrialRules.SoilWork = 60
-Fogvale.Rules	public const int Fogvale.TrialRules.StartOre = 1080
+Fogvale.Rules	public const int Fogvale.TrialRules.StartOre = 720
 Fogvale.Rules	public const int Fogvale.TrialRules.StoneWork = 100
 Fogvale.Rules	public const string Fogvale.TrialRules.Version = "Strategy-1.0"
 Fogvale.Rules	public double Fogvale.UnitSpec.Acceleration
@@ -1248,6 +1304,7 @@ Fogvale.Terrain	public Fogvale.Block Fogvale.VoxelWorld.At(int x, int y, int z, 
 Fogvale.Terrain	public Fogvale.Block Fogvale.VoxelWorld.CubeAt(int x, int y, int z, bool display = false)
 Fogvale.Terrain	public Fogvale.CampPlan Fogvale.VoxelWorld.Camps { get; }
 Fogvale.Terrain	public Fogvale.CampPlan.CampPlan(Fogvale.CampPlan.Site a, Fogvale.CampPlan.Site b, (int, int)[] road, int first, int last, Fogvale.CampPlan.Site[] sites = null, (int, int)[][] routes = null)
+Fogvale.Terrain	public Fogvale.CampPlan.CampPlan(Fogvale.CampPlan.Site a, Fogvale.CampPlan.Site b, (int, int)[] road, int first, int last, Fogvale.CampPlan.Site[] sites, (int, int)[][] routes, bool originalMap)
 Fogvale.Terrain	public Fogvale.CampPlan.Site.Site(int x, int z, bool main, int east, int south, int floor, int gunX, int gunZ)
 Fogvale.Terrain	public Fogvale.Column Fogvale.VoxelWorld.Original(int x, int z)
 Fogvale.Terrain	public Fogvale.Column.Column()
@@ -1325,6 +1382,7 @@ Fogvale.Terrain	public readonly Fogvale.CampPlan.Site[] Fogvale.CampPlan.Sites
 Fogvale.Terrain	public readonly Fogvale.Cover Fogvale.Column.Cover
 Fogvale.Terrain	public readonly System.Collections.Generic.Dictionary<Fogvale.GridPoint, (int length, int offset, int side)> Fogvale.VoxelWorld.CableEdges
 Fogvale.Terrain	public readonly System.Collections.Generic.List<Fogvale.Place> Fogvale.CampPlan.Mines
+Fogvale.Terrain	public readonly bool Fogvale.CampPlan.OriginalMap
 Fogvale.Terrain	public readonly bool Fogvale.CampPlan.Strategic
 Fogvale.Terrain	public readonly bool Fogvale.WaterCell.Falling
 Fogvale.Terrain	public readonly bool Fogvale.WaterCell.Source
@@ -1468,6 +1526,7 @@ Fogvale.World	public Fogvale.Foundation Fogvale.Engagement.PreviewBuild(Fogvale.
 Fogvale.World	public Fogvale.Foundation Fogvale.Engagement.PreviewBuild(Fogvale.OrderContext actor, Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.Post ruin = null)
 Fogvale.World	public Fogvale.FriendlySite Fogvale.FactionView.FindSite(System.Predicate<Fogvale.FriendlySite> match)
 Fogvale.World	public Fogvale.FriendlySite Fogvale.FactionView.Get(Fogvale.Facility kind)
+Fogvale.World	public Fogvale.HomeField Fogvale.Engagement.HomeField(int side)
 Fogvale.World	public Fogvale.Landscape Fogvale.Army.Scene { get; private set; }
 Fogvale.World	public Fogvale.Mission Fogvale.MissionDirector.Submit(int side, Fogvale.MissionRequest request, out string message, int replacing = 0)
 Fogvale.World	public Fogvale.MissionDirector Fogvale.Army.Missions { get; private set; }
@@ -1534,6 +1593,7 @@ Fogvale.World	public bool Fogvale.Engagement.Train(Fogvale.Troop r)
 Fogvale.World	public bool Fogvale.Engagement.Unload(Fogvale.Unit vehicle)
 Fogvale.World	public bool Fogvale.Engagement.Upgrade(Fogvale.OrderContext actor, Fogvale.Post post)
 Fogvale.World	public bool Fogvale.Engagement.Upgrade(Fogvale.Post p)
+Fogvale.World	public bool Fogvale.Engagement.Visible(int side, Fogvale.Unit u)
 Fogvale.World	public bool Fogvale.Engagement.Visible(int side, int x, int z)
 Fogvale.World	public bool Fogvale.FactionOrders.Attack(Fogvale.FriendlyUnit unit, Fogvale.ObservedContact enemy)
 Fogvale.World	public bool Fogvale.FactionOrders.Build(Fogvale.Facility kind, int x, int z, Fogvale.Grade grade, Fogvale.FriendlySite ruin, System.Collections.Generic.ICollection<int> crew)
@@ -1574,6 +1634,7 @@ Fogvale.World	public double Fogvale.FactionView.Training { get; }
 Fogvale.World	public double Fogvale.FriendlySite.Remaining { get; }
 Fogvale.World	public double Fogvale.FriendlyUnit.Radius { get; }
 Fogvale.World	public double Fogvale.FriendlyUnit.Rate { get; }
+Fogvale.World	public double Fogvale.FriendlyUnit.ResponseRange(Fogvale.ObservedContact target)
 Fogvale.World	public double Fogvale.FriendlyUnit.Speed { get; }
 Fogvale.World	public double Fogvale.Mission.Created { get; internal set; }
 Fogvale.World	public enum Fogvale.MissionKind : int

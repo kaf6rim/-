@@ -71,7 +71,7 @@ namespace Fogvale
             foreach(var u in team.Units){
                 if(!u.Ready||u.Air||u.Job.Assigned||OnCooldown(u)||u.Retreating)continue;
                 if(Abs(u.Position.X-p.X)>r+u.Radius+.5||Abs(u.Position.Z-p.Z)>r+u.Radius+.5)continue;
-                double theta=(u.Id+Decisions)*2.4;
+                double theta=(LocalNumber(u)+Decisions)*2.4;
                 Send(u,Role.Clear,Point(p.I+Cos(theta)*(r+8),p.J+Sin(theta)*(r+8)));
             }
         }
@@ -142,6 +142,11 @@ namespace Fogvale
                 double a=heading+n*2.39996;
                 double d=radius+n%5*3;
                 var q=Point(home.I+Cos(a)*d,home.J+Sin(a)*d);
+                // A destroyed friendly facility still has a rebuildable site.
+                // Avoid overlapping it with an emergency defensive position.
+                if(team.FindSite(p=>p.Established&&p.Hp==0&&
+                    Abs(p.At.I-q.I)<=p.Spec.Half+spec.Half&&
+                    Abs(p.At.J-q.J)<=p.Spec.Half+spec.Half)!=null)continue;
                 if(Construct(kind,q,null,save))return true;
             }
             searchAfter[kind]=now+8;

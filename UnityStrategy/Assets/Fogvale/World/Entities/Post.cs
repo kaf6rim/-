@@ -23,6 +23,9 @@ namespace Fogvale
         public Place At=>new Place(Site.Lot.X,Site.Lot.Bottom,Site.Lot.Z);
         public int Level {get;internal set;}=1;
         public int Hp {get;internal set;}
+        public bool OpeningSite {get;internal set;}
+        internal int GridSpent;
+        internal double GridFraction;
         public int Cost;
         public Grade Grade=Grade.Normal;
         public double Remaining,Duration,Cooldown,Charge,Recharge,Remainder;

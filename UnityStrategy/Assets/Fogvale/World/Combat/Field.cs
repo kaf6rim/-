@@ -12,6 +12,7 @@ namespace Fogvale
         IReadOnlyList<Post> Posts {get;}
         IReadOnlyList<Post> Sites(int side);
         int Sides {get;}
+        HomeField HomeField(int side);
         bool Visible(int side,int x,int z);
         bool Protected(int x,int z);
         bool MoveInternal(Unit unit,Place goal);

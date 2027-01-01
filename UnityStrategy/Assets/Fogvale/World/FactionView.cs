@@ -40,6 +40,9 @@ namespace Fogvale
         public double Speed=>Source.Spec.Speed;
         public double Rate=>Source.Spec.Rate;
         public Weapon Gun=>Source.Type.Gun;
+        // Call only on a contact already present in the faction snapshot.
+        public double ResponseRange(ObservedContact target)=>Recon.Reach(Source.Type.Sight,
+            Source.Position.Y+Source.Spec.Height*.9,target.At.Y+Recon.Marker);
         public bool Ready=>Source.Ready;
         public bool Sheltered=>Source.Sheltered;
         public bool Retreating=>Source.Retreating;

@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("Fogvale.Client")]
+[assembly:System.Runtime.CompilerServices.InternalsVisibleTo("Fogvale.Probes")]
 namespace Fogvale
 {
     public sealed partial class ArmyView
@@ -70,6 +71,7 @@ namespace Fogvale
         }
         void EnvironmentModels(){
             if(army.Scene==null)return;
+            InitUtilities();
             fallen=new HashSet<TreeState>[army.Battle?.Teams.Length??0];
             for(int side=0;side<fallen.Length;side++)fallen[side]=new HashSet<TreeState>();
             Batch Group(string name,bool small){
@@ -158,6 +160,7 @@ namespace Fogvale
         public void DrawScenery(Camera cam)=>DrawScenery(cam,null);
         internal void DrawScenery(Camera cam,Camera remote){
             this.eye=cam;
+            DrawUtilities();
             if(sectors.Count==0)return;
             GeometryUtility.CalculateFrustumPlanes(cam,planes);
             if(remote!=null)GeometryUtility.CalculateFrustumPlanes(remote,remotePlanes);

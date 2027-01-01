@@ -26,7 +26,12 @@ namespace Fogvale
         long nextShot;
         readonly List<Contact> contacts=new List<Contact>();
         readonly List<Round> volley=new List<Round>();
-        public bool Seen(int side,Contact t)=>t.Live&&t.Side!=side&&field.Visible(side,t.At.I,t.At.J);
+        readonly Func<int,Unit,bool> visibleUnit;
+        public FireControl(ICombatField field,Passage map,Func<int,Unit,bool> visibleUnit):this(field,map){
+            this.visibleUnit=visibleUnit??throw new ArgumentNullException(nameof(visibleUnit));
+        }
+        public bool Seen(int side,Contact t)=>t.Live&&t.Side!=side&&
+            (t.U!=null&&visibleUnit!=null?visibleUnit(side,t.U):field.Visible(side,t.At.I,t.At.J));
         bool Clear(Contact source,Contact t){
             var a=source.Aim;var b=t.Aim;
             int n=(int)Ceiling(Max(a.Distance(b),Abs(a.Y-b.Y))*3);
@@ -97,6 +102,11 @@ namespace Fogvale
             double time=gun.Type==Fire.Bullet?.105:gun.Type==Fire.HE?.86:.12+src.At.Distance(target.At)/62;
             var shot=new Round{ShotId=++nextShot,Source=src,From=src.Aim,To=point,Type=gun.Type,Target=target,
                 Time=time,Total=time,Damage=gun.Damage*TrialRules.GunPower(level),Radius=gun.Radius,Air=src.U?.Spec.Air==true};
+            // Resolve range and power at launch. Never boost structure, terrain or bomb damage.
+            if(target.U!=null&&target.Side!=src.Side&&gun.Type!=Fire.HE){
+                var home=field.HomeField(src.Side);
+                if(home.Covers(target.At))shot.Damage*=1+home.FireBonus(src);
+            }
             Rounds.Add(shot);
             if(target.RefId==0)Journal?.Emit("shot",src.Side,"id",shot.ShotId,"source",src.RefId,"target",0,"weapon",shot.Type.ToString(),
                 "from",shot.From,"to",shot.To,"damage",shot.Damage,"radius",shot.Radius,"time",shot.Total,
@@ -213,6 +223,16 @@ namespace Fogvale
             if(raw<=0)return;
             int damage=(int)Ceiling(Net(type,raw,t)-1e-8);
             if(damage<=0)return;
+            int net=damage;
+            damage=field.HomeField(t.Side).Absorb(t,net);
+            if(damage<net)Journal?.Emit("homeField",t.Side,"shot",Journal.Shot,"target",t.RefId,
+                "at",t.At,"amount",net-damage,"passed",damage);
+            if(damage==0){
+                int hp=t.P?.Hp??t.U.Hp;
+                ReportDamage(t,type,raw,0,hp,hp);
+                if(type!=Fire.HE)field.Impact(t.Aim,Block.Iron);
+                return;
+            }
 #if BALANCE
             field.ImpactMetrics(t,damage);
 #endif
